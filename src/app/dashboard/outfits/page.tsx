@@ -204,31 +204,26 @@ export default function OutfitsPage() {
 
   return (
     <div className="space-y-4">
-      {/* Mobile: sticky header, search and one-line quick filters */}
-      <div className="sticky top-0 z-30 -mx-4 sm:hidden border-b bg-background/95 px-4 pb-3 pt-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85">
+      <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
         <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold leading-tight">Outfits</h1>
+          <div className="shrink-0">
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">Outfits</h1>
             <p className="text-xs text-muted-foreground">{total} total</p>
           </div>
 
-          <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-            <div className="relative min-w-0 flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search outfits..."
-                className="h-9 w-full rounded-full pl-9"
-                value={search}
-                onChange={(e) => handleSearch(e.target.value)}
-              />
-            </div>
+          <div className="relative min-w-0 flex-1 sm:max-w-md">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search outfits..."
+              className="h-9 w-full rounded-full pl-9"
+              value={search}
+              onChange={(e) => handleSearch(e.target.value)}
+            />
           </div>
         </div>
 
-
-
-        <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max min-w-full flex-nowrap items-center gap-2">
+        <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
+          <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
             <button
               type="button"
               data-active={!deadline && !customDate && !priorityFilter && (!status || status === "all")}
@@ -240,7 +235,7 @@ export default function OutfitsPage() {
                 setPage(1);
                 syncToUrl({ deadline: "", customDate: "", priority: "", status: "", page: "1" });
               }}
-              className="shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+              className="shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
             >
               All
             </button>
@@ -252,36 +247,34 @@ export default function OutfitsPage() {
                   key={pill.value}
                   data-active={isActive}
                   onClick={() => handleDeadline(isActive ? "" : pill.value)}
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${pill.className}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:py-1 ${pill.className}`}
                 >
                   {pill.icon}
                   {pill.label}
-                  {isActive && <X className="h-3 w-3 ml-0.5 opacity-70" />}
+                  {isActive && <X className="ml-0.5 h-3 w-3 opacity-70" />}
                 </button>
               );
             })}
-            <div>
 
-              <Popover>
-                <PopoverTrigger asChild>
-                  <button
-                    data-active={!!customDate}
-                    className="inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors text-muted-foreground border-border bg-background data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:border-primary"
-                  >
-                    <CalendarIcon className="h-3 w-3" />
-                    {customDate ? format(customDate, "dd MMM yyyy") : "Pick a date"}
-                    {customDate && (
-                      <span role="button" onClick={(e) => { e.stopPropagation(); handleCustomDate(undefined); }} className="ml-0.5 opacity-70">
-                        <X className="h-3 w-3" />
-                      </span>
-                    )}
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent align="start" className="w-auto overflow-hidden rounded-xl p-0">
-                  <Calendar mode="single" selected={customDate} onSelect={(d) => handleCustomDate(d)} initialFocus />
-                </PopoverContent>
-              </Popover>
-            </div>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  data-active={!!customDate}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
+                >
+                  <CalendarIcon className="h-3 w-3" />
+                  {customDate ? format(customDate, "dd MMM yyyy") : "Pick a date"}
+                  {customDate && (
+                    <span role="button" aria-label="Clear date" onClick={(e) => { e.stopPropagation(); handleCustomDate(undefined); }} className="ml-0.5 opacity-70 hover:opacity-100">
+                      <X className="h-3 w-3" />
+                    </span>
+                  )}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-auto overflow-hidden rounded-xl p-0">
+                <Calendar mode="single" selected={customDate} onSelect={(d) => handleCustomDate(d)} initialFocus />
+              </PopoverContent>
+            </Popover>
             {statusFilter}
             {hasFilters && (
               <button onClick={clearAll} className="text-xs text-muted-foreground underline underline-offset-2">
@@ -289,90 +282,6 @@ export default function OutfitsPage() {
               </button>
             )}
           </div>
-        </div>
-      </div>
-
-      {/* Desktop heading */}
-      <div className="hidden sm:block">
-        <h1 className="text-2xl font-bold">Outfits</h1>
-        <p className="text-xs text-muted-foreground">{total} total</p>
-      </div>
-
-      {/* ── FILTERS ─────────────────────────────────────────────────────── */}
-
-      {/* Desktop: always-visible filters */}
-      <div className="hidden sm:flex flex-col gap-2">
-        {/* Pills row */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Priority pills */}
-          {/* {PRIORITY_PILLS.map((pill) => {
-            const isActive = priorityFilter === pill.value;
-            return (
-              <button
-                key={pill.value}
-                data-active={isActive}
-                onClick={() => handlePriority(isActive ? "" : pill.value)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${pill.className}`}
-              >
-                {pill.label}
-                {isActive && <X className="h-3 w-3 ml-0.5 opacity-70" />}
-              </button>
-            );
-          })} */}
-
-          {/* Separator dot */}
-          <span className="text-muted-foreground/40 text-sm select-none">·</span>
-
-          {DEADLINE_PILLS.map((pill) => {
-            const isActive = deadline === pill.value;
-            return (
-              <button
-                key={pill.value}
-                data-active={isActive}
-                onClick={() => handleDeadline(isActive ? "" : pill.value)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${pill.className}`}
-              >
-                {pill.icon}
-                {pill.label}
-                {isActive && <X className="h-3 w-3 ml-0.5 opacity-70" />}
-              </button>
-            );
-          })}
-
-          {/* Date picker */}
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                data-active={!!customDate}
-                className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors text-muted-foreground border-border bg-background hover:bg-muted data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:border-primary"
-              >
-                <CalendarIcon className="h-3 w-3" />
-                {customDate ? format(customDate, "dd MMM yyyy") : "Pick a date"}
-                {customDate && (
-                  <span role="button" aria-label="Clear date" onClick={(e) => { e.stopPropagation(); handleCustomDate(undefined); }} className="ml-0.5 opacity-70 hover:opacity-100">
-                    <X className="h-3 w-3" />
-                  </span>
-                )}
-              </button>
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto overflow-hidden rounded-xl p-0">
-              <Calendar mode="single" selected={customDate} onSelect={(d) => handleCustomDate(d)} initialFocus />
-            </PopoverContent>
-          </Popover>
-        </div>
-
-        {/* Search + status row */}
-        <div className="flex gap-2">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search by outfit name or customer..."
-              className="rounded-full pl-9"
-              value={search}
-              onChange={(e) => handleSearch(e.target.value)}
-            />
-          </div>
-          {statusFilter}
         </div>
       </div>
 
