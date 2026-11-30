@@ -24,7 +24,7 @@ export default function CustomersPage() {
   const syncToUrl = useCallback((overrides: Record<string, string> = {}) => {
     const next = {
       search: overrides.search !== undefined ? overrides.search : search,
-      page:   overrides.page   !== undefined ? overrides.page   : String(page),
+      page: overrides.page !== undefined ? overrides.page : String(page),
     };
     const params = new URLSearchParams();
     if (next.search) params.set("search", next.search);
@@ -48,27 +48,43 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-3 items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Customers</h1>
-          <p className="text-xs text-muted-foreground">{data?.total || 0} total</p>
+      <div className="flex items-center justify-between gap-5">
+        {/* Customer Title */}
+        <div className="shrink-0">
+          <h1 className="text-xl font-bold leading-tight sm:text-2xl">
+            Customers
+          </h1>
+          <p className="text-xs text-muted-foreground">
+            {data?.total || 0} total
+          </p>
         </div>
-        <Link href="/dashboard/customers/new">
-          <Button className="w-full sm:w-auto">
-            <Plus className="h-4 w-4" /> Add Customer
-          </Button>
-        </Link>
+
+        {/* Search and Add Customer */}
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <div className="relative min-w-0 flex-1 sm:max-w-md">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search customers..."
+              className="h-9 w-full rounded-full pl-9"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+                syncToUrl({ search: e.target.value, page: "1" });
+              }}
+            />
+          </div>
+
+          <Link href="/dashboard/customers/new" className="shrink-0">
+            <Button className="h-9 w-9 p-0 sm:h-9 sm:w-auto sm:px-4">
+              <Plus className="h-4 w-4 sm:mr-1" />
+              <span className="hidden sm:inline">Add Customer</span>
+            </Button>
+          </Link>
+        </div>
       </div>
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="Search by name, mobile, or email..."
-          className="pl-10"
-          value={search}
-          onChange={(e) => { setSearch(e.target.value); setPage(1); syncToUrl({ search: e.target.value, page: "1" }); }}
-        />
-      </div>
+
 
       {isLoading ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -96,8 +112,8 @@ export default function CustomersPage() {
               const hasPhone = customer.mobile && !customer.mobile.startsWith("no-phone_");
               const linkedPhone = customer.linkedCustomer?.mobile &&
                 !customer.linkedCustomer.mobile.startsWith("no-phone_")
-                  ? customer.linkedCustomer.mobile
-                  : null;
+                ? customer.linkedCustomer.mobile
+                : null;
               const displayPhone = hasPhone ? customer.mobile : linkedPhone;
               return (
                 <Link key={customer.id} href={`/dashboard/customers/${customer.id}`}>

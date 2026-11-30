@@ -201,7 +201,7 @@ export default function OutfitsPage() {
   return (
     <div className="space-y-4">
       <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-5">
           <div className="shrink-0">
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">Outfits</h1>
             <p className="text-xs text-muted-foreground">{total} total</p>
