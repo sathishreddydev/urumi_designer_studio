@@ -70,9 +70,6 @@ import { useRouter } from "next/navigation";
 import { use, useCallback, useEffect, useMemo, useState } from "react";
 import { MeasurementVoiceInput } from "@/components/measurement-voice-input";
 import { CameraCaptureModal } from "@/components/camera-capture-modal";
-import { parseVoiceTranscript } from "@/hooks/use-measurement-voice";
-// import { ScanMeasurementChit } from "@/components/scan-measurement-chit"; // uncomment with AI Scan block below
-import { createWorker } from "tesseract.js";
 import { MeasurementZoomModal } from "@/components/measurement-zoom-modal";
 // Body measurements grouped into sections.
 // Each section has a number, title, and ordered fields.
@@ -130,6 +127,55 @@ const BODY_MEASUREMENT_FIELDS: Record<string, string> = Object.fromEntries(
   ALL_BODY_FIELDS.map((f) => [f, ""])
 );
 
+type MeasurementExtractionInput =
+  | { text: string; fields: string[] }
+  | { file: File; fields: string[] };
+
+async function extractMeasurements(input: MeasurementExtractionInput): Promise<Record<string, string>> {
+  let response: Response;
+
+  if ("text" in input) {
+    response = await fetch("/api/ai/scan-measurements", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: input.text, fields: input.fields }),
+    });
+  } else {
+    const formData = new FormData();
+    formData.append("image", input.file);
+    formData.append("fields", JSON.stringify(input.fields));
+    response = await fetch("/api/ai/scan-measurements", {
+      method: "POST",
+      body: formData,
+    });
+  }
+
+  const data: unknown = await response.json();
+  if (!response.ok) {
+    const message = data && typeof data === "object" && "error" in data && typeof data.error === "string"
+      ? data.error
+      : "Could not extract measurements.";
+    throw new Error(message);
+  }
+
+  if (!data || typeof data !== "object" || !("measurements" in data)) {
+    throw new Error("AI returned an invalid measurement response.");
+  }
+
+  const measurements = data.measurements;
+  if (!measurements || typeof measurements !== "object" || Array.isArray(measurements)) {
+    throw new Error("AI returned an invalid measurement response.");
+  }
+
+  const values: Record<string, string> = {};
+  for (const [field, value] of Object.entries(measurements)) {
+    if ((typeof value === "string" || typeof value === "number") && String(value).trim()) {
+      values[field] = String(value);
+    }
+  }
+  return values;
+}
+
 
 export default function CustomerDetailPage({
   params,
@@ -148,7 +194,7 @@ export default function CustomerDetailPage({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [orderSearch, setOrderSearch] = useState("");
   const [orderStatusFilter, setOrderStatusFilter] = useState("all");
-  const [measurementFileReading, setMeasurementFileReading] = useState(false);
+  const [measurementAiProcessing, setMeasurementAiProcessing] = useState(false);
   const [measurementCameraOpen, setMeasurementCameraOpen] = useState(false);
   const [showMeasurementZoom, setShowMeasurementZoom] = useState(false);
   const [showPasteDialog, setShowPasteDialog] = useState(false);
@@ -159,47 +205,26 @@ export default function CustomerDetailPage({
   const [viewerIndex, setViewerIndex] = useState(0);
   const [viewerOpen, setViewerOpen] = useState(false);
 
-  // Voice callback — passed to MeasurementVoiceInput component
-  const voiceOnResult = useCallback((matched: Record<string, string>, custom: Record<string, string>, raw: string) => {
-    const totalCount = Object.keys(matched).length + Object.keys(custom).length;
-    if (totalCount === 0) {
-      setTimeout(() => toast({
-        variant: "destructive",
-        title: "Nothing recognized",
-        description: `Heard: "${raw}". Try "Bust 36 Waist 28 Hip 40".`,
-      }), 0);
-      return;
+  const applyExtractedMeasurements = useCallback((values: Record<string, string>, source: string) => {
+    if (Object.keys(values).length === 0) {
+      throw new Error("No measurements were found in the input.");
     }
-
-    setMeasurementValues((prev) => {
-      const duplicates: string[] = [];
-      const allParsed = { ...matched, ...custom };
-
-      for (const [k, v] of Object.entries(allParsed)) {
-        if (prev[k] && prev[k] !== "" && prev[k] !== v) {
-          duplicates.push(`${k}: ${prev[k]}" → ${v}"`);
-        }
-      }
-
-      if (duplicates.length > 0) {
-        setTimeout(() => toast({
-          title: "Some values overwritten",
-          description: duplicates.slice(0, 3).join(" · ") + (duplicates.length > 3 ? ` +${duplicates.length - 3} more` : ""),
-        }), 0);
-      }
-
-      const lines: string[] = [
-        ...Object.entries(matched).map(([k, v]) => `${k}: ${v}"`),
-        ...Object.entries(custom).map(([k, v]) => `${k} (custom): ${v}"`),
-      ];
-      setTimeout(() => toast({
-        title: `${totalCount} field${totalCount > 1 ? "s" : ""} filled`,
-        description: lines.slice(0, 5).join(" · ") + (lines.length > 5 ? ` +${lines.length - 5} more` : ""),
-      }), 0);
-
-      return { ...prev, ...matched, ...custom };
+    setMeasurementValues((previous) => ({ ...previous, ...values }));
+    toast({
+      title: "Measurements extracted",
+      description: `${Object.keys(values).length} value${Object.keys(values).length === 1 ? "" : "s"} from ${source}. Review before saving.`,
     });
   }, []);
+
+  const voiceOnResult = useCallback(async (transcript: string) => {
+    setMeasurementAiProcessing(true);
+    try {
+      const values = await extractMeasurements({ text: transcript, fields: ALL_BODY_FIELDS });
+      applyExtractedMeasurements(values, "voice input");
+    } finally {
+      setMeasurementAiProcessing(false);
+    }
+  }, [applyExtractedMeasurements]);
 
   const { data: customer, isLoading } = useQuery({
     queryKey: ["customer", customerId],
@@ -250,26 +275,13 @@ export default function CustomerDetailPage({
   });
 
   async function readMeasurementFile(file: File) {
-    setMeasurementFileReading(true);
+    setMeasurementAiProcessing(true);
     try {
-      const text = file.type.startsWith("text/") || /\.(txt|csv)$/i.test(file.name)
-        ? await file.text()
-        : (await (async () => {
-            const worker = await createWorker("eng");
-            try {
-              const result = await worker.recognize(file);
-              return result.data.text;
-            } finally {
-              await worker.terminate();
-            }
-          })());
-      const { matched, custom } = parseVoiceTranscript(text);
-      const values = { ...matched, ...custom };
-      if (Object.keys(values).length === 0) {
-        throw new Error("No measurement values were found. Use labels like Bust 36, Waist 28, or Hip 40.");
-      }
-      setMeasurementValues((previous) => ({ ...previous, ...values }));
-      toast({ title: "Measurements read", description: `${Object.keys(values).length} field${Object.keys(values).length === 1 ? "" : "s"} updated from ${file.name}.` });
+      const isTextFile = file.type.startsWith("text/") || /\.(txt|csv)$/i.test(file.name);
+      const values = isTextFile
+        ? await extractMeasurements({ text: await file.text(), fields: ALL_BODY_FIELDS })
+        : await extractMeasurements({ file, fields: ALL_BODY_FIELDS });
+      applyExtractedMeasurements(values, file.name);
     } catch (error) {
       toast({
         variant: "destructive",
@@ -277,7 +289,7 @@ export default function CustomerDetailPage({
         description: error instanceof Error ? error.message : "The file could not be read",
       });
     } finally {
-      setMeasurementFileReading(false);
+      setMeasurementAiProcessing(false);
     }
   }
 
@@ -840,55 +852,26 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                 <div className="space-y-5 border p-3 rounded-md bg-background">
 
                   {/* ── VOICE INPUT ── */}
-                  <MeasurementVoiceInput onResult={voiceOnResult} />
-
-                  {/* ── AI SCAN (disabled — uncomment to enable once GEMINI_API_KEY is set) ──
-                  <div className="rounded-md border border-primary/20 bg-primary/5 p-3 space-y-2">
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-primary">✦ AI Scan</span>
-                      <span className="text-[11px] text-muted-foreground">
-                        Photo any measurement chit — AI reads it instantly
-                      </span>
-                    </div>
-                    <ScanMeasurementChit
-                      disabled={measurementFileReading}
-                      onApply={(values) => {
-                        setMeasurementValues((prev) => {
-                          const overwritten: string[] = [];
-                          for (const [k, v] of Object.entries(values)) {
-                            if (prev[k] && prev[k] !== "" && prev[k] !== v) {
-                              overwritten.push(`${k}: ${prev[k]}" → ${v}"`);
-                            }
-                          }
-                          if (overwritten.length > 0) {
-                            setTimeout(() => toast({
-                              title: "Some values updated",
-                              description: overwritten.slice(0, 3).join(" · ") +
-                                (overwritten.length > 3 ? ` +${overwritten.length - 3} more` : ""),
-                            }), 0);
-                          }
-                          return { ...prev, ...values };
-                        });
-                      }}
-                    />
-                  </div>
-                  ── END AI SCAN ── */}
+                  <MeasurementVoiceInput
+                    onResult={voiceOnResult}
+                    disabled={measurementAiProcessing}
+                  />
 
                   <div className="rounded-md border border-dashed p-3 space-y-2">
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="text-xs font-medium">Measurement chart or photo</p>
-                        <p className="text-[11px] text-muted-foreground">Read values from an image or text file into this form.</p>
+                        <p className="text-[11px] text-muted-foreground">AI reads values from an image, PDF, or text file into this form.</p>
                       </div>
                       <div className="flex flex-wrap justify-end gap-2">
                         <label>
-                          <Button type="button" size="sm" variant="outline" asChild disabled={measurementFileReading} className="shrink-0">
+                          <Button type="button" size="sm" variant="outline" asChild disabled={measurementAiProcessing} className="shrink-0">
                             <span><Upload className="mr-1 h-3.5 w-3.5" /> Read File</span>
                           </Button>
                           <input
                             type="file"
                             className="hidden"
-                            accept="image/*,.txt,.csv"
+                            accept="image/*,application/pdf,.pdf,.txt,.csv"
                             onChange={(event) => {
                               const file = event.target.files?.[0];
                               if (file) readMeasurementFile(file);
@@ -896,15 +879,15 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                             }}
                           />
                         </label>
-                        <Button type="button" size="sm" variant="outline" onClick={() => setMeasurementCameraOpen(true)} disabled={measurementFileReading} className="shrink-0">
+                        <Button type="button" size="sm" variant="outline" onClick={() => setMeasurementCameraOpen(true)} disabled={measurementAiProcessing} className="shrink-0">
                           <Camera className="mr-1 h-3.5 w-3.5" /> Read Photo
                         </Button>
-                        <Button type="button" size="sm" variant="outline" onClick={() => { setPasteText(""); setShowPasteDialog(true); }} disabled={measurementFileReading} className="shrink-0">
+                        <Button type="button" size="sm" variant="outline" onClick={() => { setPasteText(""); setShowPasteDialog(true); }} disabled={measurementAiProcessing} className="shrink-0">
                           <ClipboardPaste className="mr-1 h-3.5 w-3.5" /> Paste Text
                         </Button>
                       </div>
                     </div>
-                    {measurementFileReading && <p className="text-xs text-muted-foreground">Reading measurements...</p>}
+                    {measurementAiProcessing && <p className="text-xs text-muted-foreground">AI is extracting measurements...</p>}
                     <CameraCaptureModal
                       open={measurementCameraOpen}
                       onClose={() => setMeasurementCameraOpen(false)}
@@ -922,9 +905,8 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                         </DialogHeader>
                         <div className="space-y-2">
                           <p className="text-[11px] text-muted-foreground">
-                            Paste a table, CSV, or plain text. Each row should be{" "}
-                            <span className="font-medium text-foreground">Field, Value</span> — or paste
-                            multiple columns with headers. Unknown field names become custom fields.
+                            Paste a table, CSV, or plain text. AI will match labels to the form fields;
+                            unfamiliar labels are kept as custom fields. Review the values before saving.
                           </p>
                           <Textarea
                             autoFocus
@@ -941,30 +923,30 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                           </Button>
                           <Button
                             size="sm"
-                            disabled={!pasteText.trim()}
-                            onClick={() => {
-                              const { matched, custom } = parseVoiceTranscript(pasteText);
-                              const values = { ...matched, ...custom };
-                              const count = Object.keys(values).length;
-                              if (count === 0) {
+                            disabled={!pasteText.trim() || measurementAiProcessing}
+                            onClick={async () => {
+                              setMeasurementAiProcessing(true);
+                              try {
+                                const values = await extractMeasurements({
+                                  text: pasteText,
+                                  fields: ALL_BODY_FIELDS,
+                                });
+                                applyExtractedMeasurements(values, "pasted text");
+                                setShowPasteDialog(false);
+                                setPasteText("");
+                              } catch (error) {
                                 toast({
                                   variant: "destructive",
-                                  title: "No measurements found",
-                                  description: 'Use labels like "Bust 36" or "Bust, 36".',
+                                  title: "Could not read measurements",
+                                  description: error instanceof Error ? error.message : "The pasted text could not be read.",
                                 });
-                                return;
+                              } finally {
+                                setMeasurementAiProcessing(false);
                               }
-                              setMeasurementValues((prev) => ({ ...prev, ...values }));
-                              setShowPasteDialog(false);
-                              setPasteText("");
-                              toast({
-                                title: "Measurements applied",
-                                description: `${count} field${count === 1 ? "" : "s"} filled from pasted text.`,
-                              });
                             }}
                           >
                             <ClipboardPaste className="mr-1.5 h-3.5 w-3.5" />
-                            Parse & Fill
+                            {measurementAiProcessing ? "Analyzing..." : "Analyze & Fill"}
                           </Button>
                         </DialogFooter>
                       </DialogContent>
@@ -1053,7 +1035,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                     <Button
                       size="sm"
                       className="flex-1 h-10 text-sm"
-                      disabled={addMeasurementMutation.isPending || measurementFileReading}
+                      disabled={addMeasurementMutation.isPending || measurementAiProcessing}
                       onClick={() => addMeasurementMutation.mutate({ values: measurementValues })}
                     >
                       {addMeasurementMutation.isPending ? "Saving..." : "Save Measurements"}

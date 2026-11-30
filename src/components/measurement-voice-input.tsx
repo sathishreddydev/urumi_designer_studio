@@ -6,9 +6,10 @@ import { Mic, MicOff, X } from "lucide-react";
 
 interface MeasurementVoiceInputProps {
   onResult: VoiceResultCallback;
+  disabled?: boolean;
 }
 
-export function MeasurementVoiceInput({ onResult }: MeasurementVoiceInputProps) {
+export function MeasurementVoiceInput({ onResult, disabled = false }: MeasurementVoiceInputProps) {
   const voice = useMeasurementVoice(onResult);
 
   if (!voice.supported) return null;
@@ -21,7 +22,7 @@ export function MeasurementVoiceInput({ onResult }: MeasurementVoiceInputProps) 
           <Mic className="h-4 w-4 text-primary shrink-0" />
           <span className="text-xs font-semibold">Voice Input</span>
           <span className="text-[10px] text-muted-foreground hidden sm:inline">
-            say "Bust 36 Waist 28" or "Bicep 14" for custom
+            Speak naturally; AI will identify measurement labels and values.
           </span>
         </div>
 
@@ -33,14 +34,16 @@ export function MeasurementVoiceInput({ onResult }: MeasurementVoiceInputProps) 
                 size="sm"
                 variant="default"
                 className="h-7 text-xs px-2.5"
+                disabled={disabled || voice.processing}
                 onClick={voice.apply}
               >
-                Fill Fields
+                {voice.processing ? "Analyzing..." : "Fill Fields"}
               </Button>
               <Button
                 size="sm"
                 variant="ghost"
                 className="h-7 text-xs px-2"
+                disabled={disabled || voice.processing}
                 onClick={voice.clear}
               >
                 <X className="h-3 w-3" />
@@ -53,6 +56,7 @@ export function MeasurementVoiceInput({ onResult }: MeasurementVoiceInputProps) 
             size="sm"
             variant={voice.listening ? "destructive" : "outline"}
             className="h-8 px-3 gap-1.5"
+            disabled={disabled || voice.processing}
             onClick={voice.listening ? voice.stop : voice.start}
           >
             {voice.listening ? (
@@ -78,6 +82,8 @@ export function MeasurementVoiceInput({ onResult }: MeasurementVoiceInputProps) 
               <span className="h-2 w-2 rounded-full bg-red-500 inline-block" />
               Listening...
             </span>
+          ) : voice.processing ? (
+            <span className="text-muted-foreground">AI is reading the transcript...</span>
           ) : (
             voice.transcript
           )}
