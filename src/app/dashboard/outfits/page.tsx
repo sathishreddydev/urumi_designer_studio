@@ -8,13 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Pagination } from "@/components/pagination";
 import { Calendar as CalendarIcon, AlertTriangle, Search, X, Clock, SlidersHorizontal } from "lucide-react";
 import { ImageViewer } from "@/components/image-viewer";
@@ -36,14 +30,19 @@ export default function OutfitsPage() {
 
   // Initialise all filters from URL params so back-navigation restores state
   // Status is stored lowercase in the URL (e.g. production_ready) but kept uppercase internally
-  const [status, setStatus] = useState((searchParams.get("status") || "").toUpperCase());
+  const [status, setStatus] = useState(
+    (searchParams.get("status") || "")
+      .split(",")
+      .map((value) => value.toUpperCase())
+      .filter((value) => value && value !== "ALL")
+      .join(",")
+  );
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [deadline, setDeadline] = useState(searchParams.get("deadline") || "");
   const [priorityFilter, setPriorityFilter] = useState(searchParams.get("priority") || "");
   const [customDate, setCustomDate] = useState<Date | undefined>(
     searchParams.get("customDate") ? new Date(searchParams.get("customDate")!) : undefined
   );
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
 
   // Sync filters → URL (replace so back button still works correctly)
@@ -107,7 +106,21 @@ export default function OutfitsPage() {
   const hasFilters = status || search || deadline || customDate || priorityFilter;
 
   // ── Filter setters that also update the URL ──────────────────────────────
-  function handleStatus(v: string) { setStatus(v); setPage(1); syncToUrl({ status: v, page: "1" }); }
+  function handleStatus(v: string) {
+    const selected = status.split(",").filter(Boolean);
+    const next = selected.includes(v)
+      ? selected.filter((item) => item !== v)
+      : [...selected, v];
+    const nextStatus = next.join(",");
+    setStatus(nextStatus);
+    setPage(1);
+    syncToUrl({ status: nextStatus, page: "1" });
+  }
+  function clearStatus() {
+    setStatus("");
+    setPage(1);
+    syncToUrl({ status: "", page: "1" });
+  }
   function handleSearch(v: string) { setSearch(v); setPage(1); syncToUrl({ search: v, page: "1" }); }
   function handleDeadline(v: string) { setDeadline(v); setCustomDate(undefined); setPage(1); syncToUrl({ deadline: v, customDate: "", page: "1" }); }
   function handlePriority(v: string) { setPriorityFilter(v); setPage(1); syncToUrl({ priority: v, page: "1" }); }
@@ -146,6 +159,49 @@ export default function OutfitsPage() {
     className: o.className + " hover:opacity-90 data-[active=true]:ring-1 data-[active=true]:ring-current",
   }));
 
+  const selectedStatuses = status.split(",").filter((value) => value && value !== "ALL");
+  const statusFilter = (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="Filter by status"
+          data-active={selectedStatuses.length > 0}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[state=open]:bg-muted"
+        >
+          <SlidersHorizontal className="h-3 w-3" />
+          {selectedStatuses.length === 0
+            ? "All Statuses"
+            : selectedStatuses.length === 1
+              ? formatStatusShort(selectedStatuses[0])
+              : `${selectedStatuses.length} statuses`}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="max-h-[min(70vh,28rem)] w-64 overflow-y-auto rounded-xl p-2">
+        <div className="flex items-center justify-between px-2 py-1.5">
+          <p className="text-xs font-semibold text-muted-foreground">Filter by status</p>
+          {selectedStatuses.length > 0 && (
+            <button type="button" onClick={clearStatus} className="text-xs text-muted-foreground underline underline-offset-2">
+              Clear
+            </button>
+          )}
+        </div>
+        {ALL_OUTFIT_STATUSES.map((outfitStatus) => (
+          <label
+            key={outfitStatus}
+            className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+          >
+            <Checkbox
+              checked={selectedStatuses.includes(outfitStatus)}
+              onCheckedChange={() => handleStatus(outfitStatus)}
+            />
+            <span>{formatStatus(outfitStatus)}</span>
+          </label>
+        ))}
+      </PopoverContent>
+    </Popover>
+  );
+
   return (
     <div className="space-y-4">
       {/* Mobile: sticky header, search and one-line quick filters */}
@@ -156,29 +212,16 @@ export default function OutfitsPage() {
             <p className="text-xs text-muted-foreground">{total} total</p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1">
-            <div className="relative">
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+            <div className="relative min-w-0 flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search outfits..."
-                className="h-9 rounded-full pl-9"
+                className="h-9 w-full rounded-full pl-9"
                 value={search}
                 onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
-            <button
-              type="button"
-              aria-label="Toggle advanced filters"
-              aria-expanded={filtersOpen}
-              onClick={() => setFiltersOpen((open) => !open)}
-              className={`relative inline-flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-muted ${filtersOpen ? "bg-muted text-foreground" : "text-muted-foreground"
-                }`}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-              {(deadline || customDate || status || priorityFilter) && (
-                <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
-              )}
-            </button>
           </div>
         </div>
 
@@ -239,6 +282,7 @@ export default function OutfitsPage() {
                 </PopoverContent>
               </Popover>
             </div>
+            {statusFilter}
             {hasFilters && (
               <button onClick={clearAll} className="text-xs text-muted-foreground underline underline-offset-2">
                 Clear all filters
@@ -255,32 +299,6 @@ export default function OutfitsPage() {
       </div>
 
       {/* ── FILTERS ─────────────────────────────────────────────────────── */}
-
-      {/* Mobile: collapsible panel */}
-      {filtersOpen && (
-        <div className="sm:hidden rounded-xl border bg-card p-3 space-y-3 shadow-sm">
-          {/* Status */}
-          <div>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">Status</p>
-            <Select value={status} onValueChange={handleStatus}>
-              <SelectTrigger className="w-full h-8 text-xs">
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                {ALL_OUTFIT_STATUSES.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    <span className="sm:hidden">{formatStatusShort(s)}</span>
-                    <span className="hidden sm:inline">{formatStatus(s)}</span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-
-        </div>
-      )}
 
       {/* Desktop: always-visible filters */}
       <div className="hidden sm:flex flex-col gap-2">
@@ -349,25 +367,12 @@ export default function OutfitsPage() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search by outfit name or customer..."
-              className="pl-9"
+              className="rounded-full pl-9"
               value={search}
               onChange={(e) => handleSearch(e.target.value)}
             />
           </div>
-          <Select value={status} onValueChange={handleStatus}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue placeholder="All Statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              {ALL_OUTFIT_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  <span className="sm:hidden">{formatStatusShort(s)}</span>
-                  <span className="hidden sm:inline">{formatStatus(s)}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          {statusFilter}
         </div>
       </div>
 

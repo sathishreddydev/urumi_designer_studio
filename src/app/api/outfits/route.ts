@@ -27,6 +27,7 @@ export const GET = withPermission(
     const endOfWeek = new Date(startOfToday.getTime() + 7 * 24 * 60 * 60 * 1000);
 
     const conditions: any[] = [];
+    const statuses = status.split(",").filter((value) => value && value !== "all");
 
     // Role-based scoping
     if (session.role === "DESIGNER") {
@@ -38,7 +39,7 @@ export const GET = withPermission(
     // Filters
     if (orderId) {
       conditions.push(eq(outfits.orderId, orderId));
-    } else if (status === "production") {
+    } else if (statuses.length === 1 && statuses[0] === "production") {
       conditions.push(inArray(outfits.status, [
         "WAITING_FOR_DEPENDENCIES",
         "PRODUCTION_READY",
@@ -50,8 +51,10 @@ export const GET = withPermission(
         "STITCHING",
         "PRODUCTION_COMPLETED",
       ] as any));
-    } else if (status && status !== "all") {
-      conditions.push(eq(outfits.status, status as any));
+    } else if (statuses.length > 1) {
+      conditions.push(inArray(outfits.status, statuses as any));
+    } else if (statuses.length === 1 && statuses[0] !== "all") {
+      conditions.push(eq(outfits.status, statuses[0] as any));
     }
 
     if (search) {
