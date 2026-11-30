@@ -267,8 +267,8 @@ export default function StitchingMaggamPage() {
                 key={tab.key}
                 onClick={() => { setActiveTab(tab.key); syncToUrl({ tab: tab.key }); }}
                 className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-colors shrink-0 ${isActive
-                    ? "border-primary text-primary"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30"
                   }`}
               >
                 <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
@@ -290,13 +290,13 @@ export default function StitchingMaggamPage() {
 
       {/* Search & Filter */}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="relative min-w-0 flex-1 sm:max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
+            className="h-9 w-full rounded-full pl-9"
             placeholder="Search outfit, customer, or order…"
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); syncToUrl({ search: e.target.value }); }}
-            className="pl-9"
           />
         </div>
       </div>

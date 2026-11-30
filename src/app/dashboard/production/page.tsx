@@ -8,18 +8,11 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { LoadingButton } from "@/components/ui/loading-button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { formatDate, formatStatus, getStatusColor } from "@/lib/utils";
-import { Shirt, Calendar, AlertTriangle, Search, ImageOff, X } from "lucide-react";
+import { formatDate, formatStatus } from "@/lib/utils";
+import { Shirt, Calendar, AlertTriangle, ImageOff, X } from "lucide-react";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ImageViewer } from "@/components/image-viewer";
-import { getPriorityOption, PRIORITY_OPTIONS } from "@/components/outfit-form-fields";
+import { getPriorityOption } from "@/components/outfit-form-fields";
 import { OutfitTransitionButtons, type OutfitTransition } from "@/components/outfit-transition-buttons";
 import { OutfitStatusBadge, formatStatusShort, PRODUCTION_STATUSES } from "@/components/outfit-status-badge";
 import { FilterChip } from "@/components/filter-chip";

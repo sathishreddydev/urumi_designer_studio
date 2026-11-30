@@ -64,17 +64,17 @@ export function StaffTab() {
 
   return (
     <div className="space-y-4">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+
+      <div className="relative min-w-0 flex-1 sm:max-w-md">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          className="pl-9"
           placeholder="Search by name, phone or role…"
+          className="h-9 w-full rounded-full pl-9"
           value={search}
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             setSearch(e.target.value);
             setPage(1);
-          }}
-        />
+          }} />
       </div>
 
       {!isLoading && !isError && (
