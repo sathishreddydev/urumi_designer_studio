@@ -166,9 +166,9 @@ export default function ProductionPage() {
             />
           </div>
         </div>
-        <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
+        <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mx-0 overflow-visible px-0">
 
-          <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
+          <div className="flex w-max min-w-full flex-nowrap items-center gap-2 w-full min-w-0 flex-wrap">
             <FilterChip
               active={!statusFilter || statusFilter === "all"}
               onClick={() => handleStatus("")}

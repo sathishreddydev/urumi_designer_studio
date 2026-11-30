@@ -14,7 +14,6 @@ import {
   LogOut,
   UserCircle,
   Calendar,
-  ClipboardList,
   AlertTriangle,
   Menu,
   X,
@@ -145,7 +144,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
               href={item.href}
               onClick={() => setOpen(false)}
               className={cn(
-                "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
+                "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
                 (item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href))
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground"
