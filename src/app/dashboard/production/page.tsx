@@ -213,44 +213,7 @@ export default function ProductionPage() {
 
         </div>
       </div>
-      {/* Filters */}
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-2 sm:flex-row">
 
-          <Select value={statusFilter} onValueChange={(v) => { const u = v ? v.toUpperCase() : ""; setStatusFilter(u); syncToUrl({ status: u }); }}>
-            <SelectTrigger className="w-full sm:w-[200px]">
-              <SelectValue placeholder="All Stages" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="">All Stages</SelectItem>
-              {PRODUCTION_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  <span className="sm:hidden">{formatStatusShort(s)}</span>
-                  <span className="hidden sm:inline">{formatStatus(s)}</span>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        {/* Priority pills */}
-        {/* <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Priority:</span>
-          {PRIORITY_OPTIONS.filter((o) => o.value > 0).map((opt) => {
-            const isActive = priorityFilter === String(opt.value);
-            return (
-              <button
-                key={opt.value}
-                data-active={isActive}
-                onClick={() => { setPriorityFilter(isActive ? "" : String(opt.value)); syncToUrl({ priority: isActive ? "" : String(opt.value) }); }}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${opt.className} hover:opacity-90 ${isActive ? "ring-1 ring-current ring-offset-1" : ""}`}
-              >
-                {opt.label}
-                {isActive && <X className="h-3 w-3 ml-0.5 opacity-70" />}
-              </button>
-            );
-          })}
-        </div> */}
-      </div>
 
       {outfits.length === 0 ? (
         <Card>
