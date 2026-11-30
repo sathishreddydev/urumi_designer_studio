@@ -7,10 +7,21 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { OutfitStatusBadge, ORDER_STATUSES } from "@/components/outfit-status-badge";
 import { Pagination } from "@/components/pagination";
-import { Search, Calendar } from "lucide-react";
+import { Search, Calendar, X } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import Link from "next/link";
 const LIMIT = 20;
+
+const ORDER_STATUS_CHIP_LABELS: Record<(typeof ORDER_STATUSES)[number], string> = {
+  Active: "Active",
+  "In Design": "Design",
+  "Production Ready": "Prod. Ready",
+  "Waiting For Dependencies": "Waiting",
+  "In Production": "Production",
+  "Trial/QC": "Trial/QC",
+  "Ready For Delivery": "Delivery",
+  Completed: "Completed",
+};
 
 export default function OrdersPage() {
   const router = useRouter();
@@ -108,10 +119,12 @@ export default function OrdersPage() {
                 key={orderStatus}
                 type="button"
                 data-active={status === orderStatus}
+                title={orderStatus}
                 onClick={() => handleStatus(orderStatus)}
                 className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
               >
-                {orderStatus}
+                {ORDER_STATUS_CHIP_LABELS[orderStatus]}
+                {status === orderStatus && <X className="ml-0.5 inline h-3 w-3 opacity-70" />}
               </button>
             ))}
             {hasFilters && (
