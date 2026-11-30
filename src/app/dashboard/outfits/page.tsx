@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { format } from "date-fns";
 import { Card, CardContent } from "@/components/ui/card";
@@ -10,11 +10,11 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Pagination } from "@/components/pagination";
-import { Calendar as CalendarIcon, AlertTriangle, Search, X, Clock, SlidersHorizontal } from "lucide-react";
+import { Calendar as CalendarIcon, AlertTriangle, Search, X, Clock } from "lucide-react";
 import { ImageViewer } from "@/components/image-viewer";
 import { formatStatus } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
-import { getPriorityOption, PRIORITY_OPTIONS } from "@/components/outfit-form-fields";
+import { PRIORITY_OPTIONS } from "@/components/outfit-form-fields";
 import { formatStatusShort, ALL_OUTFIT_STATUSES } from "@/components/outfit-status-badge";
 import { DesktopOutfitTable } from "./_components/desktop-outfit-table";
 import { MobileOutfitList } from "./_components/mobile-outfit-list";
@@ -152,12 +152,6 @@ export default function OutfitsPage() {
     { value: "week", label: "This Week", icon: <CalendarIcon className="h-3 w-3" />, className: "text-violet-600 border-violet-300 bg-violet-50 hover:bg-violet-100 data-[active=true]:bg-violet-600 data-[active=true]:text-white data-[active=true]:border-violet-600" },
   ];
 
-  // Priority filter pills — only "Next" and "Today" are meaningful to filter by
-  const PRIORITY_PILLS = PRIORITY_OPTIONS.filter((o) => o.value > 0).map((o) => ({
-    value: String(o.value),
-    label: o.label,
-    className: o.className + " hover:opacity-90 data-[active=true]:ring-1 data-[active=true]:ring-current",
-  }));
 
   const selectedStatuses = status.split(",").filter((value) => value && value !== "ALL");
   const statusFilter = (
@@ -169,7 +163,6 @@ export default function OutfitsPage() {
           data-active={selectedStatuses.length > 0}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[state=open]:bg-muted"
         >
-          <SlidersHorizontal className="h-3 w-3" />
           {selectedStatuses.length === 0
             ? "All Statuses"
             : selectedStatuses.length === 1
@@ -177,7 +170,7 @@ export default function OutfitsPage() {
               : `${selectedStatuses.length} statuses`}
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[min(70vh,28rem)] w-64 overflow-y-auto rounded-xl p-2">
+      <PopoverContent align="end" className="max-h-[min(50vh,18rem)] w-64 overflow-y-auto rounded-xl p-2">
         <div className="flex items-center justify-between px-2 py-1.5">
           <p className="text-xs font-semibold text-muted-foreground">Filter by status</p>
           {selectedStatuses.length > 0 && (
@@ -278,7 +271,7 @@ export default function OutfitsPage() {
             {statusFilter}
             {hasFilters && (
               <button onClick={clearAll} className="text-xs text-muted-foreground underline underline-offset-2">
-                Clear all filters
+                Clear all
               </button>
             )}
           </div>
