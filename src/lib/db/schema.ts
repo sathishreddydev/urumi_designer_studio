@@ -388,7 +388,7 @@ export const consultations = pgTable("consultations", {
   status: text("status").notNull().default("draft"), // draft | converted | cancelled
   notes: text("notes"),
   estimatedAmount: decimal("estimated_amount", { precision: 10, scale: 2 }),
-  convertedOrderId: varchar("converted_order_id", { length: 20 }).references(() => orders.id),
+  convertedOrderId: varchar("converted_order_id", { length: 20 }).references(() => orders.id, { onDelete: "set null" }),
   outfitIdeas: jsonb("outfit_ideas").$type<OutfitIdea[]>().default([]),
   consultationDate: timestamp("consultation_date"),
   expectedDeliveryDate: timestamp("expected_delivery_date"),

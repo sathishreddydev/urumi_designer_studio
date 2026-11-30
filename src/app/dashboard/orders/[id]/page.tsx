@@ -6,6 +6,16 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -557,36 +567,31 @@ export default function OrderDetailPage() {
         )}
       </div>
 
-      {/* Inline Delete Confirmation Panel */}
-      {showDeleteConfirm && (
-        <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-lg space-y-3">
-          <div className="flex items-center gap-2 text-destructive font-medium text-sm">
-            <AlertTriangle className="h-4 w-4" /> Confirm Deletion of Order{" "}
-            {order.orderNumber}
-          </div>
-          <p className="text-xs text-muted-foreground">
-            This operation cannot be undone. All outfits, attachments,
-            assignments, and payments will be permanently removed.
-          </p>
-          <div className="flex justify-end gap-2 pt-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowDeleteConfirm(false)}
-            >
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              Confirm Deletion of Order {order.orderNumber}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              This operation cannot be undone. All outfits, attachments,
+              assignments, and payments will be permanently removed.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteOrderMutation.isPending}>
               Cancel
-            </Button>
-            <LoadingButton
-              variant="destructive"
-              size="sm"
-              loading={deleteOrderMutation.isPending}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleteOrderMutation.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => deleteOrderMutation.mutate()}
             >
-              Confirm & Delete
-            </LoadingButton>
-          </div>
-        </div>
-      )}
+              {deleteOrderMutation.isPending ? "Deleting..." : "Confirm & Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Main Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
