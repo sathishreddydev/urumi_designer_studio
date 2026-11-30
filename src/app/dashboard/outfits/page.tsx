@@ -159,6 +159,10 @@ export default function OutfitsPage() {
     <Popover>
       <PopoverTrigger asChild>
         <FilterChip
+          showClearIcon={selectedStatuses.length > 0}
+          onClick={() => {
+            if (selectedStatuses.length > 0) clearStatus();
+          }}
           aria-label="Filter by status"
           active={selectedStatuses.length > 0}
         >
@@ -250,6 +254,8 @@ export default function OutfitsPage() {
               <PopoverTrigger asChild>
                 <FilterChip
                   active={!!customDate}
+                  showClearIcon
+                  onClick={() => handleCustomDate(undefined)}
                 >
                   <CalendarIcon className="h-3 w-3" />
                   {customDate ? format(customDate, "dd MMM yyyy") : "Pick a date"}
