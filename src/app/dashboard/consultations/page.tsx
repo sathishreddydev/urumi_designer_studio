@@ -571,7 +571,12 @@ export default function ConsultationsPage() {
       </div>
     );
   }
-
+  const hasFilters = search || statusFilter;
+  function clearFilters() {
+    setSearch("");
+    setStatusFilter("");
+    router.replace(pathname, { scroll: false });
+  }
   // ── List view ─────────────────────────────────────────────────────────
   return (
     <div className="space-y-4">
@@ -609,6 +614,11 @@ export default function ConsultationsPage() {
               {filter.label}
             </FilterChip>
           ))}
+          {hasFilters && (
+            <button type="button" onClick={clearFilters} className="shrink-0 text-xs text-muted-foreground underline underline-offset-2">
+              Clear filters
+            </button>
+          )}
         </div>
       </div>
 
