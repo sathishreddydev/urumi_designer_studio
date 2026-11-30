@@ -15,9 +15,7 @@ import { Separator } from "@/components/ui/separator";
 import { OutfitTypeSelect } from "@/components/outfit-type-select";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+import { FilterChip } from "@/components/filter-chip";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel,
   AlertDialogContent, AlertDialogDescription,
@@ -534,7 +532,7 @@ export default function ConsultationsPage() {
     };
     const params = new URLSearchParams();
     if (next.search) params.set("search", next.search);
-    if (next.status && next.status !== "all") params.set("status", next.status);
+    if (next.status) params.set("status", next.status);
     const qs = params.toString();
     router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
   }, [search, statusFilter, pathname, router]);
@@ -552,6 +550,12 @@ export default function ConsultationsPage() {
   });
 
   const consultationList = data || [];
+
+  function handleStatusFilter(value: string) {
+    const nextStatus = statusFilter === value && value !== "all" ? "all" : value;
+    setStatusFilter(nextStatus);
+    syncToUrl({ status: nextStatus });
+  }
 
   // ── When form is open, show only the form ────────────────────────────
   if (showForm) {
@@ -571,34 +575,41 @@ export default function ConsultationsPage() {
   // ── List view ─────────────────────────────────────────────────────────
   return (
     <div className="space-y-4">
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">Consultations</h1>
-          <p className="text-xs text-muted-foreground">Pre-order discussions with customers</p>
+      <div className="flex items-center justify-between gap-5">
+        <div className="shrink-0">
+          <h1 className="text-xl font-bold leading-tight sm:text-2xl">Consultations</h1>
         </div>
-        <Button size="sm" className="gap-1.5 shrink-0" onClick={() => setShowForm(true)}>
-          <Plus className="h-4 w-4" /> New Consultation
-        </Button>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
+          <div className="relative min-w-0 flex-1 sm:max-w-md">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input placeholder="Search consultations..." className="h-9 w-full rounded-full pl-9"
+              value={search} onChange={(e) => { setSearch(e.target.value); syncToUrl({ search: e.target.value }); }} />
+          </div>
+          <Button aria-label="New consultation" className="h-9 w-9 shrink-0 p-0 sm:h-9 sm:w-auto sm:px-4" onClick={() => setShowForm(true)}>
+            <Plus className="h-4 w-4 sm:mr-1" />
+            <span className="hidden sm:inline">New Consultation</span>
+          </Button>
+        </div>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search by customer or notes..." className="pl-9"
-            value={search} onChange={(e) => { setSearch(e.target.value); syncToUrl({ search: e.target.value }); }} />
+      <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
+        <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
+          {[
+            { value: "all", label: "All" },
+            { value: "draft", label: "Draft" },
+            { value: "converted", label: "Converted" },
+            { value: "cancelled", label: "Cancelled" },
+          ].map((filter) => (
+            <FilterChip
+              key={filter.value}
+              active={statusFilter === filter.value}
+              showClearIcon={filter.value !== "all"}
+              onClick={() => handleStatusFilter(filter.value)}
+            >
+              {filter.label}
+            </FilterChip>
+          ))}
         </div>
-        <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); syncToUrl({ status: v }); }}>
-          <SelectTrigger className="w-full sm:w-[150px]">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All</SelectItem>
-            <SelectItem value="draft">Draft</SelectItem>
-            <SelectItem value="converted">Converted</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
-          </SelectContent>
-        </Select>
       </div>
 
       {/* List */}

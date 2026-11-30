@@ -33,8 +33,6 @@ export function DesktopOutfitTable({
             <th className="px-4 py-3 text-left font-semibold">Customer</th>
             <th className="px-4 py-3 text-left font-semibold">Status</th>
             <th className="px-4 py-3 text-left font-semibold">Material</th>
-            <th className="px-4 py-3 text-left font-semibold">Designer</th>
-            <th className="px-4 py-3 text-left font-semibold">Master</th>
             <th className="px-4 py-3 text-left font-semibold">Delivery</th>
             {!isMaster && <th className="px-4 py-3 text-left font-semibold">Update Status</th>}
           </tr>
@@ -74,8 +72,22 @@ export function DesktopOutfitTable({
                     })()}
                   </div>
                 </td>
-                <td className="max-w-[160px] truncate px-4 py-3 text-muted-foreground">
-                  {outfit.customerName || "—"}
+                <td className="max-w-[200px] px-4 py-3">
+                  <div className="truncate text-sm font-medium text-foreground">
+                    {outfit.customerName || "—"}
+                  </div>
+
+                  <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className="font-semibold">Des:</span>{" "}
+                      {outfit.designerName || "—"}
+                    </span>
+
+                    <span className="min-w-0 flex-1 truncate">
+                      <span className="font-semibold">Mst:</span>{" "}
+                      {outfit.masterName || "—"}
+                    </span>
+                  </div>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -109,12 +121,6 @@ export function DesktopOutfitTable({
                       <ImageOff className="h-4 w-4 text-muted-foreground/50" />
                     </div>
                   )}
-                </td>
-                <td className="max-w-[140px] truncate px-4 py-3 text-muted-foreground">
-                  {outfit.designerName || "—"}
-                </td>
-                <td className="max-w-[140px] truncate px-4 py-3 text-muted-foreground">
-                  {outfit.masterName || "—"}
                 </td>
                 <td className="whitespace-nowrap px-4 py-3">
                   <span className={urgent ? "font-medium text-red-600" : "text-muted-foreground"}>
