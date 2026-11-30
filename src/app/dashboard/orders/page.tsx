@@ -6,8 +6,9 @@ import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { OutfitStatusBadge, ORDER_STATUSES } from "@/components/outfit-status-badge";
+import { FilterChip } from "@/components/filter-chip";
 import { Pagination } from "@/components/pagination";
-import { Search, Calendar, X } from "lucide-react";
+import { Search, Calendar } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import Link from "next/link";
 const LIMIT = 20;
@@ -106,26 +107,22 @@ export default function OrdersPage() {
 
         <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
           <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
-            <button
-              type="button"
-              data-active={!status || status === "all"}
+            <FilterChip
+              active={!status || status === "all"}
               onClick={() => handleStatus("")}
-              className="shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
             >
               All
-            </button>
+            </FilterChip>
             {ORDER_STATUSES.map((orderStatus) => (
-              <button
+              <FilterChip
                 key={orderStatus}
-                type="button"
-                data-active={status === orderStatus}
+                active={status === orderStatus}
+                showClearIcon
                 title={orderStatus}
                 onClick={() => handleStatus(orderStatus)}
-                className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
               >
                 {ORDER_STATUS_CHIP_LABELS[orderStatus]}
-                {status === orderStatus && <X className="ml-0.5 inline h-3 w-3 opacity-70" />}
-              </button>
+              </FilterChip>
             ))}
             {hasFilters && (
               <button type="button" onClick={clearFilters} className="shrink-0 text-xs text-muted-foreground underline underline-offset-2">

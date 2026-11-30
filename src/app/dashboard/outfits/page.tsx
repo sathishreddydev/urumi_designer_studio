@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
+import { FilterChip } from "@/components/filter-chip";
 import { Pagination } from "@/components/pagination";
 import { Calendar as CalendarIcon, AlertTriangle, Search, X, Clock } from "lucide-react";
 import { ImageViewer } from "@/components/image-viewer";
@@ -157,18 +158,16 @@ export default function OutfitsPage() {
   const statusFilter = (
     <Popover>
       <PopoverTrigger asChild>
-        <button
-          type="button"
+        <FilterChip
           aria-label="Filter by status"
-          data-active={selectedStatuses.length > 0}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+          active={selectedStatuses.length > 0}
         >
           {selectedStatuses.length === 0
             ? "All Statuses"
             : selectedStatuses.length === 1
               ? formatStatusShort(selectedStatuses[0])
               : `${selectedStatuses.length} statuses`}
-        </button>
+        </FilterChip>
       </PopoverTrigger>
       <PopoverContent align="end" className="max-h-[min(50vh,18rem)] w-64 overflow-y-auto rounded-xl p-2">
         <div className="flex items-center justify-between px-2 py-1.5">
@@ -217,9 +216,8 @@ export default function OutfitsPage() {
 
         <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
           <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
-            <button
-              type="button"
-              data-active={!deadline && !customDate && !priorityFilter && (!status || status === "all")}
+            <FilterChip
+              active={!deadline && !customDate && !priorityFilter && (!status || status === "all")}
               onClick={() => {
                 setDeadline("");
                 setCustomDate(undefined);
@@ -228,32 +226,30 @@ export default function OutfitsPage() {
                 setPage(1);
                 syncToUrl({ deadline: "", customDate: "", priority: "", status: "", page: "1" });
               }}
-              className="shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
             >
               All
-            </button>
+            </FilterChip>
 
             {DEADLINE_PILLS.map((pill) => {
               const isActive = deadline === pill.value;
               return (
-                <button
+                <FilterChip
                   key={pill.value}
-                  data-active={isActive}
+                  active={isActive}
+                  showClearIcon
                   onClick={() => handleDeadline(isActive ? "" : pill.value)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:py-1 ${pill.className}`}
+                  className={pill.className}
                 >
                   {pill.icon}
                   {pill.label}
-                  {isActive && <X className="ml-0.5 h-3 w-3 opacity-70" />}
-                </button>
+                </FilterChip>
               );
             })}
 
             <Popover>
               <PopoverTrigger asChild>
-                <button
-                  data-active={!!customDate}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
+                <FilterChip
+                  active={!!customDate}
                 >
                   <CalendarIcon className="h-3 w-3" />
                   {customDate ? format(customDate, "dd MMM yyyy") : "Pick a date"}
@@ -262,7 +258,7 @@ export default function OutfitsPage() {
                       <X className="h-3 w-3" />
                     </span>
                   )}
-                </button>
+                </FilterChip>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-auto overflow-hidden rounded-xl p-0">
                 <Calendar mode="single" selected={customDate} onSelect={(d) => handleCustomDate(d)} initialFocus />
