@@ -140,7 +140,7 @@ Return an empty list when no measurements are readable.`;
   try {
     const google = createGoogle({ apiKey });
     const result = await generateText({
-      model: google("gemini-2.5-flash"),
+      model: google("gemini-3.8-flash"),
       output: Output.object({ schema: measurementExtractionSchema }),
       instructions,
       messages: [
