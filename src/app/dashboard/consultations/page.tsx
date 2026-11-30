@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
+import { SearchInput } from "@/components/ui/searchInput";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type OutfitIdea = {
@@ -585,11 +586,11 @@ export default function ConsultationsPage() {
           <h1 className="text-xl font-bold leading-tight sm:text-2xl">Consultations</h1>
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-          <div className="relative min-w-0 flex-1 sm:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Search consultations..." className="h-9 w-full rounded-full pl-9"
-              value={search} onChange={(e) => { setSearch(e.target.value); syncToUrl({ search: e.target.value }); }} />
-          </div>
+          <SearchInput
+            placeholder="Search consultations..."
+            value={search}
+            onChange={(value) => { setSearch(value); syncToUrl({ search: value }); }}
+          />
           <Button aria-label="New consultation" className="h-9 w-9 shrink-0 p-0 sm:h-9 sm:w-auto sm:px-4" onClick={() => setShowForm(true)}>
             <Plus className="h-4 w-4 sm:mr-1" />
             <span className="hidden sm:inline">New Consultation</span>

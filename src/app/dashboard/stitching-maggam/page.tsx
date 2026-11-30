@@ -26,6 +26,7 @@ import { usePermissions } from "@/hooks/use-permissions";
 import { toast } from "@/hooks/use-toast";
 import { ImageViewer } from "@/components/image-viewer";
 import { OutfitTransitionButtons, type OutfitTransition } from "@/components/outfit-transition-buttons";
+import { SearchInput } from "@/components/ui/searchInput";
 
 // Tabs shown to all roles
 const ALL_TABS = [
@@ -290,15 +291,12 @@ export default function StitchingMaggamPage() {
 
       {/* Search & Filter */}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative min-w-0 flex-1 sm:max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            className="h-9 w-full rounded-full pl-9"
-            placeholder="Search outfit, customer, or order…"
-            value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); syncToUrl({ search: e.target.value }); }}
-          />
-        </div>
+    
+        <SearchInput
+          placeholder="Search outfit, customer, or order…"
+          value={searchQuery}
+          onChange={(value) => { setSearchQuery(value); syncToUrl({ search: value }); }}
+        />
       </div>
 
       {/* Results */}

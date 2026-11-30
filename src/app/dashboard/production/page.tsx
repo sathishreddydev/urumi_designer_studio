@@ -16,6 +16,7 @@ import { getPriorityOption } from "@/components/outfit-form-fields";
 import { OutfitTransitionButtons, type OutfitTransition } from "@/components/outfit-transition-buttons";
 import { OutfitStatusBadge, formatStatusShort, PRODUCTION_STATUSES } from "@/components/outfit-status-badge";
 import { FilterChip } from "@/components/filter-chip";
+import { SearchInput } from "@/components/ui/searchInput";
 
 
 export default function ProductionPage() {
@@ -157,14 +158,11 @@ export default function ProductionPage() {
             <p className="text-xs text-muted-foreground">{outfits.length} outfit(s)</p>
           </div>
 
-          <div className="relative min-w-0 flex-1 sm:max-w-md">
-            <Input
-              placeholder="Search by outfit, customer or order..."
-              className="h-9 w-full rounded-full pl-9"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); syncToUrl({ search: e.target.value }); }}
-            />
-          </div>
+
+          <SearchInput
+            placeholder="Search by outfit, customer or order..."
+            value={search}
+            onChange={(value) => { setSearch(value); syncToUrl({ search: value }); }} />
         </div>
         <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mx-0 overflow-visible px-0">
 

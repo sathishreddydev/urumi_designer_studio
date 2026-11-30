@@ -20,6 +20,7 @@ import { formatStatusShort, ALL_OUTFIT_STATUSES } from "@/components/outfit-stat
 import { DesktopOutfitTable } from "./_components/desktop-outfit-table";
 import { MobileOutfitList } from "./_components/mobile-outfit-list";
 import type { OutfitListItem } from "./_components/outfit-list-types";
+import { SearchInput } from "@/components/ui/searchInput";
 
 const LIMIT = 20;
 
@@ -207,15 +208,12 @@ export default function OutfitsPage() {
             <p className="text-xs text-muted-foreground">{total} total</p>
           </div>
 
-          <div className="relative min-w-0 flex-1 sm:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search outfits..."
-              className="h-9 w-full rounded-full pl-9"
-              value={search}
-              onChange={(e) => handleSearch(e.target.value)}
-            />
-          </div>
+
+          <SearchInput
+            placeholder="Search outfits..."
+            onChange={(value) => handleSearch(value)}
+            value={search}
+          />
         </div>
 
         <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">

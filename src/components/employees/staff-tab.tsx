@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Briefcase, Phone, Pencil, ToggleLeft, ToggleRight } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { SearchInput } from "../ui/searchInput";
 
 export function StaffTab() {
   const [search, setSearch] = useState("");
@@ -64,18 +65,13 @@ export function StaffTab() {
 
   return (
     <div className="space-y-4">
-
-      <div className="relative min-w-0 flex-1 sm:max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          placeholder="Search by name, phone or role…"
-          className="h-9 w-full rounded-full pl-9"
-          value={search}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }} />
-      </div>
+      <SearchInput
+        placeholder="Search by name, phone or role…"
+        value={search}
+        onChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }} />
 
       {!isLoading && !isError && (
         <p className="text-xs text-muted-foreground">
