@@ -21,7 +21,7 @@ export function SearchInput({
 
             <Input
                 placeholder={placeholder}
-                className="h-9 w-full rounded-full pl-9 pr-9"
+                className="h-8 w-full rounded-full pl-9 pr-9"
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
             />
