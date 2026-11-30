@@ -3,21 +3,12 @@
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { OutfitStatusBadge, ORDER_STATUSES } from "@/components/outfit-status-badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Pagination } from "@/components/pagination";
-import { Plus, Search, Calendar, X } from "lucide-react";
-import { formatDate, getStatusColor } from "@/lib/utils";
+import { Search, Calendar } from "lucide-react";
+import { formatDate } from "@/lib/utils";
 import Link from "next/link";
 const LIMIT = 20;
 
@@ -60,6 +51,20 @@ export default function OrdersPage() {
 
   const hasFilters = search || status;
 
+  function handleStatus(value: string) {
+    const nextStatus = status === value ? "" : value;
+    setStatus(nextStatus);
+    setPage(1);
+    syncToUrl({ status: nextStatus, page: "1" });
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setStatus("");
+    setPage(1);
+    router.replace(pathname, { scroll: false });
+  }
+
   function buildReturnUrl() {
     const params = new URLSearchParams();
     if (search) params.set("search", search);
@@ -71,39 +76,50 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Orders</h1>
-          <p className="text-xs text-muted-foreground">{data?.total || 0} total</p>
-        </div>
-        {/* Filters */}
-        <div className="flex flex-col gap-2 sm:flex-row md:w-[min(100%,620px)]">
-          <div className="relative flex-1">
+      <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
+        <div className="flex items-center justify-between gap-3">
+          <div className="shrink-0">
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">Orders</h1>
+            <p className="text-xs text-muted-foreground">{data?.total || 0} total</p>
+          </div>
+          <div className="relative min-w-0 flex-1 sm:max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search by order number or customer..."
-              className="pl-9 rounded-full"
+              placeholder="Search orders..."
+              className="h-9 w-full rounded-full pl-9"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); syncToUrl({ search: e.target.value, page: "1" }); }}
             />
           </div>
-          <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); syncToUrl({ status: v, page: "1" }); }}>
-            <SelectTrigger className="w-full sm:w-[200px]">
-              <SelectValue placeholder="All Statuses" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Statuses</SelectItem>
-              {ORDER_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>{s}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {hasFilters && (
-            <Button variant="ghost" size="icon" className="shrink-0" onClick={() => { setSearch(""); setStatus(""); setPage(1); router.replace(pathname, { scroll: false }); }}>
-              <X className="h-4 w-4" />
-            </Button>
-          )}
+        </div>
+
+        <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
+          <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
+            <button
+              type="button"
+              data-active={!status || status === "all"}
+              onClick={() => handleStatus("")}
+              className="shrink-0 rounded-full border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
+            >
+              All
+            </button>
+            {ORDER_STATUSES.map((orderStatus) => (
+              <button
+                key={orderStatus}
+                type="button"
+                data-active={status === orderStatus}
+                onClick={() => handleStatus(orderStatus)}
+                className="shrink-0 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground sm:px-3 sm:py-1"
+              >
+                {orderStatus}
+              </button>
+            ))}
+            {hasFilters && (
+              <button type="button" onClick={clearFilters} className="shrink-0 text-xs text-muted-foreground underline underline-offset-2">
+                Clear filters
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

@@ -161,7 +161,7 @@ export default function OutfitsPage() {
           type="button"
           aria-label="Filter by status"
           data-active={selectedStatuses.length > 0}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[state=open]:bg-muted"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
         >
           {selectedStatuses.length === 0
             ? "All Statuses"
@@ -271,7 +271,7 @@ export default function OutfitsPage() {
             {statusFilter}
             {hasFilters && (
               <button onClick={clearAll} className="text-xs text-muted-foreground underline underline-offset-2">
-                Clear all
+                Clear filters
               </button>
             )}
           </div>
