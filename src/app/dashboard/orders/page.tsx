@@ -11,6 +11,7 @@ import { Pagination } from "@/components/pagination";
 import { Search, Calendar } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import Link from "next/link";
+import { SearchInput } from "@/components/ui/searchInput";
 const LIMIT = 20;
 
 const ORDER_STATUS_CHIP_LABELS: Record<(typeof ORDER_STATUSES)[number], string> = {
@@ -37,7 +38,7 @@ export default function OrdersPage() {
     const next = {
       search: overrides.search !== undefined ? overrides.search : search,
       status: overrides.status !== undefined ? overrides.status : status,
-      page:   overrides.page   !== undefined ? overrides.page   : String(page),
+      page: overrides.page !== undefined ? overrides.page : String(page),
     };
     const params = new URLSearchParams();
     if (next.search) params.set("search", next.search);
@@ -94,15 +95,12 @@ export default function OrdersPage() {
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">Orders</h1>
             <p className="text-xs text-muted-foreground">{data?.total || 0} total</p>
           </div>
-          <div className="relative min-w-0 flex-1 sm:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search orders..."
-              className="h-9 w-full rounded-full pl-9"
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); syncToUrl({ search: e.target.value, page: "1" }); }}
-            />
-          </div>
+
+          <SearchInput
+            placeholder="Search orders..."
+            value={search}
+            onChange={(value) => { setSearch(value); setPage(1); syncToUrl({ search: value, page: "1" }); }}
+          />
         </div>
 
         <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">

@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/pagination";
 import { Plus, Search, Phone, Mail, Link2 } from "lucide-react";
 import Link from "next/link";
+import { SearchInput } from "@/components/ui/searchInput";
 
 const LIMIT = 20;
 
@@ -61,19 +62,15 @@ export default function CustomersPage() {
 
         {/* Search and Add Customer */}
         <div className="flex flex-1 items-center justify-end gap-2">
-          <div className="relative min-w-0 flex-1 sm:max-w-md">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search customers..."
-              className="h-9 w-full rounded-full pl-9"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-                syncToUrl({ search: e.target.value, page: "1" });
-              }}
-            />
-          </div>
+          <SearchInput
+            placeholder="Search customers..."
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              setPage(1);
+              syncToUrl({ search: value, page: "1" });
+            }}
+          />
 
           <Link href="/dashboard/customers/new" className="shrink-0">
             <Button className="h-9 w-9 p-0 sm:h-9 sm:w-auto sm:px-4">
