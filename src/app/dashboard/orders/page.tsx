@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { OutfitStatusBadge, ORDER_STATUSES } from "@/components/outfit-status-badge";
+import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { FilterChip } from "@/components/filter-chip";
 import { Pagination } from "@/components/pagination";
 import { Search, Calendar } from "lucide-react";
@@ -14,14 +14,22 @@ import Link from "next/link";
 import { SearchInput } from "@/components/ui/searchInput";
 const LIMIT = 20;
 
-const ORDER_STATUS_CHIP_LABELS: Record<(typeof ORDER_STATUSES)[number], string> = {
+const ORDER_STATUS_CHIPS = [
+  "Active",
+  "In Design",
+  "production",
+  "Trial/QC",
+  "Ready For Delivery",
+  "Completed",
+] as const;
+type OrderStatusChip = (typeof ORDER_STATUS_CHIPS)[number];
+
+const ORDER_STATUS_CHIP_LABELS: Record<OrderStatusChip, string> = {
   Active: "Active",
-  "In Design": "Design",
-  "Production Ready": "Prod. Ready",
-  "Waiting For Dependencies": "Waiting",
-  "In Production": "Production",
+  "In Design": "In Design",
+  production: "Production",
   "Trial/QC": "Trial/QC",
-  "Ready For Delivery": "Delivery",
+  "Ready For Delivery": "Ready For Delivery",
   Completed: "Completed",
 };
 
@@ -111,12 +119,12 @@ export default function OrdersPage() {
             >
               All
             </FilterChip>
-            {ORDER_STATUSES.map((orderStatus) => (
+            {ORDER_STATUS_CHIPS.map((orderStatus: OrderStatusChip) => (
               <FilterChip
                 key={orderStatus}
                 active={status === orderStatus}
                 showClearIcon
-                title={orderStatus}
+                title={ORDER_STATUS_CHIP_LABELS[orderStatus]}
                 onClick={() => handleStatus(orderStatus)}
               >
                 {ORDER_STATUS_CHIP_LABELS[orderStatus]}

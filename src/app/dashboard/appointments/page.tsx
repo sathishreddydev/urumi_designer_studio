@@ -217,15 +217,21 @@ export default function AppointmentsPage() {
       </div>
 
       <Tabs defaultValue="trials">
-        <TabsList className="w-full sm:w-auto">
-          <TabsTrigger value="trials" className="flex-1 sm:flex-none gap-1.5">
+        <TabsList className="h-auto w-full rounded-none border-b bg-transparent p-0 sm:w-auto">
+          <TabsTrigger
+            value="trials"
+            className="flex-1 gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:flex-none"
+          >
             <Calendar className="h-3.5 w-3.5" />
             Trials
             {trialsCount > 0 && (
               <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 py-0">{trialsCount}</Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="deliveries" className="flex-1 sm:flex-none gap-1.5">
+          <TabsTrigger
+            value="deliveries"
+            className="flex-1 gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:flex-none"
+          >
             <Package className="h-3.5 w-3.5" />
             Deliveries
             {deliveriesCount > 0 && (

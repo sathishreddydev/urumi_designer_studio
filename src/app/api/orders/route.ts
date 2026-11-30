@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { orders, customers, payments } from "@/lib/db/schema";
-import { eq, ilike, or, count, desc, and, sum } from "drizzle-orm";
+import { eq, ilike, or, count, desc, and, sum, inArray } from "drizzle-orm";
 import { withPermission } from "@/lib/api-guard";
 import { eventBus } from "@/lib/events";
 import { orderSchema } from "@/lib/validations";
 import { generateOrderNumber } from "@/lib/utils";
+
+const PRODUCTION_ORDER_STATUSES = [
+  "Production Ready",
+  "Waiting For Dependencies",
+  "In Production",
+];
 
 export const GET = withPermission(
   { resource: "order", action: "read" },
@@ -27,7 +33,11 @@ export const GET = withPermission(
         )
       );
     }
-    if (status && status !== "all") conditions.push(eq(orders.status, status));
+    if (status === "production") {
+      conditions.push(inArray(orders.status, PRODUCTION_ORDER_STATUSES));
+    } else if (status && status !== "all") {
+      conditions.push(eq(orders.status, status));
+    }
     const condition = conditions.length > 0 ? and(...conditions) : undefined;
 
     const ordersList = await db

@@ -2,27 +2,48 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo, useCallback } from "react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { LoadingButton } from "@/components/ui/loading-button";
 import { formatDate, formatStatus } from "@/lib/utils";
-import { Shirt, Calendar, AlertTriangle, ImageOff, X } from "lucide-react";
+import { Shirt, Calendar, AlertTriangle, ImageOff, X, ChevronDown } from "lucide-react";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ImageViewer } from "@/components/image-viewer";
 import { getPriorityOption } from "@/components/outfit-form-fields";
 import { OutfitTransitionButtons, type OutfitTransition } from "@/components/outfit-transition-buttons";
-import { OutfitStatusBadge, formatStatusShort, PRODUCTION_STATUSES } from "@/components/outfit-status-badge";
+import { OutfitStatusBadge, PRODUCTION_STATUSES } from "@/components/outfit-status-badge";
 import { FilterChip } from "@/components/filter-chip";
 import { SearchInput } from "@/components/ui/searchInput";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
+type ProductionStatus = (typeof PRODUCTION_STATUSES)[number];
+
+const PRODUCTION_STATUS_GROUPS: { label: string; statuses: readonly ProductionStatus[] }[] = [
+  {
+    label: "Preparation",
+    statuses: ["WAITING_FOR_DEPENDENCIES", "PRODUCTION_READY", "PATTERN_DRAFTING"],
+  },
+  {
+    label: "Maggam",
+    statuses: ["MAGGAM_WORK", "MAGGAM_REVIEW", "MAGGAM_REVIEWED"],
+  },
+  {
+    label: "Stitching",
+    statuses: ["FABRIC_CUTTING", "STITCHING"],
+  },
+  {
+    label: "Completed",
+    statuses: ["PRODUCTION_COMPLETED"],
+  },
+];
 
 export default function ProductionPage() {
   const queryClient = useQueryClient();
   const { role, session } = usePermissions();
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -42,8 +63,8 @@ export default function ProductionPage() {
     if (next.status) params.set("status", next.status.toLowerCase());
     if (next.priority) params.set("priority", next.priority);
     const qs = params.toString();
-    router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
-  }, [search, statusFilter, priorityFilter, pathname, router]);
+    window.history.replaceState(null, "", `${pathname}${qs ? `?${qs}` : ""}`);
+  }, [search, statusFilter, priorityFilter, pathname]);
 
   // Image viewer
   const [viewerImages, setViewerImages] = useState<{ id: string; url: string }[]>([]);
@@ -51,7 +72,7 @@ export default function ProductionPage() {
   const [viewerOpen, setViewerOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["production-outfits", search, statusFilter, priorityFilter],
+    queryKey: ["production-outfits", search, priorityFilter],
     queryFn: async () => {
       const params = new URLSearchParams();
       params.set("status", "production");
@@ -121,6 +142,8 @@ export default function ProductionPage() {
     );
   }
 
+  const selectedStatuses = statusFilter.split(",").filter(Boolean);
+
   function buildReturnUrl() {
     const params = new URLSearchParams();
     if (search) params.set("search", search);
@@ -132,13 +155,27 @@ export default function ProductionPage() {
 
   const outfits = (data || []).filter((outfit: any) => {
     if (role === "MASTER" && outfit.masterId && outfit.masterId !== session?.id) return false;
-    if (statusFilter && outfit.status !== statusFilter) return false;
+    if (selectedStatuses.length > 0 && !selectedStatuses.includes(outfit.status)) return false;
     return true;
   });
-  const hasFilters = search || statusFilter;
+  const hasFilters = search || statusFilter || priorityFilter;
 
   function handleStatus(value: string) {
-    const nextStatus = statusFilter === value ? "" : value;
+    const selected = statusFilter.split(",").filter(Boolean);
+    const next = selected.includes(value)
+      ? selected.filter((status) => status !== value)
+      : [...selected, value];
+    const nextStatus = next.join(",");
+    setStatusFilter(nextStatus);
+    syncToUrl({ status: nextStatus, page: "1" });
+  }
+
+  function clearStatusGroup(statuses: readonly ProductionStatus[]) {
+    const statusesToClear = new Set<string>(statuses);
+    const nextStatus = statusFilter
+      .split(",")
+      .filter((status) => status && !statusesToClear.has(status))
+      .join(",");
     setStatusFilter(nextStatus);
     syncToUrl({ status: nextStatus, page: "1" });
   }
@@ -146,7 +183,8 @@ export default function ProductionPage() {
   function clearFilters() {
     setSearch("");
     setStatusFilter("");
-    router.replace(pathname, { scroll: false });
+    setPriorityFilter("");
+    syncToUrl({ search: "", status: "", priority: "" });
   }
   return (
     <div className="space-y-4">
@@ -167,29 +205,54 @@ export default function ProductionPage() {
         <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden mx-0 overflow-visible px-0">
 
           <div className="flex w-max min-w-full flex-nowrap items-center gap-2 w-full min-w-0 flex-wrap">
-            <FilterChip
-              active={!statusFilter || statusFilter === "all"}
-              onClick={() => handleStatus("")}
-            >
-              All Stages
-            </FilterChip>
+            {PRODUCTION_STATUS_GROUPS.map((group) => {
+              const selectedCount = group.statuses.filter((status) => selectedStatuses.includes(status)).length;
 
-            {PRODUCTION_STATUSES.map((orderStatus) => (
-              <FilterChip
-                key={orderStatus}
-                active={statusFilter === orderStatus}
-                showClearIcon
-                title={formatStatus(orderStatus)}
-                onClick={() => handleStatus(orderStatus)}
-              >
-                <span className="sm:hidden">
-                  {formatStatusShort(orderStatus)}
-                </span>
-                <span className="hidden sm:inline">
-                  {formatStatus(orderStatus)}
-                </span>
-              </FilterChip>
-            ))}
+              return (
+                <Popover key={group.label}>
+                  <PopoverTrigger asChild>
+                    <FilterChip
+                      active={selectedCount > 0}
+                      aria-label={`Filter ${group.label} stages`}
+                    >
+                      {group.label}
+                      {selectedCount > 0 && (
+                        <span className="ml-0.5 rounded-full bg-background/20 px-1.5 text-[10px]">
+                          {selectedCount}
+                        </span>
+                      )}
+                      <ChevronDown aria-hidden="true" className="h-3 w-3 opacity-70" />
+                    </FilterChip>
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-64 rounded-xl p-2">
+                    <div className="flex items-center justify-between px-2 py-1.5">
+                      <p className="text-xs font-semibold text-muted-foreground">{group.label}</p>
+                      {selectedCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => clearStatusGroup(group.statuses)}
+                          className="text-xs text-muted-foreground underline underline-offset-2"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    {group.statuses.map((status) => (
+                      <label
+                        key={status}
+                        className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+                      >
+                        <Checkbox
+                          checked={selectedStatuses.includes(status)}
+                          onCheckedChange={() => handleStatus(status)}
+                        />
+                        <span>{formatStatus(status)}</span>
+                      </label>
+                    ))}
+                  </PopoverContent>
+                </Popover>
+              );
+            })}
 
             {hasFilters && (
               <button
