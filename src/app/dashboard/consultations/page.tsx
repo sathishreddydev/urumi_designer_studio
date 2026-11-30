@@ -523,7 +523,7 @@ export default function ConsultationsPage() {
 
   const [showForm, setShowForm] = useState(false);
   const [search, setSearch] = useState(searchParams.get("search") || "");
-  const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "draft");
+  const [statusFilter, setStatusFilter] = useState(searchParams.get("status") || "all");
 
   const syncToUrl = useCallback((overrides: Record<string, string> = {}) => {
     const next = {
@@ -574,7 +574,7 @@ export default function ConsultationsPage() {
   const hasFilters = search || statusFilter;
   function clearFilters() {
     setSearch("");
-    setStatusFilter("");
+    setStatusFilter("all");
     router.replace(pathname, { scroll: false });
   }
   // ── List view ─────────────────────────────────────────────────────────
@@ -632,13 +632,12 @@ export default function ConsultationsPage() {
           <CardContent className="py-12 text-center space-y-2">
             <ClipboardList className="h-8 w-8 mx-auto text-muted-foreground/40" />
             <p className="text-sm text-muted-foreground">
-              {statusFilter === "draft" ? "No pending consultations" : "No consultations found"}
+              "No consultations found"
             </p>
-            {statusFilter === "draft" && (
-              <Button size="sm" variant="outline" className="mt-2" onClick={() => setShowForm(true)}>
-                <Plus className="h-3.5 w-3.5 mr-1.5" /> New Consultation
-              </Button>
-            )}
+            <Button size="sm" variant="outline" className="mt-2" onClick={() => setShowForm(true)}>
+              <Plus className="h-3.5 w-3.5 mr-1.5" /> New Consultation
+            </Button>
+
           </CardContent>
         </Card>
       ) : (

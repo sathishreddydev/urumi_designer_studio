@@ -22,6 +22,7 @@ import { ImageViewer } from "@/components/image-viewer";
 import { getPriorityOption, PRIORITY_OPTIONS } from "@/components/outfit-form-fields";
 import { OutfitTransitionButtons, type OutfitTransition } from "@/components/outfit-transition-buttons";
 import { OutfitStatusBadge, formatStatusShort, PRODUCTION_STATUSES } from "@/components/outfit-status-badge";
+import { FilterChip } from "@/components/filter-chip";
 
 
 export default function ProductionPage() {
@@ -38,8 +39,8 @@ export default function ProductionPage() {
 
   const syncToUrl = useCallback((overrides: Record<string, string> = {}) => {
     const next = {
-      search:   overrides.search   !== undefined ? overrides.search   : search,
-      status:   overrides.status   !== undefined ? overrides.status   : statusFilter,
+      search: overrides.search !== undefined ? overrides.search : search,
+      status: overrides.status !== undefined ? overrides.status : statusFilter,
       priority: overrides.priority !== undefined ? overrides.priority : priorityFilter,
     };
     const params = new URLSearchParams();
@@ -140,30 +141,82 @@ export default function ProductionPage() {
     if (statusFilter && outfit.status !== statusFilter) return false;
     return true;
   });
+  const hasFilters = search || statusFilter;
 
+  function handleStatus(value: string) {
+    const nextStatus = statusFilter === value ? "" : value;
+    setStatusFilter(nextStatus);
+    syncToUrl({ status: nextStatus, page: "1" });
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setStatusFilter("");
+    router.replace(pathname, { scroll: false });
+  }
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-bold">
-          {role === "MASTER" ? "My Production Cards" : "Production"}
-        </h1>
-        <p className="text-xs text-muted-foreground">
-          {outfits.length} outfit(s) in production pipeline
-        </p>
-      </div>
+      <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
+        <div className="flex items-center justify-between gap-5">
+          <div className="shrink-0">
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">{role === "MASTER" ? "My Production Cards" : "Production"}
+            </h1>
+            <p className="text-xs text-muted-foreground">{outfits.length} outfit(s)</p>
+          </div>
 
-      {/* Filters */}
-      <div className="flex flex-col gap-2">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative min-w-0 flex-1 sm:max-w-md">
             <Input
               placeholder="Search by outfit, customer or order..."
-              className="pl-9"
+              className="h-9 w-full rounded-full pl-9"
               value={search}
               onChange={(e) => { setSearch(e.target.value); syncToUrl({ search: e.target.value }); }}
             />
           </div>
+        </div>
+        <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
+
+          <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
+            <FilterChip
+              active={!statusFilter || statusFilter === "all"}
+              onClick={() => handleStatus("")}
+            >
+              All Stages
+            </FilterChip>
+
+            {PRODUCTION_STATUSES.map((orderStatus) => (
+              <FilterChip
+                key={orderStatus}
+                active={statusFilter === orderStatus}
+                showClearIcon
+                title={formatStatus(orderStatus)}
+                onClick={() => handleStatus(orderStatus)}
+              >
+                <span className="sm:hidden">
+                  {formatStatusShort(orderStatus)}
+                </span>
+                <span className="hidden sm:inline">
+                  {formatStatus(orderStatus)}
+                </span>
+              </FilterChip>
+            ))}
+
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="shrink-0 text-xs text-muted-foreground underline underline-offset-2"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+
+        </div>
+      </div>
+      {/* Filters */}
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
+
           <Select value={statusFilter} onValueChange={(v) => { const u = v ? v.toUpperCase() : ""; setStatusFilter(u); syncToUrl({ status: u }); }}>
             <SelectTrigger className="w-full sm:w-[200px]">
               <SelectValue placeholder="All Stages" />
