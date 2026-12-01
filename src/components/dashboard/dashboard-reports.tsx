@@ -39,7 +39,7 @@ function formatRangeLabel(range: DateRange): string {
   if (!range.from) return "Select range";
   if (!range.to) return format(range.from, "dd MMM yyyy");
 
-  return `${format(range.from, "dd MMM")} – ${format(range.to, "dd MMM yyyy")}`;
+  return `${format(range.from, "dd MMM yyyy")} – ${format(range.to, "dd MMM yyyy")}`;
 }
 
 export function DashboardReports() {
@@ -121,10 +121,10 @@ export function DashboardReports() {
               variant="outline"
               size="sm"
               aria-label={`Select report date range: ${formatRangeLabel(range)}`}
-              className="h-8 shrink-0 gap-1.5 whitespace-nowrap px-2.5 text-xs"
+              className="inline-flex h-8 shrink-0 flex-row items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-xs"
             >
               <CalendarRange className="h-3.5 w-3.5 shrink-0" />
-              <span>
+              <span className="inline-flex items-center whitespace-nowrap">
                 {formatRangeLabel(range)}
               </span>
             </Button>
@@ -147,7 +147,6 @@ export function DashboardReports() {
                   if (r) setRange(r);
                   if (r?.from && r?.to) setOpen(false);
                 }}
-                toDate={new Date()}
                 fromYear={2020}
                 toYear={new Date().getFullYear()}
                 initialFocus

@@ -73,9 +73,15 @@ function SetDateButton({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5">
-          <CalendarCheck className="h-3 w-3" />
-          {date ? format(date, "dd MMM") : `Set ${label}`}
+        <Button
+          variant="outline"
+          size="sm"
+          className="inline-flex h-7 flex-row items-center justify-center gap-1.5 whitespace-nowrap text-xs"
+        >
+          <CalendarCheck className="h-3 w-3 shrink-0" />
+          <span className="inline-flex items-center whitespace-nowrap">
+            {date ? format(date, "dd MMM") : `Set ${label}`}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto overflow-hidden rounded-xl p-0">
