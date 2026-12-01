@@ -65,7 +65,7 @@ function calendarChrome(
       <CalendarComponent.Grid className="w-full border-separate border-spacing-1 px-2 pb-2">
         <CalendarComponent.GridHeader>
           {(day) => (
-            <CalendarComponent.HeaderCell className="size-8 text-center text-xs text-default-500">
+            <CalendarComponent.HeaderCell className="size-8 text-center text-xs font-semibold text-foreground/70">
               {day}
             </CalendarComponent.HeaderCell>
           )}

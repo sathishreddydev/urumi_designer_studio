@@ -216,8 +216,8 @@ export default function OutfitsPage() {
           />
         </div>
 
-        <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
-          <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
+        <div className="mt-3">
+          <div className="flex flex-wrap items-center gap-2">
             <FilterChip
               active={!deadline && !customDate && !priorityFilter && (!status || status === "all")}
               onClick={() => {
@@ -253,6 +253,7 @@ export default function OutfitsPage() {
                 <FilterChip
                   active={!!customDate}
                   showClearIcon
+                  aria-label={customDate ? `Filter by date ${format(customDate, "dd MMM yyyy")}` : "Pick a date"}
                   onClick={() => handleCustomDate(undefined)}
                 >
                   <CalendarIcon className="h-3 w-3" />

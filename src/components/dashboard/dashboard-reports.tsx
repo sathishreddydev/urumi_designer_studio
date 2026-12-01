@@ -120,10 +120,11 @@ export function DashboardReports() {
             <Button
               variant="outline"
               size="sm"
-              className="h-8 max-w-full gap-1.5 px-2.5 text-xs"
+              aria-label={`Select report date range: ${formatRangeLabel(range)}`}
+              className="h-8 shrink-0 gap-1.5 whitespace-nowrap px-2.5 text-xs"
             >
               <CalendarRange className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">
+              <span>
                 {formatRangeLabel(range)}
               </span>
             </Button>
@@ -153,8 +154,8 @@ export function DashboardReports() {
               />
               <div className="flex justify-end border-t pt-2">
                 <Button
-                  variant="link"
-                  className="h-auto rounded-none px-0 py-0 text-xs"
+                  variant="ghost"
+                  className="h-8 rounded-md px-2 py-1 text-xs text-primary"
                   onClick={() => {
                     setRange(defaultRange());
                     setOpen(false);
