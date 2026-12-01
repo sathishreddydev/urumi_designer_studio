@@ -1,7 +1,8 @@
 "use client";
 
+import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ThemeProvider } from "next-themes";
+import { ToastProvider } from "@heroui/react";
 import { useState } from "react";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -10,9 +11,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 10 * 1000,        // Fresh for 10 seconds
-            refetchOnWindowFocus: true,   // Refetch when tab is focused
-            refetchOnMount: true,         // Refetch on navigate
+            staleTime: 10 * 1000,
+            refetchOnWindowFocus: true,
+            refetchOnMount: true,
             retry: 1,
           },
         },
@@ -21,9 +22,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-        {children}
-      </ThemeProvider>
+      <ToastProvider placement="bottom end" />
+      {children}
     </QueryClientProvider>
   );
 }

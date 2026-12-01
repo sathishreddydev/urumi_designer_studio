@@ -1,41 +1,44 @@
+"use client";
 
+import { Input } from "@heroui/react";
 import { Search, X } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 interface SearchInputProps {
-    value: string;
-    onChange: (value: string) => void;
-    placeholder?: string;
-    className?: string;
+  placeholder?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  className?: string;
 }
 
 export function SearchInput({
-    value,
-    onChange,
-    placeholder = "Search...",
-    className = "",
+  placeholder,
+  value,
+  onChange,
+  className,
 }: SearchInputProps) {
-    return (
-        <div className={`relative min-w-0 flex-1 sm:max-w-md ${className}`}>
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-
-            <Input
-                placeholder={placeholder}
-                className="h-8 w-full rounded-full pl-9 pr-9"
-                value={value}
-                onChange={(e) => onChange(e.target.value)}
-            />
-
-            {value && (
-                <button
-                    type="button"
-                    onClick={() => onChange("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    aria-label="Clear search"
-                >
-                    <X className="h-4 w-4" />
-                </button>
-            )}
-        </div>
-    );
+  return (
+    <div className="relative w-full">
+      <Search
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-default-400"
+      />
+      <Input
+        placeholder={placeholder ?? "Search..."}
+        value={value}
+        onChange={(event) => onChange?.(event.currentTarget.value)}
+        className={cn("w-full pl-9", value && "pr-9", className)}
+      />
+      {value && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => onChange?.("")}
+          className="absolute right-2 top-1/2 z-10 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-default-500 hover:bg-default-100"
+        >
+          <X aria-hidden="true" className="size-3.5" />
+        </button>
+      )}
+    </div>
+  );
 }

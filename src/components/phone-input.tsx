@@ -163,7 +163,7 @@ export function PhoneInput({
           onValueChange={handleCountryChange}
           disabled={disabled}
         >
-          <SelectTrigger className="h-full border-0 bg-transparent hover:bg-accent focus:ring-0 focus:ring-offset-0 pl-3 pr-1 gap-1">
+          <SelectTrigger className="h-full border-0 bg-transparent pl-3 pr-1 gap-1 hover:bg-accent focus:outline-none">
             <SelectValue>
               <span className="flex items-center gap-1 text-sm">
                 {selectedCountry} {getCountryCode(selectedCountry)}

@@ -1,22 +1,24 @@
+"use client";
+
 import * as React from "react";
+import { TextArea as HeroTextArea } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
+export interface TextareaProps extends Omit<React.ComponentProps<typeof HeroTextArea>, "onChange"> {
+  onChange?: React.ChangeEventHandler<HTMLTextAreaElement>;
+}
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className, ...props }, ref) => {
-    return (
-      <textarea
-        className={cn(
-          "flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
-          className
-        )}
-        ref={ref}
-        {...props}
-      />
-    );
-  }
+  ({ onChange, className, ...props }, ref) => (
+    <HeroTextArea
+      ref={ref}
+      className={cn("w-full", className)}
+      onChange={onChange}
+      {...props}
+    />
+  )
 );
 Textarea.displayName = "Textarea";
 
 export { Textarea };
+export type { TextareaProps as TextAreaProps };
