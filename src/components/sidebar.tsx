@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTheme } from "next-themes";
+import { Button } from "@heroui/react";
 import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
@@ -20,11 +20,9 @@ import {
   Moon,
   Sun,
   Sparkles,
-  MessageSquare,
   Briefcase,
   Receipt,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 interface SidebarProps {
   role: string;
@@ -38,7 +36,6 @@ const roleNavItems: Record<string, { label: string; href: string; icon: React.Re
   ADMIN: [
     { label: "Dashboard", href: "/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
     { label: "Customers", href: "/dashboard/customers", icon: <Users className="h-5 w-5" /> },
-    // { label: "Consultations", href: "/dashboard/consultations", icon: <MessageSquare className="h-5 w-5" /> },
     { label: "Orders", href: "/dashboard/orders", icon: <ShoppingBag className="h-5 w-5" /> },
     { label: "Outfits", href: "/dashboard/outfits", icon: <Shirt className="h-5 w-5" /> },
     { label: "Appointments", href: "/dashboard/appointments", icon: <Calendar className="h-5 w-5" /> },
@@ -49,11 +46,9 @@ const roleNavItems: Record<string, { label: string; href: string; icon: React.Re
     { label: "Expenditures", href: "/dashboard/expenditures", icon: <Receipt className="h-5 w-5" /> },
     { label: "Users", href: "/dashboard/users", icon: <UserCircle className="h-5 w-5" /> },
   ],
-  // Store Manager: same as ADMIN but without Users, Employees, and Expenditures
   STORE_MANAGER: [
     { label: "Dashboard", href: "/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
     { label: "Customers", href: "/dashboard/customers", icon: <Users className="h-5 w-5" /> },
-      // { label: "Consultations", href: "/dashboard/consultations", icon: <MessageSquare className="h-5 w-5" /> },
     { label: "Orders", href: "/dashboard/orders", icon: <ShoppingBag className="h-5 w-5" /> },
     { label: "Outfits", href: "/dashboard/outfits", icon: <Shirt className="h-5 w-5" /> },
     { label: "Appointments", href: "/dashboard/appointments", icon: <Calendar className="h-5 w-5" /> },
@@ -64,14 +59,12 @@ const roleNavItems: Record<string, { label: string; href: string; icon: React.Re
   RECEPTION: [
     { label: "Dashboard", href: "/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
     { label: "Customers", href: "/dashboard/customers", icon: <Users className="h-5 w-5" /> },
-      // { label: "Consultations", href: "/dashboard/consultations", icon: <MessageSquare className="h-5 w-5" /> },
     { label: "Orders", href: "/dashboard/orders", icon: <ShoppingBag className="h-5 w-5" /> },
     { label: "Outfits", href: "/dashboard/outfits", icon: <Shirt className="h-5 w-5" /> },
     { label: "Appointments", href: "/dashboard/appointments", icon: <Calendar className="h-5 w-5" /> },
   ],
   DESIGNER: [
     { label: "Dashboard", href: "/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
-    // { label: "Consultations", href: "/dashboard/consultations", icon: <MessageSquare className="h-5 w-5" /> },
     { label: "Production", href: "/dashboard/production", icon: <Scissors className="h-5 w-5" /> },
     { label: "Stitching & Maggam", href: "/dashboard/stitching-maggam", icon: <Sparkles className="h-5 w-5" /> },
     { label: "Outfits", href: "/dashboard/outfits", icon: <Shirt className="h-5 w-5" /> },
@@ -86,16 +79,27 @@ const roleNavItems: Record<string, { label: string; href: string; icon: React.Re
   ],
 };
 
+import * as React from "react";
+
 export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: SidebarProps) {
   const pathname = usePathname();
   const navItems = roleNavItems[role] || [];
   const [open, setOpen] = useState(false);
+  const [dark, setDark] = useState(false);
+
+  const toggleTheme = () => {
+    setDark((d) => {
+      const next = !d;
+      document.documentElement.classList.toggle("dark", next);
+      return next;
+    });
+  };
 
   return (
     <>
       {/* Mobile top bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b bg-card px-3 lg:hidden">
-        <Button variant="ghost" size="icon" onClick={() => setOpen(true)} className="shrink-0">
+      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b bg-content1 px-3 lg:hidden">
+        <Button isIconOnly variant="ghost" size="sm" onPress={() => setOpen(true)} className="shrink-0">
           <Menu className="h-5 w-5" />
         </Button>
         <div className="ml-2 flex items-center gap-2 min-w-0">
@@ -110,16 +114,13 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
 
       {/* Mobile overlay */}
       {open && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 lg:hidden"
-          onClick={() => setOpen(false)}
-        />
+        <div className="fixed inset-0 z-50 bg-black/50 lg:hidden" onClick={() => setOpen(false)} />
       )}
 
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card transition-transform duration-200 lg:relative lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-content1 transition-transform duration-200 lg:relative lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -132,28 +133,31 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
             )}
             <span className="text-lg font-bold">{studioName}</span>
           </Link>
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(false)}>
+          <Button isIconOnly variant="ghost" size="sm" className="lg:hidden" onPress={() => setOpen(false)}>
             <X className="h-5 w-5" />
           </Button>
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
-                (item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href))
-                  ? "bg-accent text-accent-foreground"
-                  : "text-muted-foreground"
-              )}
-            >
-              <span className="shrink-0">{item.icon}</span>
-              <span className="truncate">{item.label}</span>
-            </Link>
-          ))}
+          {navItems.map((item) => {
+            const isActive = item.href === "/dashboard"
+              ? pathname === item.href
+              : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                className={cn(
+                  "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors hover:bg-default-100",
+                  isActive ? "bg-primary/10 text-primary" : "text-default-600"
+                )}
+              >
+                <span className="shrink-0">{item.icon}</span>
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="border-t p-3">
@@ -163,26 +167,24 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{userName}</p>
-              <div>
-                <p className="text-xs text-muted-foreground capitalize">{role.toLowerCase()}</p>
-                {role === "ADMIN" && deactivateAt && (
-                  <p className="text-xs text-amber-600 dark:text-amber-400">
-                    Deactivates {new Date(deactivateAt).toLocaleDateString()}
-                  </p>
-                )}
-              </div>
+              <p className="text-xs text-default-500 capitalize">{role.toLowerCase()}</p>
+              {role === "ADMIN" && deactivateAt && (
+                <p className="text-xs text-warning">
+                  Deactivates {new Date(deactivateAt).toLocaleDateString()}
+                </p>
+              )}
             </div>
           </div>
           <div className="flex gap-1 mt-1">
-            <ThemeToggle />
+            <Button isIconOnly variant="ghost" size="sm" onPress={toggleTheme}>
+              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </Button>
             <Button
               variant="ghost"
               size="sm"
               className="justify-start gap-2 flex-1 min-w-0"
-              onClick={async () => {
-                try {
-                  await fetch("/api/auth/logout", { method: "POST" });
-                } finally {
+              onPress={async () => {
+                try { await fetch("/api/auth/logout", { method: "POST" }); } finally {
                   window.location.replace("/login");
                 }
               }}
@@ -194,21 +196,5 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
         </div>
       </aside>
     </>
-  );
-}
-
-function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="gap-2"
-    >
-      <Sun className="h-4 w-4 dark:hidden" />
-      <Moon className="hidden h-4 w-4 dark:block" />
-    </Button>
   );
 }

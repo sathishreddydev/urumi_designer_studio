@@ -309,7 +309,7 @@ export function OutfitFormFields({
               onClick={() => set("priority", opt.value)}
               className={`flex-1 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed
                 ${value.priority === opt.value
-                  ? opt.className + " ring-2 ring-offset-1 ring-current"
+                  ? opt.className + " outline outline-2 outline-offset-1 outline-current"
                   : "border-border text-muted-foreground bg-background hover:bg-muted"
                 }`}
             >

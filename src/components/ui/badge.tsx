@@ -1,30 +1,53 @@
+"use client";
+
 import * as React from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { Chip, type ChipProps } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
-const badgeVariants = cva(
-  "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 max-w-full",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        destructive: "border-transparent bg-destructive text-destructive-foreground",
-        outline: "text-foreground",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-);
+const variantMap: Record<
+  string,
+  Pick<ChipProps, "color" | "variant">
+> = {
+  default: { color: "accent", variant: "primary" },
+  secondary: { color: "default", variant: "secondary" },
+  destructive: { color: "danger", variant: "primary" },
+  outline: { color: "default", variant: "tertiary" },
+};
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeVariants> {}
-
-function Badge({ className, variant, ...props }: BadgeProps) {
-  return <div className={cn(badgeVariants({ variant }), className)} {...props} />;
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
+  variant?: keyof typeof variantMap;
 }
 
-export { Badge, badgeVariants };
+function Badge({
+  className,
+  variant = "default",
+  children,
+  ...props
+}: BadgeProps) {
+  return (
+    <Chip
+      {...variantMap[variant]}
+      size="sm"
+      className={cn("max-w-full", className)}
+      {...props}
+    >
+      {children}
+    </Chip>
+  );
+}
+
+export function badgeVariants({
+  variant = "default",
+}: {
+  variant?: keyof typeof variantMap;
+} = {}) {
+  const styles = variantMap[variant];
+  return cn(
+    "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+    styles.variant === "tertiary" && "border border-default-300",
+    styles.variant === "secondary" && "bg-default-100 text-default-700"
+  );
+}
+
+export { Badge };

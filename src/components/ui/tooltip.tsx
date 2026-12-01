@@ -1,29 +1,76 @@
 "use client";
 
 import * as React from "react";
-import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import { cn } from "@/lib/utils";
+import { Tooltip as HeroTooltip } from "@heroui/react";
 
-const TooltipProvider = TooltipPrimitive.Provider;
-const Tooltip = TooltipPrimitive.Root;
-const TooltipTrigger = TooltipPrimitive.Trigger;
+const TooltipDelayContext = React.createContext(500);
 
-const TooltipContent = React.forwardRef<
-  React.ElementRef<typeof TooltipPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
-  <TooltipPrimitive.Portal>
-    <TooltipPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        "z-50 max-w-xs rounded-md bg-popover px-3 py-1.5 text-xs text-popover-foreground shadow-md animate-in fade-in-0 zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-        className
-      )}
-      {...props}
-    />
-  </TooltipPrimitive.Portal>
+export function TooltipProvider({
+  children,
+  delayDuration = 500,
+}: {
+  children: React.ReactNode;
+  delayDuration?: number;
+}) {
+  return (
+    <TooltipDelayContext.Provider value={delayDuration}>
+      {children}
+    </TooltipDelayContext.Provider>
+  );
+}
+
+export function Tooltip({
+  children,
+  delayDuration,
+}: {
+  children: React.ReactNode;
+  delayDuration?: number;
+}) {
+  const providerDelay = React.useContext(TooltipDelayContext);
+  return (
+    <HeroTooltip delay={delayDuration ?? providerDelay}>
+      {children}
+    </HeroTooltip>
+  );
+}
+
+export const TooltipTrigger = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & { asChild?: boolean }
+>(({ children, asChild, ...props }, ref) => (
+  <HeroTooltip.Trigger
+    ref={ref}
+    {...(asChild && React.isValidElement(children)
+      ? {
+          render: (triggerProps) =>
+            React.cloneElement(
+              children as React.ReactElement<React.HTMLAttributes<HTMLDivElement>>,
+              triggerProps
+            ),
+        }
+      : {})}
+    {...props}
+  >
+    {asChild ? undefined : children}
+  </HeroTooltip.Trigger>
 ));
-TooltipContent.displayName = TooltipPrimitive.Content.displayName;
+TooltipTrigger.displayName = "TooltipTrigger";
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export const TooltipContent = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & {
+    side?: "left" | "right" | "top" | "bottom";
+  }
+>(({ children, className, side, ...props }, ref) => (
+  <HeroTooltip.Content
+    ref={ref}
+    className={className}
+    placement={side}
+    {...props}
+  >
+    {children}
+  </HeroTooltip.Content>
+));
+TooltipContent.displayName = "TooltipContent";
+
+export { HeroTooltip };

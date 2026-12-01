@@ -1,135 +1,259 @@
 "use client";
 
 import * as React from "react";
-import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, ChevronDown, ChevronUp } from "lucide-react";
+import {
+  ListBox,
+  ListBoxItem,
+  ListBoxSection,
+  Select as HeroSelect,
+} from "@heroui/react";
 import { cn } from "@/lib/utils";
 
-type SelectTriggerSize = "xs" | "sm" | "lg";
+interface SelectItemData {
+  value: string;
+  label: React.ReactNode;
+  disabled?: boolean;
+  className?: string;
+}
 
-const selectTriggerSizeClasses: Record<SelectTriggerSize, string> = {
-  xs: "h-7 px-2 py-1 text-xs",
-  sm: "h-8 px-2.5 py-1.5 text-xs",
-  lg: "h-10 px-4 py-2 text-sm sm:h-11",
-};
+interface SelectContextValue {
+  registerItem: (item: SelectItemData) => void;
+  setPlaceholder: (placeholder?: string) => void;
+  setValueContent: (value: React.ReactNode) => void;
+  setTriggerProps: (props: { id?: string; className?: string }) => void;
+  setPopoverPosition: (align: "start" | "center" | "end", sideOffset: number) => void;
+  placeholder?: string;
+  valueContent?: React.ReactNode;
+  triggerProps: { id?: string; className?: string };
+  placement: "bottom" | "bottom start" | "bottom end";
+  sideOffset: number;
+}
 
-const selectItemSizeClasses: Record<SelectTriggerSize, string> = {
-  xs: "py-1 pl-7 pr-2 text-xs",
-  sm: "py-1.5 pl-8 pr-2 text-xs",
-  lg: "py-2 pl-9 pr-3 text-sm",
-};
+const SelectContext = React.createContext<SelectContextValue>({
+  registerItem: () => {},
+  setPlaceholder: () => {},
+  setValueContent: () => {},
+  setTriggerProps: () => {},
+  setPopoverPosition: () => {},
+  triggerProps: {},
+  placement: "bottom start",
+  sideOffset: 4,
+});
 
-const Select = SelectPrimitive.Root;
-const SelectGroup = SelectPrimitive.Group;
-const SelectValue = SelectPrimitive.Value;
+export interface SelectProps {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  disabled?: boolean;
+  required?: boolean;
+  name?: string;
+  children: React.ReactNode;
+}
 
-const SelectTrigger = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & {
-    size?: SelectTriggerSize;
-  }
->(({ className, children, size, ...props }, ref) => (
-  <SelectPrimitive.Trigger
-    ref={ref}
-    className={cn(
-      "flex w-full items-center justify-between rounded-md border border-input bg-background ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1",
-      size ? selectTriggerSizeClasses[size] : "h-9 px-3 py-2 text-sm sm:h-10",
-      className
-    )}
-    {...props}
-  >
-    {children}
-    <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 opacity-50" />
-    </SelectPrimitive.Icon>
-  </SelectPrimitive.Trigger>
-));
-SelectTrigger.displayName = SelectPrimitive.Trigger.displayName;
+function Select({
+  value,
+  defaultValue,
+  onValueChange,
+  disabled,
+  required,
+  name,
+  children,
+}: SelectProps) {
+  const [items, setItems] = React.useState<SelectItemData[]>([]);
+  const [placeholder, setPlaceholder] = React.useState<string>();
+  const [valueContent, setValueContent] = React.useState<React.ReactNode>();
+  const [triggerProps, setTriggerProps] = React.useState<{
+    id?: string;
+    className?: string;
+  }>({});
+  const [popoverPosition, setPopoverPosition] = React.useState<{
+    align: "start" | "center" | "end";
+    sideOffset: number;
+  }>({ align: "start", sideOffset: 4 });
+  const setPopoverAlignment = React.useCallback(
+    (align: "start" | "center" | "end", sideOffset: number) => {
+      setPopoverPosition((current) =>
+        current.align === align && current.sideOffset === sideOffset
+          ? current
+          : { align, sideOffset }
+      );
+    },
+    []
+  );
 
-const SelectContent = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> & {
-    size?: SelectTriggerSize;
-  }
->(({ className, children, position = "popper", size, ...props }, ref) => (
-  <SelectPrimitive.Portal>
-    <SelectPrimitive.Content
-      ref={ref}
-      className={cn(
-        "relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-        size === "xs" && "text-xs",
-        size === "sm" && "text-xs",
-        size === "lg" && "text-sm",
-        position === "popper" &&
-          "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-        className
-      )}
-      position={position}
-      {...props}
-    >
-      <SelectPrimitive.ScrollUpButton className="flex cursor-default items-center justify-center py-1">
-        <ChevronUp className="h-4 w-4" />
-      </SelectPrimitive.ScrollUpButton>
-      <SelectPrimitive.Viewport
-        className={cn(
-          "p-1",
-          position === "popper" &&
-            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
-        )}
-      >
+  const registerItem = React.useCallback((item: SelectItemData) => {
+    setItems((current) => {
+      const index = current.findIndex((entry) => entry.value === item.value);
+      if (index < 0) return [...current, item];
+      if (
+        current[index].label === item.label &&
+        current[index].disabled === item.disabled &&
+        current[index].className === item.className
+      ) {
+        return current;
+      }
+      const next = [...current];
+      next[index] = item;
+      return next;
+    });
+  }, []);
+
+  const placement: SelectContextValue["placement"] =
+    popoverPosition.align === "center"
+      ? "bottom"
+      : `bottom ${popoverPosition.align}`;
+
+  const context = React.useMemo(
+    () => ({
+      registerItem,
+      setPlaceholder,
+      setValueContent,
+      setTriggerProps,
+      setPopoverPosition: setPopoverAlignment,
+      placeholder,
+      valueContent,
+      triggerProps,
+      placement,
+      sideOffset: popoverPosition.sideOffset,
+    }),
+    [
+      placeholder,
+      popoverPosition,
+      placement,
+      registerItem,
+      setPopoverAlignment,
+      triggerProps,
+      valueContent,
+    ]
+  );
+
+  return (
+    <SelectContext.Provider value={context}>
+      <div hidden aria-hidden="true">
         {children}
-      </SelectPrimitive.Viewport>
-      <SelectPrimitive.ScrollDownButton className="flex cursor-default items-center justify-center py-1">
-        <ChevronDown className="h-4 w-4" />
-      </SelectPrimitive.ScrollDownButton>
-    </SelectPrimitive.Content>
-  </SelectPrimitive.Portal>
-));
-SelectContent.displayName = SelectPrimitive.Content.displayName;
+      </div>
+      <HeroSelect
+        className="w-full"
+        selectedKey={value}
+        defaultSelectedKey={defaultValue}
+        onSelectionChange={(key) => {
+          if (key !== null) onValueChange?.(String(key));
+        }}
+        isDisabled={disabled}
+        isRequired={required}
+        name={name}
+        placeholder={placeholder}
+      >
+        <HeroSelect.Trigger
+          id={triggerProps.id}
+          className={cn("w-full", triggerProps.className)}
+        >
+          <HeroSelect.Value>{valueContent}</HeroSelect.Value>
+          <HeroSelect.Indicator />
+        </HeroSelect.Trigger>
+        <HeroSelect.Popover
+          placement={context.placement}
+          offset={context.sideOffset}
+        >
+          <ListBox>
+            {items.map((item) => (
+              <ListBoxItem
+                key={item.value}
+                id={item.value}
+                textValue={typeof item.label === "string" ? item.label : item.value}
+                isDisabled={item.disabled}
+                className={item.className}
+              >
+                {item.label}
+                <ListBoxItem.Indicator />
+              </ListBoxItem>
+            ))}
+          </ListBox>
+        </HeroSelect.Popover>
+      </HeroSelect>
+    </SelectContext.Provider>
+  );
+}
 
-const SelectItem = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> & {
-    size?: SelectTriggerSize;
-  }
->(({ className, children, size, ...props }, ref) => (
-  <SelectPrimitive.Item
-    ref={ref}
-    className={cn(
-      "relative flex w-full cursor-default select-none items-center rounded-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      size ? selectItemSizeClasses[size] : "py-1.5 pl-8 pr-2 text-sm",
-      className
-    )}
-    {...props}
-  >
-    <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
-      <SelectPrimitive.ItemIndicator>
-        <Check className="h-4 w-4" />
-      </SelectPrimitive.ItemIndicator>
-    </span>
-    <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
-  </SelectPrimitive.Item>
-));
-SelectItem.displayName = SelectPrimitive.Item.displayName;
+const SelectGroup = ({ children }: { children?: React.ReactNode }) => (
+  <>{children}</>
+);
 
-const SelectSeparator = React.forwardRef<
-  React.ElementRef<typeof SelectPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Separator>
->(({ className, ...props }, ref) => (
-  <SelectPrimitive.Separator
-    ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-muted", className)}
-    {...props}
-  />
-));
-SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
+type SelectContentProps = React.HTMLAttributes<HTMLDivElement> & {
+  children?: React.ReactNode;
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+};
+
+const SelectContent = ({
+  children,
+  align = "start",
+  sideOffset = 4,
+}: SelectContentProps) => {
+  const { setPopoverPosition } = React.useContext(SelectContext);
+  React.useEffect(
+    () => setPopoverPosition(align, sideOffset),
+    [align, setPopoverPosition, sideOffset]
+  );
+  return <>{children}</>;
+};
+
+type SelectTriggerProps = React.HTMLAttributes<HTMLDivElement> & {
+  asChild?: boolean;
+};
+
+const SelectTrigger = ({
+  children,
+  className,
+  id,
+}: SelectTriggerProps) => {
+  const { setTriggerProps } = React.useContext(SelectContext);
+  React.useEffect(() => {
+    setTriggerProps({ id, className });
+  }, [className, id, setTriggerProps]);
+  return <>{children}</>;
+};
+
+function SelectValue({
+  placeholder,
+  children,
+}: {
+  placeholder?: string;
+  children?: React.ReactNode;
+}) {
+  const { setPlaceholder, setValueContent } = React.useContext(SelectContext);
+  React.useEffect(() => {
+    setPlaceholder(placeholder);
+    setValueContent(children);
+  }, [children, placeholder, setPlaceholder, setValueContent]);
+  return null;
+}
+
+const SelectSeparator = () => null;
+
+interface SelectItemProps {
+  value: string;
+  disabled?: boolean;
+  children: React.ReactNode;
+  className?: string;
+}
+
+function SelectItem({ value, disabled, children, className }: SelectItemProps) {
+  const { registerItem } = React.useContext(SelectContext);
+  React.useEffect(() => {
+    registerItem({ value, label: children, disabled, className });
+  }, [children, className, disabled, registerItem, value]);
+  return null;
+}
 
 export {
   Select,
   SelectGroup,
-  SelectValue,
-  SelectTrigger,
   SelectContent,
-  SelectItem,
+  SelectTrigger,
+  SelectValue,
   SelectSeparator,
+  SelectItem,
+  ListBoxItem,
+  ListBoxSection as SelectSection,
 };

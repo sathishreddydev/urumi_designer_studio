@@ -396,7 +396,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
                 <input
                   id="deactivateAt"
                   type="date"
-                  className="h-10 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  className="h-10 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
                   value={
                     studio.deactivateAt
                       ? formatLocalDateInput(new Date(studio.deactivateAt))
@@ -448,7 +448,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
                 placeholder="Trial expiry, client contact, payment reminders…"
                 value={studio.notes}
                 onChange={(e) => setStudio((s) => ({ ...s, notes: e.target.value }))}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
               />
               <p className="text-xs text-muted-foreground">Visible only in the owner panel.</p>
             </div>

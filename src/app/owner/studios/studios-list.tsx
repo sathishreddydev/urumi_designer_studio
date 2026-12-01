@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { Dropdown, Label } from "@heroui/react";
 import {
   AlertTriangle,
   Check,
@@ -483,43 +483,40 @@ export function StudiosList() {
                               }`}
                           />
                         </Button>
-                        <DropdownMenu.Root>
-                          <DropdownMenu.Trigger asChild>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="h-9 w-9 text-neutral-500"
-                              aria-label={`Actions for ${studio.name}`}
+                        <Dropdown>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="h-9 w-9 text-neutral-500"
+                            aria-label={`Actions for ${studio.name}`}
+                          >
+                            <Ellipsis className="h-5 w-5" />
+                          </Button>
+                          <Dropdown.Popover placement="bottom end" offset={8}>
+                            <Dropdown.Menu
+                              className="min-w-52"
+                              onAction={(key) => {
+                                if (key === "edit") {
+                                  router.push(
+                                    `/owner/editStudio/${encodeURIComponent(studio.id)}`
+                                  );
+                                } else if (key === "admin") {
+                                  setAdminTarget(studio);
+                                }
+                              }}
                             >
-                              <Ellipsis className="h-5 w-5" />
-                            </Button>
-                          </DropdownMenu.Trigger>
-                          <DropdownMenu.Portal>
-                            <DropdownMenu.Content
-                              align="end"
-                              sideOffset={8}
-                              className="z-50 min-w-52 rounded-xl border border-neutral-200 bg-white p-2 text-sm text-neutral-700 shadow-lg dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-200"
-                            >
-                              <DropdownMenu.Item asChild>
-                                <Link
-                                  href={`/owner/editStudio/${encodeURIComponent(studio.id)}`}
-                                  className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 outline-none hover:bg-neutral-100 focus:bg-neutral-100 dark:hover:bg-neutral-900 dark:focus:bg-neutral-900"
-                                >
-                                  <Pencil className="h-4 w-4 text-neutral-500" />
-                                  Edit Studio
-                                </Link>
-                              </DropdownMenu.Item>
-                              <DropdownMenu.Item
-                                onSelect={() => setAdminTarget(studio)}
-                                className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 outline-none hover:bg-neutral-100 focus:bg-neutral-100 dark:hover:bg-neutral-900 dark:focus:bg-neutral-900"
-                              >
+                              <Dropdown.Item id="edit" textValue="Edit Studio">
+                                <Pencil className="h-4 w-4 text-neutral-500" />
+                                <Label>Edit Studio</Label>
+                              </Dropdown.Item>
+                              <Dropdown.Item id="admin" textValue="Set Admin">
                                 <ShieldCheck className="h-4 w-4 text-neutral-500" />
-                                Set Admin
-                              </DropdownMenu.Item>
-                            </DropdownMenu.Content>
-                          </DropdownMenu.Portal>
-                        </DropdownMenu.Root>
+                                <Label>Set Admin</Label>
+                              </Dropdown.Item>
+                            </Dropdown.Menu>
+                          </Dropdown.Popover>
+                        </Dropdown>
                       </div>
                     </div>
 

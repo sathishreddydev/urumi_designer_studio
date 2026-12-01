@@ -1057,7 +1057,7 @@ export default function OutfitDetailPage() {
                         onClick={() => updateMutation.mutate({ priority: opt.value })}
                         className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors
                           ${outfit.priority === opt.value
-                            ? opt.className + " ring-1 ring-current ring-offset-1"
+                            ? opt.className + " outline outline-1 outline-current outline-offset-1"
                             : "border-border text-muted-foreground bg-background hover:bg-muted"
                           }`}
                       >

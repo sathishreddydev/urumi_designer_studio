@@ -1,33 +1,79 @@
 "use client";
 
 import * as React from "react";
-import * as PopoverPrimitive from "@radix-ui/react-popover";
+import {
+  PopoverRoot,
+  PopoverTrigger as HeroPopoverTrigger,
+  PopoverContent as HeroPopoverContent,
+  PopoverDialog,
+} from "@heroui/react";
 import { cn } from "@/lib/utils";
 
-const Popover = PopoverPrimitive.Root;
-const PopoverTrigger = PopoverPrimitive.Trigger;
+interface PopoverProps {
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  children: React.ReactNode;
+}
 
-const PopoverContent = React.forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = "center", sideOffset = 4, ...props }, ref) => (
-  <PopoverPrimitive.Portal>
-    <PopoverPrimitive.Content
+function Popover({ open, defaultOpen, onOpenChange, children }: PopoverProps) {
+  return (
+    <PopoverRoot
+      isOpen={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+    >
+      {children}
+    </PopoverRoot>
+  );
+}
+
+type PopoverTriggerProps = React.HTMLAttributes<HTMLDivElement> & {
+  asChild?: boolean;
+};
+
+const PopoverTrigger = React.forwardRef<HTMLDivElement, PopoverTriggerProps>(
+  ({ asChild, children, className, ...props }, ref) => (
+    <HeroPopoverTrigger
       ref={ref}
-      align={align}
-      sideOffset={sideOffset}
-      className={cn(
-        "z-50 w-auto rounded-md border bg-popover p-0 text-popover-foreground shadow-md outline-none",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out",
-        "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-        "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-        "data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
-        className
-      )}
+      className={className}
+      {...(asChild && React.isValidElement(children)
+        ? {
+            render: (triggerProps) =>
+              React.cloneElement(
+                children as React.ReactElement<PopoverTriggerProps>,
+                triggerProps
+              ),
+          }
+        : {})}
       {...props}
-    />
-  </PopoverPrimitive.Portal>
-));
-PopoverContent.displayName = PopoverPrimitive.Content.displayName;
+    >
+      {asChild ? undefined : children}
+    </HeroPopoverTrigger>
+  )
+);
+PopoverTrigger.displayName = "PopoverTrigger";
+
+type PopoverContentProps = React.HTMLAttributes<HTMLDivElement> & {
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+};
+
+const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
+  ({ className, align = "center", sideOffset = 4, children }, ref) => (
+    <HeroPopoverContent
+      ref={ref}
+      placement={align === "center" ? "bottom" : `bottom ${align}`}
+      offset={sideOffset}
+    >
+      <PopoverDialog
+        className={cn("overflow-hidden rounded-xl", className)}
+      >
+        {children}
+      </PopoverDialog>
+    </HeroPopoverContent>
+  )
+);
+PopoverContent.displayName = "PopoverContent";
 
 export { Popover, PopoverTrigger, PopoverContent };

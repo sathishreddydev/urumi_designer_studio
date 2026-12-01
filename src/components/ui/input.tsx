@@ -1,18 +1,25 @@
+"use client";
+
 import * as React from "react";
+import { Input as HeroInput, type InputProps as HeroInputProps } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
-export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
+// Shim that accepts the native HTMLInput onChange signature
+// (used everywhere in the app via react-hook-form register())
+// while rendering HeroUI's styled Input underneath.
+
+export interface InputProps extends Omit<HeroInputProps, "onChange"> {
+  onChange?: React.ChangeEventHandler<HTMLInputElement>;
+}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, ...props }, ref) => {
+  ({ onChange, className, fullWidth = true, ...props }, ref) => {
     return (
-      <input
-        type={type}
-        className={cn(
-          "flex h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10",
-          className
-        )}
+      <HeroInput
         ref={ref}
+        fullWidth={fullWidth}
+        className={cn("w-full", className)}
+        onChange={onChange}
         {...props}
       />
     );
