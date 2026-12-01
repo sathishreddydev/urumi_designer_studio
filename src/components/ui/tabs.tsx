@@ -1,92 +1,58 @@
 "use client";
 
-import * as React from "react";
+import type { ReactNode } from "react";
 import { Tabs as HeroTabs } from "@heroui/react";
-import { cn } from "@/lib/utils";
 
-interface TabsProps {
-  defaultValue?: string;
-  value?: string;
-  onValueChange?: (value: string) => void;
-  className?: string;
-  children: React.ReactNode;
+export interface TabDefinition<Key extends string> {
+  key: Key;
+  label: ReactNode;
+  content: ReactNode;
 }
 
-function Tabs({
-  defaultValue,
-  value,
-  onValueChange,
+interface TabsProps<Key extends string> {
+  ariaLabel: string;
+  tabs: readonly TabDefinition<Key>[];
+  selectedKey?: Key;
+  defaultSelectedKey?: Key;
+  onSelectionChange?: (key: Key) => void;
+  className?: string;
+  panelClassName?: string;
+}
+
+export function Tabs<Key extends string>({
+  ariaLabel,
+  tabs,
+  selectedKey,
+  defaultSelectedKey,
+  onSelectionChange,
   className,
-  children,
-}: TabsProps) {
+  panelClassName,
+}: TabsProps<Key>) {
   return (
     <HeroTabs
-      className={cn("w-full", className)}
-      selectedKey={value}
-      defaultSelectedKey={defaultValue}
-      onSelectionChange={(key) => onValueChange?.(String(key))}
+      selectedKey={selectedKey}
+      defaultSelectedKey={defaultSelectedKey}
+      onSelectionChange={(key) => {
+        const selectedTab = tabs.find((tab) => tab.key === String(key));
+        if (selectedTab) onSelectionChange?.(selectedTab.key);
+      }}
+      className={className}
     >
-      {children}
+      <HeroTabs.ListContainer>
+        <HeroTabs.List aria-label={ariaLabel}>
+          {tabs.map((tab) => (
+            <HeroTabs.Tab key={tab.key} id={tab.key}>
+              {tab.label}
+              <HeroTabs.Indicator />
+            </HeroTabs.Tab>
+          ))}
+        </HeroTabs.List>
+      </HeroTabs.ListContainer>
+      {tabs.map((tab) => (
+        <HeroTabs.Panel key={tab.key} id={tab.key} className={panelClassName}>
+          {tab.content}
+        </HeroTabs.Panel>
+      ))}
     </HeroTabs>
   );
 }
-
-const TabsList = React.forwardRef<
-  HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement>
->(({ className, children, ...props }, ref) => (
-  <HeroTabs.ListContainer>
-    <HeroTabs.List
-      ref={ref}
-      className={cn(
-        "flex h-10 items-center justify-start overflow-x-auto rounded-lg bg-default-100 p-1 text-default-500 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </HeroTabs.List>
-  </HeroTabs.ListContainer>
-));
-TabsList.displayName = "TabsList";
-
-interface TabsTriggerProps
-  extends Omit<React.ComponentProps<typeof HeroTabs.Tab>, "id" | "children"> {
-  value: string;
-  children: React.ReactNode;
-}
-
-const TabsTrigger = React.forwardRef<HTMLDivElement, TabsTriggerProps>(
-  ({ className, value, children, ...props }, ref) => (
-    <HeroTabs.Tab
-      ref={ref}
-      id={value}
-      className={cn("shrink-0", className)}
-      {...props}
-    >
-      {children}
-      <HeroTabs.Indicator />
-    </HeroTabs.Tab>
-  )
-);
-TabsTrigger.displayName = "TabsTrigger";
-
-interface TabsContentProps extends React.HTMLAttributes<HTMLDivElement> {
-  value: string;
-}
-
-const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
-  ({ className, value, children, ...props }, ref) => (
-    <HeroTabs.Panel
-      ref={ref}
-      id={value}
-      className={cn("mt-2", className)}
-      {...props}
-    >
-      {children}
-    </HeroTabs.Panel>
-  )
-);
-TabsContent.displayName = "TabsContent";
-
-export { Tabs, TabsList, TabsTrigger, TabsContent };

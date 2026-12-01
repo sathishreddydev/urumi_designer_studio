@@ -1,5 +1,6 @@
 "use client";
 
+import { Tabs } from "@/components/ui/tabs";
 import {
   currentWeekMonday,
   currentYearMonth,
@@ -25,64 +26,62 @@ export function PeriodNavigator({
   onWeekChange,
   onMonthChange,
 }: PeriodNavigatorProps) {
-  const isWeek = mode === "weekly";
-  const period = isWeek ? weekPeriod : monthPeriod;
-
-  function handlePrev() {
-    if (isWeek) onWeekChange(prevPeriod(period, true));
-    else onMonthChange(prevPeriod(period, false));
-  }
-
-  function handleNext() {
-    if (isWeek) onWeekChange(nextPeriod(period, true));
-    else onMonthChange(nextPeriod(period, false));
-  }
-
   function handleToday() {
     onWeekChange(currentWeekMonday());
     onMonthChange(currentYearMonth());
   }
 
-  return (
-    <div className="flex items-center gap-2 flex-wrap">
-      {/* Mode toggle */}
-      <div className="flex gap-1 rounded-md border p-0.5 bg-muted">
-        {(["weekly", "monthly"] as const).map((m) => (
-          <button
-            key={m}
-            onClick={() => onModeChange(m)}
-            className={`rounded px-3 py-1 text-xs font-medium transition-colors capitalize ${
-              mode === m
-                ? "bg-background shadow-sm text-foreground"
-                : "text-muted-foreground"
-            }`}
-          >
-            {m}
-          </button>
-        ))}
-      </div>
-
-      {/* Period navigator */}
+  function renderPeriodControls(isWeekly: boolean, value: string) {
+    return (
       <div className="flex items-center gap-1 rounded-md border px-1 py-0.5">
         <button
-          onClick={handlePrev}
-          className="h-6 w-6 rounded flex items-center justify-center hover:bg-muted text-muted-foreground"
+          type="button"
+          aria-label={`Previous ${isWeekly ? "week" : "month"}`}
+          onClick={() => isWeekly ? onWeekChange(prevPeriod(value, true)) : onMonthChange(prevPeriod(value, false))}
+          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-muted"
         >
           ‹
         </button>
-        <span className="text-sm font-medium px-2 min-w-[10rem] text-center">
-          {periodLabel(period, isWeek)}
+        <span className="min-w-[10rem] px-2 text-center text-sm font-medium">
+          {periodLabel(value, isWeekly)}
         </span>
         <button
-          onClick={handleNext}
-          className="h-6 w-6 rounded flex items-center justify-center hover:bg-muted text-muted-foreground"
+          type="button"
+          aria-label={`Next ${isWeekly ? "week" : "month"}`}
+          onClick={() => isWeekly ? onWeekChange(nextPeriod(value, true)) : onMonthChange(nextPeriod(value, false))}
+          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-muted"
         >
           ›
         </button>
       </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      <Tabs
+        ariaLabel="Attendance period"
+        selectedKey={mode}
+        onSelectionChange={onModeChange}
+        className="flex flex-wrap items-center gap-2"
+        panelClassName="mt-0"
+        tabs={[
+          {
+            key: "weekly",
+            label: "Weekly",
+            content: renderPeriodControls(true, weekPeriod),
+          },
+          {
+            key: "monthly",
+            label: "Monthly",
+            content: renderPeriodControls(false, monthPeriod),
+          },
+        ]}
+      />
 
       {/* Jump to current */}
       <button
+        type="button"
         onClick={handleToday}
         className="text-xs text-primary hover:underline"
       >

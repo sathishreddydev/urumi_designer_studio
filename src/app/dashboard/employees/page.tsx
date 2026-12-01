@@ -11,7 +11,7 @@ import { StaffTab } from "@/components/employees/staff-tab";
 import { AttendanceTab } from "@/components/employees/attendance-tab";
 import { SalaryTab } from "@/components/employees/salary-tab";
 import { AdvancesTab } from "@/components/employees/advances-tab";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs } from "@/components/ui/tabs";
 
 export default function EmployeesPage() {
   const router = useRouter();
@@ -113,35 +113,25 @@ export default function EmployeesPage() {
         </Link>
       </div>
 
-      <Tabs value={tab} onValueChange={(value) => selectTab(value as typeof tabs[number])}>
-        <TabsList
-          aria-label="Employee management"
-          className="h-auto w-full justify-start rounded-none border-b bg-transparent p-0"
-        >
-          {tabs.map((t) => (
-            <TabsTrigger
-              key={t}
-              value={t}
-              className="flex-1 rounded-none border-b-2 border-transparent px-4 py-2.5 text-sm text-muted-foreground sm:flex-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
-            >
-              {tabLabels[t]}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-
-        {tabs.map((t) => (
-          <TabsContent key={t} value={t} className="mt-4">
-            {visitedTabs.has(t) && (
-              <>
-                {t === "staff" && <StaffTab />}
-                {t === "attendance" && <AttendanceTab isAdmin={authData.role === "ADMIN"} />}
-                {t === "salary" && <SalaryTab />}
-                {t === "advances" && <AdvancesTab />}
-              </>
-            )}
-          </TabsContent>
-        ))}
-      </Tabs>
+      <Tabs
+        ariaLabel="Employee management"
+        className="w-full"
+        selectedKey={tab}
+        onSelectionChange={selectTab}
+        panelClassName="mt-4"
+        tabs={tabs.map((t) => ({
+          key: t,
+          label: tabLabels[t],
+          content: visitedTabs.has(t) ? (
+            <>
+              {t === "staff" && <StaffTab />}
+              {t === "attendance" && <AttendanceTab isAdmin={authData.role === "ADMIN"} />}
+              {t === "salary" && <SalaryTab />}
+              {t === "advances" && <AdvancesTab />}
+            </>
+          ) : null,
+        }))}
+      />
     </div>
   );
 }

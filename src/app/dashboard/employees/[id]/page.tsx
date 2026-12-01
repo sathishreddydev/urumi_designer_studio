@@ -36,7 +36,7 @@ import {
   TrendingDown,
 } from "lucide-react";
 import Link from "next/link";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs } from "@/components/ui/tabs";
 import { currentEmploymentDate, isEmployedOnDate, type EmploymentPeriod } from "@/lib/employee-employment";
 import { calculateEmployeePeriodEarnings, calculateWorkedHours, DEFAULT_WORK_SCHEDULE, getRegularShiftHours, WorkScheduleSettings } from "@/lib/employee-hours";
 
@@ -159,32 +159,37 @@ export default function EmployeeDetailPage() {
       <EmploymentHistory employeeId={id} periods={emp.employmentPeriods ?? []} />
 
       {/* Tabs */}
-      <Tabs value={tab} onValueChange={(value) => setTab(value as "attendance" | "salary" | "advances")}>
-        <TabsList
-          aria-label="Employee details"
-          className="h-auto w-full justify-start rounded-none border-b bg-transparent p-0"
-        >
-          {(["attendance", "salary", "advances"] as const).map((t) => (
-            <TabsTrigger
-              key={t}
-              value={t}
-              className="flex-1 rounded-none border-b-2 border-transparent px-4 py-2.5 text-sm text-muted-foreground sm:flex-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
-            >
-              {t === "advances" ? "Advances" : t === "salary" ? "Salary" : "Attendance"}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-
-        <TabsContent value="attendance" className="mt-4">
-          <AttendanceTab employeeId={id} payCycle={emp.payCycle} salaryAmount={Number(emp.salaryAmount)} employmentPeriods={emp.employmentPeriods ?? []} />
-        </TabsContent>
-        <TabsContent value="salary" className="mt-4">
-          <SalaryTab employeeId={id} payCycle={emp.payCycle} salaryAmount={Number(emp.salaryAmount)} />
-        </TabsContent>
-        <TabsContent value="advances" className="mt-4">
-          <AdvancesTab employeeId={id} />
-        </TabsContent>
-      </Tabs>
+      <Tabs
+        ariaLabel="Employee details"
+        className="w-full"
+        selectedKey={tab}
+        onSelectionChange={setTab}
+        panelClassName="mt-4"
+        tabs={[
+          {
+            key: "attendance",
+            label: "Attendance",
+            content: (
+              <AttendanceTab
+                employeeId={id}
+                payCycle={emp.payCycle}
+                salaryAmount={Number(emp.salaryAmount)}
+                employmentPeriods={emp.employmentPeriods ?? []}
+              />
+            ),
+          },
+          {
+            key: "salary",
+            label: "Salary",
+            content: <SalaryTab employeeId={id} payCycle={emp.payCycle} salaryAmount={Number(emp.salaryAmount)} />,
+          },
+          {
+            key: "advances",
+            label: "Advances",
+            content: <AdvancesTab employeeId={id} />,
+          },
+        ]}
+      />
 
       {/* Delete confirm */}
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>

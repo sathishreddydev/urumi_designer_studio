@@ -10,7 +10,7 @@ import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { Button } from "@/components/ui/button";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs } from "@/components/ui/tabs";
 import { Calendar, Shirt, ExternalLink, CalendarCheck, Package, Clock, AlertTriangle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
@@ -215,95 +215,94 @@ export default function AppointmentsPage() {
         </p>
       </div>
 
-      <Tabs defaultValue="trials">
-        <TabsList className="h-auto w-full rounded-none border-b bg-transparent p-0 sm:w-auto">
-          <TabsTrigger
-            value="trials"
-            className="flex-1 gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:flex-none"
-          >
-            <Calendar className="h-3.5 w-3.5" />
-            Trials
-            {trialsCount > 0 && (
-              <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 py-0">{trialsCount}</Badge>
-            )}
-          </TabsTrigger>
-          <TabsTrigger
-            value="deliveries"
-            className="flex-1 gap-1.5 rounded-none border-b-2 border-transparent px-3 py-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:flex-none"
-          >
-            <Package className="h-3.5 w-3.5" />
-            Deliveries
-            {deliveriesCount > 0 && (
-              <Badge variant="secondary" className="ml-1 text-[10px] px-1.5 py-0">{deliveriesCount}</Badge>
-            )}
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Trials tab */}
-        <TabsContent value="trials" className="mt-4">
-          {trialsLoading ? (
-            <div className="space-y-2">
-              {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}
-            </div>
-          ) : trialsCount === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                No outfits in trial stage
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-2">
-              {/* Summary: no date set */}
-              {trials.filter((o: any) => !o.trialDate).length > 0 && (
-                <div className="text-xs text-amber-600 flex items-center gap-1 mb-1">
-                  <AlertTriangle className="h-3 w-3" />
-                  {trials.filter((o: any) => !o.trialDate).length} trial(s) have no date set — tap "Set Trial Date" to schedule.
-                </div>
-              )}
-              {sortByDate(trials, "trialDate").map((outfit: any) => (
-                <AppointmentCard
-                  key={outfit.id}
-                  outfit={outfit}
-                  dateField="trialDate"
-                  dateLabel="Trial Date"
-                />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-
-        {/* Deliveries tab */}
-        <TabsContent value="deliveries" className="mt-4">
-          {deliveriesLoading ? (
-            <div className="space-y-2">
-              {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}
-            </div>
-          ) : deliveriesCount === 0 ? (
-            <Card>
-              <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                No outfits ready for delivery
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="space-y-2">
-              {trials && deliveries.filter((o: any) => !o.deliveryDate).length > 0 && (
-                <div className="text-xs text-amber-600 flex items-center gap-1 mb-1">
-                  <AlertTriangle className="h-3 w-3" />
-                  {deliveries.filter((o: any) => !o.deliveryDate).length} outfit(s) have no delivery date.
-                </div>
-              )}
-              {sortByDate(deliveries, "deliveryDate").map((outfit: any) => (
-                <AppointmentCard
-                  key={outfit.id}
-                  outfit={outfit}
-                  dateField="deliveryDate"
-                  dateLabel="Delivery Date"
-                />
-              ))}
-            </div>
-          )}
-        </TabsContent>
-      </Tabs>
+      <Tabs
+        ariaLabel="Appointments"
+        className="w-full"
+        defaultSelectedKey="trials"
+        panelClassName="mt-4"
+        tabs={[
+          {
+            key: "trials",
+            label: (
+              <>
+                <Calendar className="h-3.5 w-3.5" />
+                Trials
+                {trialsCount > 0 && (
+                  <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px]">{trialsCount}</Badge>
+                )}
+              </>
+            ),
+            content: trialsLoading ? (
+              <div className="space-y-2">
+                {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}
+              </div>
+            ) : trialsCount === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center text-sm text-muted-foreground">
+                  No outfits in trial stage
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-2">
+                {trials.filter((o: any) => !o.trialDate).length > 0 && (
+                  <div className="mb-1 flex items-center gap-1 text-xs text-amber-600">
+                    <AlertTriangle className="h-3 w-3" />
+                    {trials.filter((o: any) => !o.trialDate).length} trial(s) have no date set — tap "Set Trial Date" to schedule.
+                  </div>
+                )}
+                {sortByDate(trials, "trialDate").map((outfit: any) => (
+                  <AppointmentCard
+                    key={outfit.id}
+                    outfit={outfit}
+                    dateField="trialDate"
+                    dateLabel="Trial Date"
+                  />
+                ))}
+              </div>
+            ),
+          },
+          {
+            key: "deliveries",
+            label: (
+              <>
+                <Package className="h-3.5 w-3.5" />
+                Deliveries
+                {deliveriesCount > 0 && (
+                  <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px]">{deliveriesCount}</Badge>
+                )}
+              </>
+            ),
+            content: deliveriesLoading ? (
+              <div className="space-y-2">
+                {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}
+              </div>
+            ) : deliveriesCount === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center text-sm text-muted-foreground">
+                  No outfits ready for delivery
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-2">
+                {trials && deliveries.filter((o: any) => !o.deliveryDate).length > 0 && (
+                  <div className="mb-1 flex items-center gap-1 text-xs text-amber-600">
+                    <AlertTriangle className="h-3 w-3" />
+                    {deliveries.filter((o: any) => !o.deliveryDate).length} outfit(s) have no delivery date.
+                  </div>
+                )}
+                {sortByDate(deliveries, "deliveryDate").map((outfit: any) => (
+                  <AppointmentCard
+                    key={outfit.id}
+                    outfit={outfit}
+                    dateField="deliveryDate"
+                    dateLabel="Delivery Date"
+                  />
+                ))}
+              </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }
