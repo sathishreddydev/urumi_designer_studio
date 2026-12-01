@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { mergeProps } from "@react-aria/utils";
 import {
   PopoverRoot,
   PopoverTrigger as HeroPopoverTrigger,
@@ -39,11 +40,13 @@ const PopoverTrigger = React.forwardRef<HTMLDivElement, PopoverTriggerProps>(
       className={className}
       {...(asChild && React.isValidElement(children)
         ? {
-            render: (triggerProps) =>
-              React.cloneElement(
-                children as React.ReactElement<PopoverTriggerProps>,
-                triggerProps
-              ),
+            render: (triggerProps) => {
+              const child = children as React.ReactElement<PopoverTriggerProps>;
+              return React.cloneElement(
+                child,
+                mergeProps(triggerProps, child.props)
+              );
+            },
           }
         : {})}
       {...props}
