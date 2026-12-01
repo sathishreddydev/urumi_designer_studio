@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,9 @@ import { CustomerForm } from "@/components/customers/customer-form";
 
 export default function NewCustomerPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  const fromConsultation = searchParams.get("from") === "consultation";
 
   const createMutation = useMutation({
     mutationFn: async (data: CustomerInput) => {
@@ -28,14 +30,18 @@ export default function NewCustomerPage() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["customers"] });
-      router.push(`/dashboard/customers/${data.id}`);
+      if (fromConsultation) {
+        router.push(`/dashboard/consultations?newConsultation=1&customerId=${encodeURIComponent(data.id)}`);
+      } else {
+        router.push(`/dashboard/customers/${data.id}`);
+      }
     },
   });
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <Link href="/dashboard/customers">
+        <Link href={fromConsultation ? "/dashboard/consultations?newConsultation=1" : "/dashboard/customers"}>
           <Button variant="ghost" size="icon">
             <ArrowLeft className="h-4 w-4" />
           </Button>
@@ -49,7 +55,7 @@ export default function NewCustomerPage() {
         error={createMutation.error?.message}
         submitLabel="Create Customer"
         submitLoadingLabel="Creating..."
-        cancelHref="/dashboard/customers"
+        cancelHref={fromConsultation ? "/dashboard/consultations?newConsultation=1" : "/dashboard/customers"}
       />
     </div>
   );

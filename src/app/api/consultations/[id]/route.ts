@@ -73,6 +73,25 @@ export const POST = withPermission(
       return NextResponse.json({ error: "Already converted to an order" }, { status: 400 });
     }
 
+    if (typeof body.orderId === "string" && body.orderId) {
+      const [existingOrder] = await db
+        .select({ id: orders.id, orderNumber: orders.orderNumber, customerId: orders.customerId })
+        .from(orders)
+        .where(eq(orders.id, body.orderId))
+        .limit(1);
+
+      if (!existingOrder || existingOrder.customerId !== consultation.customerId) {
+        return NextResponse.json({ error: "Order not found for this consultation customer" }, { status: 404 });
+      }
+
+      await db
+        .update(consultations)
+        .set({ status: "converted", convertedOrderId: existingOrder.id, updatedAt: new Date() })
+        .where(eq(consultations.id, id));
+
+      return NextResponse.json({ orderId: existingOrder.id, orderNumber: existingOrder.orderNumber });
+    }
+
     // Create the order — use consultation's expected dates, overrideable from body
     let order: any;
     let retries = 3;
@@ -109,7 +128,6 @@ export const POST = withPermission(
         name: idea.type, // use type as default name; user can rename later
         type: idea.type,
         price: idea.estimatedPrice ? String(idea.estimatedPrice) : null,
-        designerNotes: idea.notes || null,
         status: "DRAFT",
       });
     }

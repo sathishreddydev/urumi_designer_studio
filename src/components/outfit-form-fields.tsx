@@ -419,7 +419,7 @@ export function OutfitFormFields({
         </p>
 
         {/* Existing refs in edit mode */}
-        {isEditMode && (value.existingFabricRefs || []).length > 0 && (
+        {(value.existingFabricRefs || []).length > 0 && (
           <div className="flex flex-wrap gap-2">
             {(value.existingFabricRefs || []).map((ref) => (
               <div

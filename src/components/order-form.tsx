@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -69,6 +69,7 @@ interface OutfitEntry extends OutfitFormValue {
   status?: string;
   isNew?: boolean;
   isDeleted?: boolean;
+  consultationFabricSwatches?: { url: string; filename?: string }[];
 }
 
 function emptyOutfit(isNew = true): OutfitEntry {
@@ -84,11 +85,37 @@ function customerContact(customer: any) {
   return mobile || customer?.email || "No phone";
 }
 
+async function uploadConsultationImages(files: File[]) {
+  const uploadedImages: { url: string; filename: string }[] = [];
+
+  for (const file of files) {
+    if (file.size > 20 * 1024 * 1024) {
+      throw new Error(`"${file.name}" is over 20MB and cannot be uploaded.`);
+    }
+
+    const formData = new FormData();
+    formData.append("file", await compressImage(file));
+    const response = await fetch("/api/upload", { method: "POST", body: formData });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || `Could not upload "${file.name}".`);
+    }
+
+    uploadedImages.push(await response.json());
+  }
+
+  return uploadedImages;
+}
+
 // ─── Props ────────────────────────────────────────────────────────────────────
 
 interface OrderFormProps {
   /** When provided the form operates in edit mode */
   orderId?: string;
+  mode?: "order" | "consultation";
+  initialCustomerId?: string | null;
+  onCancel?: () => void;
+  onSaved?: () => void;
 }
 
 // ─── Helper: build API payload from an OutfitEntry ───────────────────────────
@@ -116,13 +143,22 @@ function outfitPayload(outfit: OutfitEntry) {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
-export default function OrderForm({ orderId }: OrderFormProps) {
+export default function OrderForm({
+  orderId,
+  mode = "order",
+  initialCustomerId,
+  onCancel,
+  onSaved,
+}: OrderFormProps) {
   const isEditMode = Boolean(orderId);
+  const isConsultationMode = mode === "consultation";
   const router = useRouter();
   const searchParams = useSearchParams();
-  const preselectedCustomerId = searchParams.get("customerId") || "";
+  const preselectedCustomerId = searchParams.get("customerId") || initialCustomerId || "";
+  const consultationId = searchParams.get("consultationId") || "";
   const queryClient = useQueryClient();
   const { isAdminOrStoreManager } = usePermissions();
+  const createdOrderIdRef = useRef<string | null>(null);
 
   // ── Form State ───────────────────────────────────────────────────────────────
   const [customerId, setCustomerId] = useState(preselectedCustomerId);
@@ -133,6 +169,10 @@ export default function OrderForm({ orderId }: OrderFormProps) {
   const [notes, setNotes] = useState("");
   const [outfits, setOutfits] = useState<OutfitEntry[]>([emptyOutfit()]);
   const [deleteOutfitId, setDeleteOutfitId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialCustomerId) setCustomerId(initialCustomerId);
+  }, [initialCustomerId]);
 
   // ── Queries ──────────────────────────────────────────────────────────────────
   const { data: customersData, isLoading: isLoadingCustomers } = useQuery({
@@ -155,6 +195,20 @@ export default function OrderForm({ orderId }: OrderFormProps) {
     enabled: isEditMode,
   });
 
+  const {
+    data: consultation,
+    isLoading: isLoadingConsultation,
+    error: consultationError,
+  } = useQuery({
+    queryKey: ["consultation", consultationId],
+    queryFn: async () => {
+      const res = await fetch(`/api/consultations/${consultationId}`);
+      if (!res.ok) throw new Error("Failed to fetch consultation");
+      return res.json();
+    },
+    enabled: !!consultationId && !isEditMode && !isConsultationMode,
+  });
+
   const { data: staff } = useQuery({
     queryKey: ["staff"],
     queryFn: async () => {
@@ -174,7 +228,9 @@ export default function OrderForm({ orderId }: OrderFormProps) {
   const masters = (staff || []).filter(
     (u: any) => u.role === "MASTER" && (u.active || assignedMasterIds.has(u.id)),
   );
-  const selectedCustomer = customers.find((c: any) => c.id === customerId);
+  const selectedCustomer =
+    customers.find((c: any) => c.id === customerId) ||
+    (consultation?.customer?.id === customerId ? consultation.customer : null);
 
   // ── Auto-select single designer / master on new outfits ──────────────────────
   useEffect(() => {
@@ -228,6 +284,49 @@ export default function OrderForm({ orderId }: OrderFormProps) {
 
     setOutfits(existing.length > 0 ? existing : [emptyOutfit()]);
   }, [order]);
+
+  useEffect(() => {
+    if (!consultation || isEditMode || isConsultationMode) return;
+
+    setCustomerId(consultation.customerId);
+    setTrialDate(consultation.expectedTrialDate ? new Date(consultation.expectedTrialDate) : undefined);
+    setDeliveryDate(consultation.expectedDeliveryDate ? new Date(consultation.expectedDeliveryDate) : undefined);
+    setNotes(consultation.notes || "");
+
+    const consultationOutfits: OutfitEntry[] = (consultation.outfitIdeas || [])
+      .filter((idea: any) => idea.type)
+      .map((idea: any) => ({
+        ...emptyOutfitFormValue(),
+        name: idea.name || idea.type,
+        type: idea.type,
+        occasion: idea.occasion || "",
+        price: idea.estimatedPrice != null ? String(idea.estimatedPrice) : "",
+        priority: idea.priority ?? 0,
+        maggamRequired: Boolean(idea.maggamRequired),
+        designerId: idea.designerId || "",
+        masterId: idea.masterId || "",
+        consultationFabricSwatches: (idea.fabricSwatches || [])
+          .map((swatch: any) => typeof swatch === "string" ? { url: swatch } : swatch)
+          .filter((swatch: any) => swatch?.url),
+        existingFabricRefs: (idea.fabricSwatches || [])
+          .map((swatch: any, index: number) => {
+            const image = typeof swatch === "string" ? { url: swatch } : swatch;
+            return image?.url
+              ? { id: `consultation-${index}`, url: image.url, filename: image.filename }
+              : null;
+          })
+          .filter(Boolean),
+        addOns: (idea.addOns || []).map((addOn: any) => ({
+          id: addOn.id || crypto.randomUUID(),
+          name: addOn.name || "",
+          price: String(addOn.price ?? ""),
+          notes: addOn.notes || "",
+        })),
+        isNew: true,
+      }));
+
+    setOutfits(consultationOutfits.length > 0 ? consultationOutfits : [emptyOutfit()]);
+  }, [consultation, isEditMode, isConsultationMode]);
 
   // ── Derived values ───────────────────────────────────────────────────────────
   const activeOutfits = outfits.filter((o) => !o.isDeleted);
@@ -284,6 +383,7 @@ export default function OrderForm({ orderId }: OrderFormProps) {
   // ── Create mutation ──────────────────────────────────────────────────────────
   const createMutation = useMutation({
     mutationFn: async () => {
+      createdOrderIdRef.current = null;
       const validOutfits = outfits.filter((o) => o.name && o.type);
       const calculatedTotal = validOutfits.reduce((s, o) => {
         return (
@@ -292,6 +392,49 @@ export default function OrderForm({ orderId }: OrderFormProps) {
           (o.addOns || []).reduce((as, a) => as + (Number(a.price) || 0), 0)
         );
       }, 0);
+
+      if (isConsultationMode) {
+        const outfitIdeas = await Promise.all(validOutfits.map(async (outfit) => ({
+          id: outfit.id || crypto.randomUUID(),
+          name: outfit.name,
+          type: outfit.type,
+          notes: "",
+          estimatedPrice: Number(outfit.price) || null,
+          fabricSwatches: await uploadConsultationImages(outfit.fabricImages),
+          occasion: outfit.occasion || "",
+          priority: outfit.priority,
+          maggamRequired: outfit.maggamRequired,
+          designerId: outfit.designerId || null,
+          masterId: outfit.masterId || null,
+          addOns: (outfit.addOns || [])
+            .filter((addOn) => addOn.name && addOn.price)
+            .map((addOn) => ({
+              id: addOn.id,
+              name: addOn.name,
+              price: Number(addOn.price),
+              notes: addOn.notes || "",
+            })),
+        })));
+
+        const consultationRes = await fetch("/api/consultations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customerId,
+            notes: notes || null,
+            estimatedAmount: calculatedTotal > 0 ? calculatedTotal : null,
+            consultationDate: new Date().toISOString(),
+            expectedTrialDate: trialDate?.toISOString() ?? null,
+            expectedDeliveryDate: deliveryDate?.toISOString() ?? null,
+            outfitIdeas,
+          }),
+        });
+        if (!consultationRes.ok) {
+          const error = await consultationRes.json().catch(() => ({}));
+          throw new Error(error.error || "Failed to save consultation");
+        }
+        return { kind: "consultation" as const, record: await consultationRes.json() };
+      }
 
       const orderRes = await fetch("/api/orders", {
         method: "POST",
@@ -307,6 +450,7 @@ export default function OrderForm({ orderId }: OrderFormProps) {
       });
       if (!orderRes.ok) throw new Error("Failed to create order");
       const newOrder = await orderRes.json();
+      createdOrderIdRef.current = newOrder.id;
 
       for (const outfit of validOutfits) {
         const outfitRes = await fetch("/api/outfits", {
@@ -319,9 +463,40 @@ export default function OrderForm({ orderId }: OrderFormProps) {
             ...outfitPayload(outfit),
           }),
         });
-        if (outfitRes.ok && outfit.fabricImages.length > 0) {
-          const created = await outfitRes.json();
+        if (!outfitRes.ok) {
+          const error = await outfitRes.json().catch(() => ({}));
+          throw new Error(error.error || "Order created but an outfit could not be saved.");
+        }
+        const created = await outfitRes.json();
+        for (const [index, image] of (outfit.consultationFabricSwatches || []).entries()) {
+          const referenceRes = await fetch(`/api/outfits/${created.id}/references`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              type: "FABRIC",
+              url: image.url,
+              filename: image.filename || `Consultation fabric ${index + 1}`,
+            }),
+          });
+          if (!referenceRes.ok) {
+            const error = await referenceRes.json().catch(() => ({}));
+            throw new Error(error.error || "Order created but a consultation fabric image could not be attached.");
+          }
+        }
+        if (outfit.fabricImages.length > 0) {
           await uploadFabricImages(created.id, outfit.fabricImages);
+        }
+      }
+
+      if (consultationId) {
+        const conversionRes = await fetch(`/api/consultations/${consultationId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: newOrder.id }),
+        });
+        if (!conversionRes.ok) {
+          const error = await conversionRes.json().catch(() => ({}));
+          throw new Error(error.error || "Order created but the consultation could not be marked converted.");
         }
       }
 
@@ -345,15 +520,43 @@ export default function OrderForm({ orderId }: OrderFormProps) {
         }
       }
 
-      return newOrder;
+      return { kind: "order" as const, record: newOrder };
     },
-    onSuccess: (newOrder) => {
+    onSuccess: (result) => {
+      createdOrderIdRef.current = null;
+      if (result.kind === "consultation") {
+        queryClient.invalidateQueries({ queryKey: ["consultations"] });
+        toast({ title: "Consultation saved" });
+        if (onSaved) onSaved();
+        else router.push("/dashboard/consultations");
+        return;
+      }
+
+      const newOrder = result.record;
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       queryClient.invalidateQueries({ queryKey: ["customers"] });
+      if (consultationId) {
+        queryClient.invalidateQueries({ queryKey: ["consultations"] });
+      }
       router.push(`/dashboard/orders/${newOrder.id}`);
     },
     onError: (err: Error) => {
-      toast({ variant: "destructive", title: "Order creation failed", description: err.message });
+      const createdOrderId = createdOrderIdRef.current;
+      createdOrderIdRef.current = null;
+      if (createdOrderId && consultationId) {
+        toast({
+          variant: "destructive",
+          title: "Order created, but a follow-up step failed",
+          description: err.message,
+        });
+        router.push(`/dashboard/orders/${createdOrderId}`);
+        return;
+      }
+      toast({
+        variant: "destructive",
+        title: isConsultationMode ? "Consultation save failed" : "Order creation failed",
+        description: err.message,
+      });
     },
   });
 
@@ -500,6 +703,10 @@ export default function OrderForm({ orderId }: OrderFormProps) {
 
   const backUrl = isEditMode
     ? `/dashboard/orders/${orderId}`
+    : isConsultationMode
+      ? "/dashboard/consultations?newConsultation=1"
+    : consultationId
+      ? "/dashboard/consultations"
     : preselectedCustomerId
       ? `/dashboard/customers/${preselectedCustomerId}`
       : "/dashboard/orders";
@@ -513,6 +720,20 @@ export default function OrderForm({ orderId }: OrderFormProps) {
     );
   }
 
+  if (!isConsultationMode && consultationId && isLoadingConsultation) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!isConsultationMode && consultationId && consultationError) {
+    return <p className="text-sm text-destructive">Failed to load consultation. Please go back and try again.</p>;
+  }
+
+  if (!isConsultationMode && consultationId && !consultation) return <p>Consultation not found</p>;
+
   if (isEditMode && !order) return <p>Order not found</p>;
 
   // ── Render ───────────────────────────────────────────────────────────────────
@@ -521,34 +742,48 @@ export default function OrderForm({ orderId }: OrderFormProps) {
       {/* Top Header */}
       <div className="flex items-center justify-between border-b pb-4 gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <Link href={backUrl}>
+          {onCancel ? (
+            <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={onCancel}>
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          ) : (
+            <Link href={backUrl}>
             <Button variant="outline" size="icon" className="h-8 w-8 shrink-0">
               <ArrowLeft className="h-4 w-4" />
             </Button>
-          </Link>
+            </Link>
+          )}
           <div className="min-w-0">
             <h1 className="text-lg font-bold tracking-tight sm:text-2xl truncate">
-              {isEditMode ? "Edit Order" : "Create New Order"}
+              {isEditMode ? "Edit Order" : isConsultationMode ? "New Consultation" : "Create New Order"}
             </h1>
             <p className="text-xs text-muted-foreground truncate">
               {isEditMode
                 ? `${order.orderNumber} · ${order.customer?.name}`
-                : "Configure garments, schedules, and payment details."}
+                : isConsultationMode
+                  ? "Capture customer and outfit details for a future order."
+                  : consultationId
+                  ? "Review consultation details and configure the order."
+                  : "Configure garments, schedules, and payment details."}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <Link href={backUrl} className="hidden sm:block">
+          {onCancel ? (
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={onCancel}>Cancel</Button>
+          ) : (
+            <Link href={backUrl} className="hidden sm:block">
             <Button variant="ghost" size="sm">Cancel</Button>
-          </Link>
+            </Link>
+          )}
           <Button
             size="sm"
             onClick={() => (isEditMode ? saveMutation.mutate() : createMutation.mutate())}
             disabled={!canSubmit || isPending}
           >
             {isPending && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
-            {isEditMode ? (
+            {isConsultationMode ? "Save Consultation" : isEditMode ? (
               <>
                 <Save className="mr-1 h-4 w-4" />
                 <span className="hidden sm:inline">Save Changes</span>
@@ -572,11 +807,13 @@ export default function OrderForm({ orderId }: OrderFormProps) {
             <div>
               <h2 className="text-lg font-semibold flex items-center gap-2">
                 <Shirt className="h-5 w-5 text-primary" />
-                Outfit Items ({activeOutfits.length})
+                {isConsultationMode ? "Outfit Ideas" : "Outfit Items"} ({activeOutfits.length})
               </h2>
               <p className="text-xs text-muted-foreground">
                 {isEditMode
                   ? "Edit existing items or add new ones to this order."
+                  : isConsultationMode
+                    ? "Add outfit ideas and estimated details for this consultation."
                   : "Add one or multiple items to this customer order."}
               </p>
             </div>
@@ -653,7 +890,7 @@ export default function OrderForm({ orderId }: OrderFormProps) {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <UserCheck className="h-4 w-4 text-primary" />
-                {isEditMode ? "Customer" : "Customer Assignment"}
+                {isEditMode || isConsultationMode ? "Customer" : "Customer Assignment"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -667,7 +904,7 @@ export default function OrderForm({ orderId }: OrderFormProps) {
                   </div>
                   <Badge variant="secondary">{order.orderNumber}</Badge>
                 </div>
-              ) : preselectedCustomerId && selectedCustomer ? (
+              ) : (preselectedCustomerId || consultationId) && selectedCustomer ? (
                 <div className="rounded-md border p-3 bg-muted/40 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium">{selectedCustomer.name}</p>
@@ -701,6 +938,15 @@ export default function OrderForm({ orderId }: OrderFormProps) {
                   </Select>
                 </div>
               )}
+              {isConsultationMode && (
+                <Link
+                  href="/dashboard/customers/new?from=consultation"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add new customer
+                </Link>
+              )}
             </CardContent>
           </Card>
 
@@ -709,7 +955,7 @@ export default function OrderForm({ orderId }: OrderFormProps) {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-primary" />
-                Schedule & Payment
+                {isConsultationMode ? "Schedule & Estimate" : "Schedule & Payment"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -792,69 +1038,75 @@ export default function OrderForm({ orderId }: OrderFormProps) {
                   <span className="font-semibold text-sm">₹{estimatedTotal.toLocaleString()}</span>
                 </div>
 
-                {isEditMode && (
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-muted-foreground">Already Paid</span>
-                    <span className="font-semibold text-sm text-green-600">
-                      ₹{alreadyPaid.toLocaleString()}
-                    </span>
-                  </div>
-                )}
-
-                {isFullyPaid ? (
-                  <div className="flex items-center justify-between rounded-md bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-700 font-medium">
-                    <span>Payment complete</span>
-                    <span className="font-bold">Fully Paid ✓</span>
-                  </div>
-                ) : (
-                  <div className="space-y-1">
-                    <Label className="text-xs font-semibold flex items-center justify-between">
-                      <span>{isEditMode ? "Add Payment (₹)" : "Advance Payment (₹)"}</span>
-                      <CreditCard className="h-3 w-3 text-muted-foreground" />
-                    </Label>
+                {!isConsultationMode && (
+                  <>
                     {isEditMode && (
-                      <p className="text-[10px] text-muted-foreground">
-                        Enter an amount to record a new payment. Leave blank to keep the balance unchanged.
-                      </p>
+                      <div className="flex justify-between items-center text-xs">
+                        <span className="text-muted-foreground">Already Paid</span>
+                        <span className="font-semibold text-sm text-green-600">
+                          ₹{alreadyPaid.toLocaleString()}
+                        </span>
+                      </div>
                     )}
-                    <div className="flex gap-2">
-                      <Input
-                        type="number"
-                        value={advanceAmount}
-                        onChange={(e) => setAdvanceAmount(e.target.value)}
-                        placeholder="0.00"
-                        min="0"
-                        max={isEditMode ? remainingBalance : undefined}
-                        className="bg-background flex-1"
-                      />
-                      <Select value={advanceMethod} onValueChange={setAdvanceMethod}>
-                        <SelectTrigger className="h-9 w-28 px-2 text-xs">
-                          <SelectValue placeholder="Method" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="CASH">Cash</SelectItem>
-                          <SelectItem value="UPI">UPI</SelectItem>
-                          <SelectItem value="CARD">Card</SelectItem>
-                          <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
-                        </SelectContent>
-                      </Select>
+
+                    {isFullyPaid ? (
+                      <div className="flex items-center justify-between rounded-md bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-700 font-medium">
+                        <span>Payment complete</span>
+                        <span className="font-bold">Fully Paid ✓</span>
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        <Label className="text-xs font-semibold flex items-center justify-between">
+                          <span>{isEditMode ? "Add Payment (₹)" : "Advance Payment (₹)"}</span>
+                          <CreditCard className="h-3 w-3 text-muted-foreground" />
+                        </Label>
+                        {isEditMode && (
+                          <p className="text-[10px] text-muted-foreground">
+                            Enter an amount to record a new payment. Leave blank to keep the balance unchanged.
+                          </p>
+                        )}
+                        <div className="flex gap-2">
+                          <Input
+                            type="number"
+                            value={advanceAmount}
+                            onChange={(e) => setAdvanceAmount(e.target.value)}
+                            placeholder="0.00"
+                            min="0"
+                            max={isEditMode ? remainingBalance : undefined}
+                            className="bg-background flex-1"
+                          />
+                          <Select value={advanceMethod} onValueChange={setAdvanceMethod}>
+                            <SelectTrigger className="h-9 w-28 px-2 text-xs">
+                              <SelectValue placeholder="Method" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="CASH">Cash</SelectItem>
+                              <SelectItem value="UPI">UPI</SelectItem>
+                              <SelectItem value="CARD">Card</SelectItem>
+                              <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                    )}
+
+                    <Separator />
+
+                    <div className="flex justify-between items-center text-xs pt-1">
+                      <span className="font-medium text-muted-foreground">Balance Due</span>
+                      <span className={`font-bold text-sm ${balanceDue > 0 ? "text-red-600" : "text-emerald-600"}`}>
+                        ₹{Math.max(0, balanceDue).toLocaleString()}
+                      </span>
                     </div>
-                  </div>
+                  </>
                 )}
-
-                <Separator />
-
-                <div className="flex justify-between items-center text-xs pt-1">
-                  <span className="font-medium text-muted-foreground">Balance Due</span>
-                  <span className={`font-bold text-sm ${balanceDue > 0 ? "text-red-600" : "text-emerald-600"}`}>
-                    ₹{Math.max(0, balanceDue).toLocaleString()}
-                  </span>
-                </div>
               </div>
 
               {/* Notes */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold">Order Notes</Label>
+                <Label className="text-xs font-semibold">
+                  {isConsultationMode ? "Consultation Notes" : "Order Notes"}
+                </Label>
                 <Textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
@@ -874,7 +1126,11 @@ export default function OrderForm({ orderId }: OrderFormProps) {
                 {isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    {isEditMode ? "Saving Changes..." : "Creating Order..."}
+                    {isEditMode
+                      ? "Saving Changes..."
+                      : isConsultationMode
+                        ? "Saving Consultation..."
+                        : "Creating Order..."}
                   </>
                 ) : isEditMode ? (
                   <>
@@ -882,7 +1138,9 @@ export default function OrderForm({ orderId }: OrderFormProps) {
                     Save Changes ({validOutfitCount} Item{validOutfitCount !== 1 ? "s" : ""})
                   </>
                 ) : (
-                  `Create Order (${validOutfitCount} Item${validOutfitCount !== 1 ? "s" : ""})`
+                  isConsultationMode
+                    ? `Save Consultation (${validOutfitCount} Item${validOutfitCount !== 1 ? "s" : ""})`
+                    : `Create Order (${validOutfitCount} Item${validOutfitCount !== 1 ? "s" : ""})`
                 )}
               </Button>
 
