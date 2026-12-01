@@ -5,6 +5,7 @@ import { useState, useMemo, useCallback } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { LoadingButton } from "@/components/ui/loading-button";
@@ -278,111 +279,140 @@ export default function ProductionPage() {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-lg border overflow-x-auto">
-            <table className="w-full text-xs min-w-[520px]">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th className="text-left px-4 py-3 font-medium">Outfit</th>
-                  <th className="text-left px-4 py-3 font-medium whitespace-nowrap">Customer</th>
-                  <th className="text-left px-4 py-3 font-medium whitespace-nowrap">Type</th>
-                  <th className="text-left px-4 py-3 font-medium whitespace-nowrap">Material</th>
-                  <th className="text-left px-4 py-3 font-medium">Status</th>
-                  <th className="text-left px-4 py-3 font-medium whitespace-nowrap">Delivery</th>
-                  <th className="text-right px-4 py-3 font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {outfits.map((outfit: any) => {
-                  const transitions: OutfitTransition[] = bulkTransitions?.[outfit.id] ?? [];
-                  const isUrgent = outfit.deliveryDate && new Date(outfit.deliveryDate) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
-
-                  return (
-                    <tr key={outfit.id} className="hover:bg-muted/30">
-                      <td className="px-4 py-3 max-w-[180px]">
-                        <Link href={`/dashboard/outfits/${outfit.id}?from=production&returnTo=${encodeURIComponent(buildReturnUrl())}`} className="font-medium hover:underline truncate block">
-                          {outfit.name}
-                        </Link>
-                        {outfit.priority > 0 && (() => {
-                          const opt = getPriorityOption(outfit.priority);
-                          return (
-                            <span className={`inline-flex items-center rounded-full border px-1.5 py-0 text-[10px] font-semibold leading-4 mt-0.5 ${opt.className}`}>
-                              {opt.label}
-                            </span>
-                          );
-                        })()}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                        {outfit.customerName || "—"}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
-                        {outfit.type}
-                        {outfit.maggamRequired && <span className="text-pink-600 ml-1">· M</span>}
-                      </td>
-                      <td className="px-4 py-3">
-                        {outfit.customerMaterialImageUrl ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setViewerImages(outfit.customerMaterialImages || [{ id: outfit.customerMaterialImageUrl, url: outfit.customerMaterialImageUrl }]);
-                              setViewerIndex(0);
-                              setViewerOpen(true);
-                            }}
-                            className="relative block h-10 w-10 shrink-0 overflow-hidden rounded border border-border bg-muted hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            <img src={outfit.customerMaterialImageUrl} alt="Material" className="h-full w-full object-cover" />
-                            {outfit.customerMaterialImages?.length > 1 && (
-                              <span className="absolute bottom-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-tl bg-black/70 px-0.5 text-[9px] font-bold text-white leading-none">
-                                {outfit.customerMaterialImages.length}
-                              </span>
-                            )}
-                          </button>
-                        ) : (
-                          <div className="flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-muted/40">
-                            <ImageOff className="h-3.5 w-3.5 text-muted-foreground/50" />
-                          </div>
+          <div className="hidden md:block rounded-lg border bg-card overflow-x-auto">
+            <DataTable<any>
+              ariaLabel="Production outfits"
+              rows={outfits}
+              getRowKey={(outfit) => outfit.id}
+              tableClassName="min-w-[520px] text-xs"
+              rowClassName="hover:bg-muted/30"
+              columns={[
+                {
+                  id: "outfit",
+                  header: "Outfit",
+                  isRowHeader: true,
+                  cellClassName: "max-w-[180px]",
+                  renderCell: (outfit) => (
+                    <>
+                      <Link
+                        href={`/dashboard/outfits/${outfit.id}?from=production&returnTo=${encodeURIComponent(buildReturnUrl())}`}
+                        className="block truncate font-medium hover:underline"
+                      >
+                        {outfit.name}
+                      </Link>
+                      {outfit.priority > 0 && (() => {
+                        const opt = getPriorityOption(outfit.priority);
+                        return (
+                          <span className={`mt-0.5 inline-flex items-center rounded-full border px-1.5 py-0 text-[10px] font-semibold leading-4 ${opt.className}`}>
+                            {opt.label}
+                          </span>
+                        );
+                      })()}
+                    </>
+                  ),
+                },
+                {
+                  id: "customer",
+                  header: "Customer",
+                  cellClassName: "whitespace-nowrap text-muted-foreground",
+                  renderCell: (outfit) => outfit.customerName || "—",
+                },
+                {
+                  id: "type",
+                  header: "Type",
+                  cellClassName: "whitespace-nowrap text-muted-foreground",
+                  renderCell: (outfit) => (
+                    <>
+                      {outfit.type}
+                      {outfit.maggamRequired && <span className="ml-1 text-pink-600">· M</span>}
+                    </>
+                  ),
+                },
+                {
+                  id: "material",
+                  header: "Material",
+                  renderCell: (outfit) => (
+                    outfit.customerMaterialImageUrl ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setViewerImages(outfit.customerMaterialImages || [{ id: outfit.customerMaterialImageUrl, url: outfit.customerMaterialImageUrl }]);
+                          setViewerIndex(0);
+                          setViewerOpen(true);
+                        }}
+                        className="relative block h-10 w-10 shrink-0 overflow-hidden rounded border border-border bg-muted transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <img src={outfit.customerMaterialImageUrl} alt="Material" className="h-full w-full object-cover" />
+                        {outfit.customerMaterialImages?.length > 1 && (
+                          <span className="absolute bottom-0 right-0 flex h-4 min-w-4 items-center justify-center rounded-tl bg-black/70 px-0.5 text-[9px] font-bold leading-none text-white">
+                            {outfit.customerMaterialImages.length}
+                          </span>
                         )}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-1">
-                          <OutfitStatusBadge status={outfit.status} className="text-[10px]" />
-                          {outfit.status === "WAITING_FOR_DEPENDENCIES" && (
-                            <Badge variant="destructive" className="text-[10px] whitespace-nowrap">BLOCKED</Badge>
-                          )}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <span className={isUrgent ? "text-red-600 font-medium text-xs" : "text-muted-foreground text-xs"}>
-                          {formatDate(outfit.deliveryDate)}
-                          {isUrgent && <AlertTriangle className="inline h-3 w-3 ml-1" />}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        {outfit.status === "WAITING_FOR_DEPENDENCIES" ? (
-                          <Link href={`/dashboard/outfits/${outfit.id}?from=production&returnTo=${encodeURIComponent(buildReturnUrl())}`}>
-                            <LoadingButton size="sm" variant="destructive" className="text-xs whitespace-nowrap">
-                              <AlertTriangle className="h-3 w-3 mr-1" /> View Blocker
-                            </LoadingButton>
-                          </Link>
-                        ) : transitions.length > 0 ? (
-                          <div className="flex gap-1.5 justify-end">
-                            <OutfitTransitionButtons
-                              transitions={transitions}
-                              onTransition={(status) => transitionMutation.mutate({ id: outfit.id, newStatus: status, _key: outfit.id + "_" + status })}
-                              pendingStatus={pendingId?.startsWith(outfit.id) ? pendingId.replace(outfit.id + "_", "") : null}
-                              maggamWorkVariant
-                              tooltipSide="left"
-                              responsive={false}
-                            />
-                          </div>
-                        ) : outfit.status === "MAGGAM_REVIEW" && role === "MASTER" ? (
-                          <Badge variant="outline" className="text-xs text-muted-foreground whitespace-nowrap">Awaiting designer review</Badge>
-                        ) : null}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      </button>
+                    ) : (
+                      <div className="flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-muted/40">
+                        <ImageOff className="h-3.5 w-3.5 text-muted-foreground/50" />
+                      </div>
+                    )
+                  ),
+                },
+                {
+                  id: "status",
+                  header: "Status",
+                  renderCell: (outfit) => (
+                    <div className="flex flex-wrap gap-1">
+                      <OutfitStatusBadge status={outfit.status} className="text-[10px]" />
+                      {outfit.status === "WAITING_FOR_DEPENDENCIES" && (
+                        <Badge variant="destructive" className="whitespace-nowrap text-[10px]">BLOCKED</Badge>
+                      )}
+                    </div>
+                  ),
+                },
+                {
+                  id: "delivery",
+                  header: "Delivery",
+                  cellClassName: "whitespace-nowrap",
+                  renderCell: (outfit) => {
+                    const isUrgent = outfit.deliveryDate && new Date(outfit.deliveryDate) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+                    return (
+                      <span className={isUrgent ? "text-xs font-medium text-red-600" : "text-xs text-muted-foreground"}>
+                        {formatDate(outfit.deliveryDate)}
+                        {isUrgent && <AlertTriangle className="ml-1 inline h-3 w-3" />}
+                      </span>
+                    );
+                  },
+                },
+                {
+                  id: "action",
+                  header: "Action",
+                  headerClassName: "text-right",
+                  cellClassName: "text-right",
+                  renderCell: (outfit) => {
+                    const transitions: OutfitTransition[] = bulkTransitions?.[outfit.id] ?? [];
+                    return outfit.status === "WAITING_FOR_DEPENDENCIES" ? (
+                      <Link href={`/dashboard/outfits/${outfit.id}?from=production&returnTo=${encodeURIComponent(buildReturnUrl())}`}>
+                        <LoadingButton size="sm" variant="destructive" className="whitespace-nowrap text-xs">
+                          <AlertTriangle className="mr-1 h-3 w-3" /> View Blocker
+                        </LoadingButton>
+                      </Link>
+                    ) : transitions.length > 0 ? (
+                      <div className="flex justify-end gap-1.5">
+                        <OutfitTransitionButtons
+                          transitions={transitions}
+                          onTransition={(status) => transitionMutation.mutate({ id: outfit.id, newStatus: status, _key: outfit.id + "_" + status })}
+                          pendingStatus={pendingId?.startsWith(outfit.id) ? pendingId.replace(outfit.id + "_", "") : null}
+                          maggamWorkVariant
+                          tooltipSide="left"
+                          responsive={false}
+                        />
+                      </div>
+                    ) : outfit.status === "MAGGAM_REVIEW" && role === "MASTER" ? (
+                      <Badge variant="outline" className="whitespace-nowrap text-xs text-muted-foreground">Awaiting designer review</Badge>
+                    ) : null;
+                  },
+                },
+              ]}
+            />
           </div>
 
           {/* Mobile Cards */}

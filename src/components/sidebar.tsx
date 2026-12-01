@@ -98,7 +98,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
   return (
     <>
       {/* Mobile top bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b bg-content1 px-3 lg:hidden">
+      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b bg-card px-3 lg:hidden">
         <Button isIconOnly variant="ghost" size="sm" onPress={() => setOpen(true)} className="shrink-0">
           <Menu className="h-5 w-5" />
         </Button>
@@ -120,7 +120,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-content1 transition-transform duration-200 lg:relative lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card transition-transform duration-200 lg:relative lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >

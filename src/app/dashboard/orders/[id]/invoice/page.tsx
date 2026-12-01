@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { Separator } from "@/components/ui/separator";
@@ -111,6 +112,106 @@ export default function InvoicePage() {
 
   const { order, outfits, payments, totalPaid, outfitTotal, balance, invoice } = data;
   const settledPayments = (payments || []).filter((p: any) => !p.status || p.status === "SETTLED");
+  type InvoiceTableRow =
+    | { id: string; kind: "outfit"; outfit: any; index: number }
+    | { id: string; kind: "addon"; addOn: any }
+    | { id: string; kind: "subtotal"; total: number };
+  const invoiceRows: InvoiceTableRow[] = outfits.flatMap((outfit: any, index: number) => [
+    { id: `outfit-${outfit.id}`, kind: "outfit" as const, outfit, index },
+    ...(outfit.addOns || []).map((addOn: any) => ({
+      id: `addon-${addOn.id}`,
+      kind: "addon" as const,
+      addOn,
+    })),
+  ]);
+  if (outfitTotal > 0) {
+    invoiceRows.push({ id: "subtotal", kind: "subtotal", total: outfitTotal });
+  }
+  const invoiceColumns: DataTableColumn<InvoiceTableRow>[] = [
+    {
+      id: "number",
+      header: "#",
+      headerClassName: "w-8 py-2.5 text-xs uppercase tracking-wide",
+      cellClassName: (row) => row.kind === "outfit"
+        ? "py-3 text-muted-foreground"
+        : row.kind === "subtotal"
+          ? "pt-3 pb-1 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+          : "py-1.5",
+      cellColSpan: (row) => row.kind === "subtotal" ? 4 : undefined,
+      renderCell: (row) => row.kind === "outfit"
+        ? row.index + 1
+        : row.kind === "subtotal"
+          ? "Subtotal"
+          : null,
+    },
+    {
+      id: "item",
+      header: "Item",
+      isRowHeader: true,
+      headerClassName: "py-2.5 text-xs uppercase tracking-wide",
+      cellClassName: (row) => row.kind === "outfit"
+        ? "py-3 font-medium"
+        : row.kind === "addon"
+          ? "py-1.5 pl-4 text-xs text-muted-foreground"
+          : "hidden",
+      cellColSpan: (row) => row.kind === "addon" ? 2 : undefined,
+      renderCell: (row) => {
+        if (row.kind === "outfit") {
+          return (
+            <>
+              <p className="max-w-[140px] truncate sm:max-w-none">{row.outfit.name}</p>
+              <p className="text-xs text-muted-foreground sm:hidden">{row.outfit.type}</p>
+            </>
+          );
+        }
+        if (row.kind === "addon") {
+          return <>↳ {row.addOn.name}{row.addOn.notes ? ` — ${row.addOn.notes}` : ""}</>;
+        }
+        return null;
+      },
+    },
+    {
+      id: "type",
+      header: "Type",
+      headerClassName: "hidden py-2.5 text-xs uppercase tracking-wide sm:table-cell",
+      cellClassName: (row) => row.kind === "outfit"
+        ? "hidden py-3 text-muted-foreground sm:table-cell"
+        : "hidden",
+      renderCell: (row) => row.kind === "outfit" ? row.outfit.type : null,
+    },
+    {
+      id: "status",
+      header: "Status",
+      headerClassName: "hidden py-2.5 text-xs uppercase tracking-wide sm:table-cell",
+      cellClassName: (row) => row.kind === "outfit"
+        ? "hidden py-3 sm:table-cell"
+        : row.kind === "addon"
+          ? "hidden py-1.5 sm:table-cell"
+          : "hidden",
+      renderCell: (row) => row.kind === "outfit"
+        ? <OutfitStatusBadge status={row.outfit.status} className="text-[10px]" responsive={false} />
+        : null,
+    },
+    {
+      id: "price",
+      header: "Price",
+      headerClassName: "py-2.5 text-right text-xs uppercase tracking-wide",
+      cellClassName: (row) => row.kind === "outfit"
+        ? "py-3 text-right font-medium whitespace-nowrap"
+        : row.kind === "addon"
+          ? "py-1.5 text-right text-xs font-medium whitespace-nowrap"
+          : "pt-3 pb-1 text-right font-bold whitespace-nowrap",
+      renderCell: (row) => {
+        if (row.kind === "outfit") {
+          return Number(row.outfit.price) > 0 ? `₹${Number(row.outfit.price).toLocaleString()}` : "";
+        }
+        if (row.kind === "addon") {
+          return `₹${Number(row.addOn.price).toLocaleString()}`;
+        }
+        return `₹${row.total.toLocaleString()}`;
+      },
+    },
+  ];
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-12">
@@ -245,61 +346,19 @@ export default function InvoicePage() {
 
             {/* Outfits Table */}
             <div className="overflow-x-auto -mx-1">
-              <table className="w-full text-sm min-w-[320px]">
-                <thead>
-                  <tr className="border-b-2 border-foreground/20">
-                    <th className="text-left py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground w-8">#</th>
-                    <th className="text-left py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Item</th>
-                    <th className="text-left py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground hidden sm:table-cell">Type</th>
-                    <th className="text-left py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground hidden sm:table-cell">Status</th>
-                    <th className="text-right py-2.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Price</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {outfits.map((outfit: any, i: number) => (
-                    <React.Fragment key={outfit.id}>
-                      <tr className="border-b border-border/50">
-                        <td className="py-3 text-muted-foreground">{i + 1}</td>
-                        <td className="py-3 font-medium">
-                          <p className="truncate max-w-[140px] sm:max-w-none">{outfit.name}</p>
-                          <p className="text-xs text-muted-foreground sm:hidden">{outfit.type}</p>
-                        </td>
-                        <td className="py-3 text-muted-foreground hidden sm:table-cell">{outfit.type}</td>
-                        <td className="py-3 hidden sm:table-cell">
-                          <OutfitStatusBadge status={outfit.status} className="text-[10px]" responsive={false} />
-                        </td>
-                        <td className="py-3 text-right font-medium whitespace-nowrap">
-                          {Number(outfit.price) > 0 ? `₹${Number(outfit.price).toLocaleString()}` : ""}
-                        </td>
-                      </tr>
-                      {/* Add-on sub-rows */}
-                      {(outfit.addOns || []).map((addOn: any) => (
-                        <tr key={addOn.id} className="border-b border-border/30 bg-muted/20">
-                          <td className="py-1.5" />
-                          <td className="py-1.5 pl-4 text-xs text-muted-foreground" colSpan={2}>
-                            ↳ {addOn.name}{addOn.notes ? ` — ${addOn.notes}` : ""}
-                          </td>
-                          <td className="py-1.5 hidden sm:table-cell" />
-                          <td className="py-1.5 text-right text-xs font-medium whitespace-nowrap">
-                            ₹{Number(addOn.price).toLocaleString()}
-                          </td>
-                        </tr>
-                      ))}
-                    </React.Fragment>
-                  ))}
-                  {/* Subtotal row */}
-                  {outfitTotal > 0 && (
-                    <tr className="border-t-2 border-foreground/20">
-                      <td colSpan={4} className="pt-3 pb-1 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        Subtotal
-                      </td>
-                      <td className="pt-3 pb-1 text-right font-bold whitespace-nowrap">
-                        ₹{outfitTotal.toLocaleString()}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+              <DataTable
+                ariaLabel="Invoice outfits"
+                rows={invoiceRows}
+                columns={invoiceColumns}
+                getRowKey={(row) => row.id}
+                tableClassName="min-w-[320px] text-sm"
+                rowClassName={(row) => row.kind === "addon"
+                  ? "border-border/30 bg-muted/20"
+                  : row.kind === "subtotal"
+                    ? "border-t-2 border-foreground/20"
+                    : "border-border/50"
+                }
+              />
             </div>
 
             {/* Payment History */}

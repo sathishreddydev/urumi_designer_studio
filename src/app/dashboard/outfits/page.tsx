@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Checkbox } from "@/components/ui/checkbox";
 import { FilterChip } from "@/components/filter-chip";
 import { Pagination } from "@/components/pagination";
-import { Calendar as CalendarIcon, AlertTriangle, Search, X, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, AlertTriangle, Search, Clock } from "lucide-react";
 import { ImageViewer } from "@/components/image-viewer";
 import { formatStatus } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -258,11 +258,6 @@ export default function OutfitsPage() {
                 >
                   <CalendarIcon className="h-3 w-3" />
                   {customDate ? format(customDate, "dd MMM yyyy") : "Pick a date"}
-                  {customDate && (
-                    <span role="button" aria-label="Clear date" onClick={(e) => { e.stopPropagation(); handleCustomDate(undefined); }} className="ml-0.5 opacity-70 hover:opacity-100">
-                      <X className="h-3 w-3" />
-                    </span>
-                  )}
                 </FilterChip>
               </PopoverTrigger>
               <PopoverContent align="start" className="w-auto overflow-hidden rounded-xl p-0">

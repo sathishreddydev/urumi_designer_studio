@@ -12,7 +12,6 @@ import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, Shirt, ExternalLink, CalendarCheck, Package, Clock, AlertTriangle } from "lucide-react";
-import { formatDate, getStatusColor } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 
 function dateLabel(date: string | Date | null | undefined): string {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -604,97 +605,95 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
         <Card><CardContent className="py-10 text-center text-muted-foreground text-sm">No active employees found.</CardContent></Card>
       ) : (
         <Card>
-          <CardContent className="p-0 overflow-x-auto">
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="border-b bg-muted/40">
-                  {/* Sticky name column */}
-                  <th className="text-left px-3 py-2 font-medium text-muted-foreground sticky left-0 bg-muted/40 z-10 border-r"
-                    style={{ minWidth: mode === "weekly" ? "9rem" : "7rem" }}>
-                    Employee
-                  </th>
-                  {displayDates.map((d) => {
-                    const ymd = toYMD(d);
-                    const isToday = ymd === todayYMD;
-                    const isSunday = d.getDay() === 0;
-                    return (
-                      <th key={ymd}
-                        className={`py-2 text-center font-medium border-r ${isToday ? "text-primary bg-primary/5" :
-                            isSunday ? "text-blue-600 bg-blue-50/50" :
-                              "text-muted-foreground"
-                          }`}
-                        style={{ minWidth: mode === "weekly" ? "7rem" : "2.2rem", padding: mode === "weekly" ? "0.5rem 0.25rem" : "0.5rem 0.1rem" }}
+          <CardContent className="p-0">
+            <DataTable
+              ariaLabel="Employee attendance"
+              rows={employees}
+              getRowKey={(employee) => employee.id}
+              tableClassName="w-full border-collapse text-sm"
+              scrollClassName="overflow-x-auto"
+              rowClassName={(_employee, index) =>
+                `border-b last:border-b-0 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`
+              }
+              columns={[
+                {
+                  id: "employee",
+                  header: "Employee",
+                  isRowHeader: true,
+                  headerClassName: "sticky left-0 z-10 border-r bg-muted/40 px-3 py-2 text-left",
+                  headerStyle: { minWidth: mode === "weekly" ? "9rem" : "7rem" },
+                  cellClassName: "sticky left-0 z-10 border-r px-3 py-2",
+                  cellStyle: { minWidth: mode === "weekly" ? "9rem" : "7rem" },
+                  renderCell: (employee: any) => (
+                    <>
+                      <Link
+                        href={`/dashboard/employees/${employee.id}`}
+                        className="block truncate font-medium transition-colors hover:text-primary"
+                        style={{ maxWidth: mode === "weekly" ? "8rem" : "6.5rem" }}
                       >
-                        {mode === "weekly" ? (
-                          <>
-                            <div className="text-[10px]">{d.toLocaleDateString("en-IN", { weekday: "short" })}</div>
-                            <div className={`text-xs ${isToday ? "font-bold" : "font-normal"}`}>{d.getDate()}</div>
-                          </>
-                        ) : (
-                          <>
-                            <div className="text-[10px]">{d.toLocaleDateString("en-IN", { weekday: "short" })}</div>
-                            <div className={`text-[10px] ${isToday ? "font-bold" : "font-normal"}`}>{d.getDate()}</div>
-                          </>
-                        )}
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {employees.map((emp: any, idx: number) => (
-                  <tr key={emp.id} className={`border-b last:border-b-0 ${idx % 2 === 0 ? "bg-background" : "bg-muted/20"}`}>
-                    <td className="px-3 py-2 sticky left-0 bg-inherit z-10 border-r"
-                      style={{ minWidth: mode === "weekly" ? "9rem" : "7rem" }}>
-                      <Link href={`/dashboard/employees/${emp.id}`}
-                        className="font-medium hover:text-primary transition-colors block truncate"
-                        style={{ maxWidth: mode === "weekly" ? "8rem" : "6.5rem" }}>
-                        {emp.name}
+                        {employee.name}
                       </Link>
-                      <p className="text-[10px] text-muted-foreground truncate max-w-[8rem]">{emp.jobRole}</p>
-
-                    </td>
-                    {displayDates.map((d) => {
-                      const ymd = toYMD(d);
-                      const isToday = ymd === todayYMD;
-                      const isSunday = d.getDay() === 0;
-                      const locked = isLocked(emp.id, ymd);
-                      const employed = isEmployedOnDate(emp.employmentPeriods ?? [], ymd);
-                      const cellKey = `${emp.id}|${ymd}`;
+                      <p className="max-w-[8rem] truncate text-[10px] text-muted-foreground">{employee.jobRole}</p>
+                    </>
+                  ),
+                },
+                ...displayDates.map((date): DataTableColumn<any> => {
+                  const ymd = toYMD(date);
+                  const isToday = ymd === todayYMD;
+                  const isSunday = date.getDay() === 0;
+                  return {
+                    id: ymd,
+                    header: (
+                      <>
+                        <div className="text-[10px]">{date.toLocaleDateString("en-IN", { weekday: "short" })}</div>
+                        <div className={mode === "weekly" ? `text-xs ${isToday ? "font-bold" : "font-normal"}` : `text-[10px] ${isToday ? "font-bold" : "font-normal"}`}>
+                          {date.getDate()}
+                        </div>
+                      </>
+                    ),
+                    headerClassName: `border-r py-2 text-center font-medium ${isToday ? "bg-primary/5 text-primary" : isSunday ? "bg-blue-50/50 text-blue-600" : "text-muted-foreground"}`,
+                    headerStyle: {
+                      minWidth: mode === "weekly" ? "7rem" : "2.2rem",
+                      padding: mode === "weekly" ? "0.5rem 0.25rem" : "0.5rem 0.1rem",
+                    },
+                    cellClassName: (employee) => {
+                      const locked = isLocked(employee.id, ymd);
+                      const employed = isEmployedOnDate(employee.employmentPeriods ?? [], ymd);
+                      return `border-r text-center ${!employed ? "bg-muted/40" : locked ? "bg-muted/60" : isToday ? "bg-primary/5" : isSunday ? "bg-blue-50/30" : ""}`;
+                    },
+                    cellStyle: {
+                      padding: mode === "weekly" ? "0.375rem 0.25rem" : "0.25rem 0.1rem",
+                      minWidth: mode === "weekly" ? "10rem" : "2.2rem",
+                    },
+                    renderCell: (employee: any) => {
+                      const locked = isLocked(employee.id, ymd);
+                      const employed = isEmployedOnDate(employee.employmentPeriods ?? [], ymd);
+                      const cellKey = `${employee.id}|${ymd}`;
                       return (
-                        <td key={ymd}
-                          className={`text-center border-r ${!employed ? "bg-muted/40" : locked ? "bg-muted/60" :
-                              isToday ? "bg-primary/5" :
-                                isSunday ? "bg-blue-50/30" :
-                                  ""
-                            }`}
-                          style={{ padding: mode === "weekly" ? "0.375rem 0.25rem" : "0.25rem 0.1rem", minWidth: mode === "weekly" ? "10rem" : "2.2rem" }}
-                        >
-                          <AttendanceCell
-                            record={recMap[cellKey]}
-                            employeeId={emp.id}
-                            date={ymd}
-                            isSunday={isSunday}
-                            compact={mode === "monthly"}
-                            locked={locked}
-                            inactive={!employed}
-                            publicHoliday={holidayMap.get(ymd) ?? null}
-                            editable={canEditAttendance}
-                            readOnlyReason={editDisabledReason}
-                            editing={editingCell === cellKey}
-                            schedule={schedule}
-                            saving={saveMutation.isPending}
-                            onEdit={() => setEditingCell(cellKey)}
-                            onCancel={() => setEditingCell(null)}
-                            onSave={(entry) => saveMutation.mutate(entry)}
-                          />
-                        </td>
+                        <AttendanceCell
+                          record={recMap[cellKey]}
+                          employeeId={employee.id}
+                          date={ymd}
+                          isSunday={isSunday}
+                          compact={mode === "monthly"}
+                          locked={locked}
+                          inactive={!employed}
+                          publicHoliday={holidayMap.get(ymd) ?? null}
+                          editable={canEditAttendance}
+                          readOnlyReason={editDisabledReason}
+                          editing={editingCell === cellKey}
+                          schedule={schedule}
+                          saving={saveMutation.isPending}
+                          onEdit={() => setEditingCell(cellKey)}
+                          onCancel={() => setEditingCell(null)}
+                          onSave={(entry) => saveMutation.mutate(entry)}
+                        />
                       );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                    },
+                  };
+                }),
+              ]}
+            />
           </CardContent>
         </Card>
       )}

@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { DataTable } from "@/components/ui/data-table";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { FilterChip } from "@/components/filter-chip";
 import { Pagination } from "@/components/pagination";
@@ -155,57 +156,86 @@ export default function OrdersPage() {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-lg border overflow-x-auto">
-            <table className="w-full text-xs min-w-[600px]">
-              <thead className="bg-muted/50">
-                <tr>
-                  <th className="text-left px-4 py-3 font-medium whitespace-nowrap">Order</th>
-                  <th className="text-left px-4 py-3 font-medium">Customer</th>
-                  <th className="text-left px-4 py-3 font-medium">Status</th>
-                  <th className="text-right px-4 py-3 font-medium whitespace-nowrap">Estimated</th>
-                  <th className="text-right px-4 py-3 font-medium whitespace-nowrap">Paid</th>
-                  <th className="text-right px-4 py-3 font-medium whitespace-nowrap">Balance</th>
-                  <th className="text-left px-4 py-3 font-medium whitespace-nowrap">Delivery</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {data.orders.map((order: any) => {
-                  const estimated = Number(order.estimatedAmount) || 0;
-                  const paid = order.totalPaid || 0;
-                  const balance = estimated - paid;
-                  return (
-                    <tr
-                      key={order.id}
-                      className="hover:bg-muted/30 cursor-pointer"
-                      onClick={() => router.push(`/dashboard/orders/${order.id}?from=orders&returnTo=${encodeURIComponent(buildReturnUrl())}`)}
-                    >
-                      <td className="px-4 py-3 font-medium whitespace-nowrap">{order.orderNumber}</td>
-                      <td className="px-4 py-3 max-w-[160px]">
-                        <p className="text-xs truncate">{order.customerName}</p>
-                        <p className="text-[10px] text-muted-foreground">{order.customerMobile}</p>
-                      </td>
-                      <td className="px-4 py-3">
-                        <OutfitStatusBadge status={order.status} responsive={false} className="whitespace-nowrap text-xs" />
-                      </td>
-                      <td className="px-4 py-3 text-right font-medium whitespace-nowrap">
-                        {estimated > 0 ? `₹${estimated.toLocaleString("en-IN")}` : "—"}
-                      </td>
-                      <td className="px-4 py-3 text-right text-green-600 font-medium whitespace-nowrap">
-                        ₹{paid.toLocaleString("en-IN")}
-                      </td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
-                        <span className={balance > 0 ? "text-red-600 font-medium" : "text-green-600 font-medium"}>
-                          {estimated > 0 ? `₹${Math.max(0, balance).toLocaleString("en-IN")}` : "—"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground text-xs whitespace-nowrap">
-                        {formatDate(order.deliveryDate)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="hidden md:block rounded-lg border bg-card overflow-x-auto">
+            <DataTable<any>
+              ariaLabel="Orders"
+              rows={data.orders}
+              getRowKey={(order) => order.id}
+              tableClassName="min-w-[600px] text-xs"
+              rowClassName="cursor-pointer hover:bg-muted/30"
+              onRowAction={(order) =>
+                router.push(`/dashboard/orders/${order.id}?from=orders&returnTo=${encodeURIComponent(buildReturnUrl())}`)
+              }
+              columns={[
+                {
+                  id: "order",
+                  header: "Order",
+                  isRowHeader: true,
+                  cellClassName: "font-medium whitespace-nowrap",
+                  renderCell: (order) => order.orderNumber,
+                },
+                {
+                  id: "customer",
+                  header: "Customer",
+                  cellClassName: "max-w-[160px]",
+                  renderCell: (order) => (
+                    <>
+                      <p className="truncate text-xs">{order.customerName}</p>
+                      <p className="text-[10px] text-muted-foreground">{order.customerMobile}</p>
+                    </>
+                  ),
+                },
+                {
+                  id: "status",
+                  header: "Status",
+                  renderCell: (order) => (
+                    <OutfitStatusBadge
+                      status={order.status}
+                      responsive={false}
+                      className="whitespace-nowrap text-xs"
+                    />
+                  ),
+                },
+                {
+                  id: "estimated",
+                  header: "Estimated",
+                  headerClassName: "text-right",
+                  cellClassName: "text-right font-medium whitespace-nowrap",
+                  renderCell: (order) => {
+                    const estimated = Number(order.estimatedAmount) || 0;
+                    return estimated > 0 ? `₹${estimated.toLocaleString("en-IN")}` : "—";
+                  },
+                },
+                {
+                  id: "paid",
+                  header: "Paid",
+                  headerClassName: "text-right",
+                  cellClassName: "text-right text-green-600 font-medium whitespace-nowrap",
+                  renderCell: (order) => `₹${(order.totalPaid || 0).toLocaleString("en-IN")}`,
+                },
+                {
+                  id: "balance",
+                  header: "Balance",
+                  headerClassName: "text-right",
+                  cellClassName: "text-right whitespace-nowrap",
+                  renderCell: (order) => {
+                    const estimated = Number(order.estimatedAmount) || 0;
+                    const balance = estimated - (order.totalPaid || 0);
+                    return (
+                      <span className={balance > 0 ? "text-red-600 font-medium" : "text-green-600 font-medium"}>
+                        {estimated > 0 ? `₹${Math.max(0, balance).toLocaleString("en-IN")}` : "—"}
+                      </span>
+                    );
+                  },
+                },
+                {
+                  id: "delivery",
+                  header: "Delivery",
+                  cellClassName: "text-muted-foreground text-xs whitespace-nowrap",
+                  renderCell: (order) => formatDate(order.deliveryDate),
+                },
+              ]}
+            />
           </div>
 
           {/* Mobile Cards */}

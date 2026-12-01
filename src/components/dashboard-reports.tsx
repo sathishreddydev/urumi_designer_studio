@@ -19,7 +19,7 @@ function defaultRange(): DateRange {
 function formatRangeLabel(range: DateRange): string {
   if (!range.from) return "Select range";
   if (!range.to) return format(range.from, "dd MMM yyyy");
-  return `${format(range.from, "dd MMM")} – ${format(range.to, "dd MMM yyyy")}`;
+  return `${format(range.from, "dd MMM yyyy")} – ${format(range.to, "dd MMM yyyy")}`;
 }
 
 export function DashboardReports() {
@@ -77,8 +77,11 @@ export function DashboardReports() {
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="h-7 px-2 text-xs gap-1.5">
-              <CalendarRange className="h-3.5 w-3.5 shrink-0" />
-              {formatRangeLabel(range)}
+              <span>
+                <CalendarRange className="h-3.5 w-3.5 shrink-0" />
+                {formatRangeLabel(range)}
+              </span>
+
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto overflow-hidden rounded-xl p-0" align="end">
