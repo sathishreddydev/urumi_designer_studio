@@ -367,33 +367,35 @@ export function OutfitFormFields({
             {value.addOns.map((addOn, idx) => (
               <div
                 key={addOn.id}
-                className="flex gap-2 items-start p-2 border rounded-md"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-muted/30 p-2.5"
               >
-                <div className="flex-1 grid grid-cols-2 gap-2">
+                <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
                   <Input
                     placeholder="Item name"
                     value={addOn.name}
                     onChange={(e) => updateAddOn(idx, "name", e.target.value)}
-                    className="h-8 text-xs"
+                    className="h-9 min-w-0 text-sm"
                   />
                   <Input
                     placeholder="Price"
                     type="number"
                     value={addOn.price}
                     onChange={(e) => updateAddOn(idx, "price", e.target.value)}
-                    className="h-8 text-xs"
+                    className="h-9 min-w-0 text-sm"
                   />
                   <Input
                     placeholder="Notes (optional)"
                     value={addOn.notes}
                     onChange={(e) => updateAddOn(idx, "notes", e.target.value)}
-                    className="h-8 text-xs col-span-2"
+                    className="h-9 min-w-0 text-sm sm:col-span-2"
                   />
                 </div>
                 <Button
                   type="button"
-                  size="sm"
+                  size="icon"
                   variant="ghost"
+                  aria-label={`Remove add-on ${idx + 1}`}
+                  className="mt-0.5 h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
                   onClick={() => removeAddOn(idx)}
                 >
                   <X className="h-3.5 w-3.5" />

@@ -836,9 +836,9 @@ export default function OrderForm({
               return (
                 <Card
                   key={outfit.id || `new-${index}`}
-                  className={`relative overflow-hidden border ${!isEditable ? "opacity-80" : ""}`}
+                  className={`relative overflow-hidden border bg-muted/30 ${!isEditable ? "opacity-80" : ""}`}
                 >
-                  <CardHeader className="bg-muted/30 pb-3 pt-3 flex flex-row items-center justify-between space-y-0">
+                  <CardHeader className="bg-muted/50 pb-3 pt-3 flex flex-row items-center justify-between space-y-0">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="font-mono bg-background">
                         #{displayIndex}
@@ -967,10 +967,12 @@ export default function OrderForm({
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={`w-full justify-start text-left font-normal text-xs h-9 ${!trialDate && "text-muted-foreground"}`}
+                        className={`inline-flex h-9 w-full flex-row items-center justify-start gap-2 overflow-hidden whitespace-nowrap text-left text-xs font-normal ${!trialDate && "text-muted-foreground"}`}
                       >
-                        <CalendarIcon className="mr-2 h-3.5 w-3.5 shrink-0" />
-                        {trialDate ? format(trialDate, "dd MMM yyyy") : "Pick a date"}
+                        <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="min-w-0 flex-1 truncate whitespace-nowrap">
+                          {trialDate ? format(trialDate, "dd MMM yyyy") : "Pick a date"}
+                        </span>
                         {trialDate && (
                           <span
                             role="button"
@@ -1000,10 +1002,12 @@ export default function OrderForm({
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={`w-full justify-start text-left font-normal text-xs h-9 ${!deliveryDate && "text-muted-foreground"}`}
+                        className={`inline-flex h-9 w-full flex-row items-center justify-start gap-2 overflow-hidden whitespace-nowrap text-left text-xs font-normal ${!deliveryDate && "text-muted-foreground"}`}
                       >
-                        <CalendarIcon className="mr-2 h-3.5 w-3.5 shrink-0" />
-                        {deliveryDate ? format(deliveryDate, "dd MMM yyyy") : "Pick a date"}
+                        <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
+                        <span className="min-w-0 flex-1 truncate whitespace-nowrap">
+                          {deliveryDate ? format(deliveryDate, "dd MMM yyyy") : "Pick a date"}
+                        </span>
                         {deliveryDate && (
                           <span
                             role="button"

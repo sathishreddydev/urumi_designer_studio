@@ -135,14 +135,11 @@ export default function InvoicePage() {
       cellClassName: (row) => row.kind === "outfit"
         ? "py-3 text-muted-foreground"
         : row.kind === "subtotal"
-          ? "pt-3 pb-1 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+          ? "hidden"
           : "py-1.5",
-      cellColSpan: (row) => row.kind === "subtotal" ? 4 : undefined,
       renderCell: (row) => row.kind === "outfit"
         ? row.index + 1
-        : row.kind === "subtotal"
-          ? "Subtotal"
-          : null,
+        : null,
     },
     {
       id: "item",
@@ -153,8 +150,7 @@ export default function InvoicePage() {
         ? "py-3 font-medium"
         : row.kind === "addon"
           ? "py-1.5 pl-4 text-xs text-muted-foreground"
-          : "hidden",
-      cellColSpan: (row) => row.kind === "addon" ? 2 : undefined,
+          : "py-2 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground",
       renderCell: (row) => {
         if (row.kind === "outfit") {
           return (
@@ -167,7 +163,7 @@ export default function InvoicePage() {
         if (row.kind === "addon") {
           return <>↳ {row.addOn.name}{row.addOn.notes ? ` — ${row.addOn.notes}` : ""}</>;
         }
-        return null;
+        return "Subtotal";
       },
     },
     {
