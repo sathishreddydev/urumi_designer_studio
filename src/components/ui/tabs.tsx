@@ -41,8 +41,14 @@ export function Tabs<Key extends string>({
       <HeroTabs.ListContainer>
         <HeroTabs.List aria-label={ariaLabel}>
           {tabs.map((tab) => (
-            <HeroTabs.Tab key={tab.key} id={tab.key}>
-              {tab.label}
+            <HeroTabs.Tab
+              key={tab.key}
+              id={tab.key}
+              className="text-default-600 data-[selected=true]:text-foreground"
+            >
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                {tab.label}
+              </span>
               <HeroTabs.Indicator />
             </HeroTabs.Tab>
           ))}

@@ -228,7 +228,7 @@ export default function AppointmentsPage() {
                 <Calendar className="h-3.5 w-3.5" />
                 Trials
                 {trialsCount > 0 && (
-                  <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px]">{trialsCount}</Badge>
+                  <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">{trialsCount}</Badge>
                 )}
               </>
             ),
@@ -268,7 +268,7 @@ export default function AppointmentsPage() {
                 <Package className="h-3.5 w-3.5" />
                 Deliveries
                 {deliveriesCount > 0 && (
-                  <Badge variant="secondary" className="ml-1 px-1.5 py-0 text-[10px]">{deliveriesCount}</Badge>
+                  <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">{deliveriesCount}</Badge>
                 )}
               </>
             ),
