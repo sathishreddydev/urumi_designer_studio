@@ -836,9 +836,9 @@ export default function OrderForm({
               return (
                 <Card
                   key={outfit.id || `new-${index}`}
-                  className={`relative overflow-hidden border bg-muted/30 ${!isEditable ? "opacity-80" : ""}`}
+                  className={`relative overflow-hidden border ${!isEditable ? "opacity-80" : ""}`}
                 >
-                  <CardHeader className="bg-muted/50 pb-3 pt-3 flex flex-row items-center justify-between space-y-0">
+                  <CardHeader className="bg-muted/30 pb-3 pt-3 flex flex-row items-center justify-between space-y-0">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="font-mono bg-background">
                         #{displayIndex}
