@@ -106,19 +106,34 @@ function MonthGrid({ current, onSelect, onYearClick }: {
   );
 }
 
+// ─── Helper: read the date from a day-button element react-day-picker rendered ─
+function dateFromDayElement(el: Element | null): Date | null {
+  if (!el) return null;
+  // react-day-picker v9 sets data-day="YYYY-MM-DD" on the <td> cell and the button
+  const cell = el.closest("[data-day]");
+  if (!cell) return null;
+  const raw = (cell as HTMLElement).dataset.day;
+  if (!raw) return null;
+  const d = new Date(raw);
+  return isNaN(d.getTime()) ? null : d;
+}
+
 // ─── Main Calendar ────────────────────────────────────────────────────────────
 function Calendar({ className, classNames, showOutsideDays = true, ...props }: CalendarProps) {
   const { onRangeDragSelect, ...dayPickerProps } = props;
   const fromYear: number = (props as any).fromYear ?? 2000;
   const toYear: number   = (props as any).toYear   ?? new Date().getFullYear() + 5;
   const selected = (props as { selected?: unknown }).selected;
-  const rangeDragRef = React.useRef<{
+
+  // dragRef tracks an in-progress drag; using a ref avoids re-renders during drag
+  const dragRef = React.useRef<{
     pointerId: number;
     start: Date;
     current: Date;
     moved: boolean;
   } | null>(null);
-  const suppressClickRef = React.useRef(false);
+  // After a drag completes we suppress the click event that immediately follows pointerup
+  const suppressNextClickRef = React.useRef(false);
 
   const [view, setView] = React.useState<CalendarView>("day");
   const [month, setMonth] = React.useState<Date>(() => {
@@ -132,15 +147,9 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
     if (selected instanceof Date) setMonth(selected);
   }, [selected]);
 
+  // Replace DayButton only to intercept pointerdown on each day cell
   const RangeDragDayButton = React.useCallback((buttonProps: DayButtonProps) => {
     const { day, modifiers } = buttonProps;
-
-    function updatePointerDate(event: React.PointerEvent<HTMLButtonElement>) {
-      const drag = rangeDragRef.current;
-      if (!drag || drag.pointerId !== event.pointerId || modifiers.disabled) return;
-      drag.current = day.date;
-      drag.moved = drag.current.getTime() !== drag.start.getTime();
-    }
 
     return (
       <DayButton
@@ -148,24 +157,17 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         onPointerDown={(event) => {
           buttonProps.onPointerDown?.(event);
           if (event.button !== 0 || modifiers.disabled) return;
-          rangeDragRef.current = {
+          dragRef.current = {
             pointerId: event.pointerId,
             start: day.date,
             current: day.date,
             moved: false,
           };
         }}
-        onPointerEnter={(event) => {
-          buttonProps.onPointerEnter?.(event);
-          updatePointerDate(event);
-        }}
-        onPointerUp={(event) => {
-          buttonProps.onPointerUp?.(event);
-          updatePointerDate(event);
-        }}
         onClick={(event) => {
-          if (suppressClickRef.current) {
-            suppressClickRef.current = false;
+          // If a drag just finished, eat the stray click that follows pointerup
+          if (suppressNextClickRef.current) {
+            suppressNextClickRef.current = false;
             event.preventDefault();
             event.stopPropagation();
             return;
@@ -180,12 +182,24 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
     const selectRange = onRangeDragSelect;
     if (!selectRange || props.mode !== "range") return;
 
-    function finishDrag(event: PointerEvent) {
-      if (!selectRange) return;
-
-      const drag = rangeDragRef.current;
+    // pointermove at the window level: use elementFromPoint to find the day
+    // under the cursor — this works even though pointer capture is on the start element.
+    function handlePointerMove(event: PointerEvent) {
+      const drag = dragRef.current;
       if (!drag || drag.pointerId !== event.pointerId) return;
-      rangeDragRef.current = null;
+
+      const el = document.elementFromPoint(event.clientX, event.clientY);
+      const date = dateFromDayElement(el);
+      if (!date) return;
+
+      drag.current = date;
+      drag.moved = drag.current.getTime() !== drag.start.getTime();
+    }
+
+    function handlePointerUp(event: PointerEvent) {
+      const drag = dragRef.current;
+      if (!drag || drag.pointerId !== event.pointerId) return;
+      dragRef.current = null;
 
       if (!drag.moved) return;
 
@@ -193,24 +207,28 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         drag.start.getTime() <= drag.current.getTime()
           ? [drag.start, drag.current]
           : [drag.current, drag.start];
+
       selectRange({ from, to });
-      suppressClickRef.current = true;
-      window.setTimeout(() => {
-        suppressClickRef.current = false;
-      }, 0);
+
+      // Suppress the click event that the browser fires right after pointerup
+      suppressNextClickRef.current = true;
+      // Clear the flag after the click event has had a chance to fire
+      window.setTimeout(() => { suppressNextClickRef.current = false; }, 100);
     }
 
-    function cancelDrag(event: PointerEvent) {
-      if (rangeDragRef.current?.pointerId === event.pointerId) {
-        rangeDragRef.current = null;
+    function handlePointerCancel(event: PointerEvent) {
+      if (dragRef.current?.pointerId === event.pointerId) {
+        dragRef.current = null;
       }
     }
 
-    window.addEventListener("pointerup", finishDrag);
-    window.addEventListener("pointercancel", cancelDrag);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerCancel);
     return () => {
-      window.removeEventListener("pointerup", finishDrag);
-      window.removeEventListener("pointercancel", cancelDrag);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+      window.removeEventListener("pointercancel", handlePointerCancel);
     };
   }, [onRangeDragSelect, props.mode]);
 

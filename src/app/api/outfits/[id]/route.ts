@@ -126,8 +126,12 @@ export const PATCH = withPermission(
       if (body.masterId !== undefined) updateData.masterId = body.masterId;
       if (body.priority !== undefined) updateData.priority = body.priority;
       if (body.price !== undefined) updateData.price = body.price !== null && body.price !== "" ? String(body.price) : null;
-      if (body.deliveryDate) updateData.deliveryDate = new Date(body.deliveryDate);
-      if (body.trialDate) updateData.trialDate = new Date(body.trialDate);
+      if (body.deliveryDate !== undefined) {
+        updateData.deliveryDate = body.deliveryDate ? new Date(body.deliveryDate) : null;
+      }
+      if (body.trialDate !== undefined) {
+        updateData.trialDate = body.trialDate ? new Date(body.trialDate) : null;
+      }
       if (body.garmentMeasurements !== undefined) updateData.garmentMeasurements = body.garmentMeasurements;
       if (body.voiceNotes !== undefined) updateData.voiceNotes = body.voiceNotes;
     }
