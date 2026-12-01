@@ -2,28 +2,38 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { subDays, startOfDay, endOfDay } from "date-fns";
-import type { DateValueType } from "react-tailwindcss-datepicker";
-import Datepicker from "react-tailwindcss-datepicker";
+import { format, subDays, startOfDay, endOfDay } from "date-fns";
+import type { DateRange } from "react-day-picker";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
-import { IndianRupee, TrendingUp, BarChart3, Shirt, Wallet, ReceiptText } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { IndianRupee, TrendingUp, CalendarRange, BarChart3, Shirt, Wallet, ReceiptText } from "lucide-react";
 import { SummaryStats } from "@/components/dashboard/summary-stats";
-
 // Default: last 30 days
-function defaultRange(): DateValueType {
-  return { startDate: subDays(new Date(), 29), endDate: new Date() };
+function defaultRange(): DateRange {
+  return { from: subDays(new Date(), 29), to: new Date() };
+}
+
+function formatRangeLabel(range: DateRange): string {
+  if (!range.from) return "Select range";
+  if (!range.to) return format(range.from, "dd MMM yyyy");
+  return `${format(range.from, "dd MMM")} – ${format(range.to, "dd MMM yyyy")}`;
 }
 
 export function DashboardReports() {
-  const [range, setRange] = useState<DateValueType>(defaultRange);
+  const [range, setRange] = useState<DateRange>(defaultRange);
+  const [open, setOpen] = useState(false);
 
-  const startDate = range?.startDate ? new Date(range.startDate) : undefined;
-  const endDate   = range?.endDate   ? new Date(range.endDate)   : undefined;
+  const fromIso = range.from ? startOfDay(range.from).toISOString() : undefined;
+  const toIso = range.to ? endOfDay(range.to).toISOString() : undefined;
 
-  const fromIso = startDate ? startOfDay(startDate).toISOString() : undefined;
-  const toIso   = endDate   ? endOfDay(endDate).toISOString()     : undefined;
+  const resetRange = () => {
+    setRange(defaultRange());
+    setOpen(false);
+  };
 
   const { data, isLoading } = useQuery({
     queryKey: ["reports", fromIso, toIso],
@@ -37,8 +47,9 @@ export function DashboardReports() {
     enabled: !!fromIso && !!toIso,
   });
 
-  const spanDays = startDate && endDate
-    ? Math.round((endDate.getTime() - startDate.getTime()) / 86_400_000) + 1
+  // Days span for the label in the Orders card
+  const spanDays = range.from && range.to
+    ? Math.round((range.to.getTime() - range.from.getTime()) / 86_400_000) + 1
     : 0;
 
   if (isLoading) {
@@ -64,44 +75,36 @@ export function DashboardReports() {
           <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
           <h3 className="text-sm font-semibold">Business Overview</h3>
         </div>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="h-7 px-2 text-xs gap-1.5">
+              <CalendarRange className="h-3.5 w-3.5 shrink-0" />
+              {formatRangeLabel(range)}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto overflow-hidden rounded-xl p-0" align="end">
+            <div className="space-y-2 p-2">
+              <Calendar
+                mode="range"
+                selected={range}
+                onSelect={(r) => {
+                  if (r) setRange(r);
+                  if (r?.from && r?.to) setOpen(false);
+                }}
+                toDate={new Date()}
+                fromYear={2020}
+                toYear={new Date().getFullYear()}
+                initialFocus
+              />
 
-        <div className="w-64">
-          <Datepicker
-            value={range}
-            onChange={(val) => setRange(val)}
-            showShortcuts={true}
-            showFooter={true}
-            maxDate={new Date()}
-            displayFormat="DD MMM YYYY"
-            separator="–"
-            configs={{
-              shortcuts: {
-                last7Days: {
-                  text: "Last 7 days",
-                  period: { start: subDays(new Date(), 6), end: new Date() },
-                },
-                last30Days: {
-                  text: "Last 30 days",
-                  period: { start: subDays(new Date(), 29), end: new Date() },
-                },
-                thisMonth: {
-                  text: "This month",
-                  period: {
-                    start: new Date(new Date().getFullYear(), new Date().getMonth(), 1),
-                    end: new Date(),
-                  },
-                },
-                last3Months: {
-                  text: "Last 3 months",
-                  period: { start: subDays(new Date(), 89), end: new Date() },
-                },
-              },
-            }}
-            inputClassName="h-7 w-full rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
-            containerClassName="relative"
-            popoverDirection="down"
-          />
-        </div>
+              <div className="flex justify-end">
+                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={resetRange}>
+                  Reset to 30 days
+                </Button>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       {/* Revenue cards — 1 col on xs, 4 on md+ */}
