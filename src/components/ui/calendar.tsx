@@ -208,7 +208,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
           ? [drag.start, drag.current]
           : [drag.current, drag.start];
 
-      selectRange({ from, to });
+      selectRange!({ from, to });
 
       // Suppress the click event that the browser fires right after pointerup
       suppressNextClickRef.current = true;
