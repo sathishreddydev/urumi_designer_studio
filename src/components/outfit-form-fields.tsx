@@ -66,9 +66,9 @@ export function emptyOutfitFormValue(): OutfitFormValue {
 // ─── Priority helpers ─────────────────────────────────────────────────────────
 
 export const PRIORITY_OPTIONS = [
-  { value: 0, label: "Normal",   className: "border-border text-muted-foreground bg-background" },
-  { value: 1, label: "Next",     className: "border-blue-400 text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/40" },
-  { value: 2, label: "Today",    className: "border-amber-400 text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40" },
+  { value: 0, label: "Normal", className: "border-border text-muted-foreground bg-background" },
+  { value: 1, label: "Next", className: "border-blue-400 text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/40" },
+  { value: 2, label: "Today", className: "border-amber-400 text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40" },
 ] as const;
 
 export function getPriorityOption(priority: number) {
@@ -185,7 +185,8 @@ export function OutfitFormFields({
       )}
 
       {/* Core fields grid */}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-muted/30 p-2.5"
+      >
         {/* Name */}
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold">
@@ -471,7 +472,7 @@ export function OutfitFormFields({
           >
             <ImagePlus className="h-3.5 w-3.5" />
             {value.fabricImages.length > 0 ||
-            (value.existingFabricRefs || []).length > 0
+              (value.existingFabricRefs || []).length > 0
               ? "Add More"
               : "Upload Material Photos"}
           </label>

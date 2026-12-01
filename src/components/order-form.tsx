@@ -248,7 +248,7 @@ export default function OrderForm({
         return updated;
       }),
     );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [designers.length, masters.length, isAdminOrStoreManager]);
 
   // ── Populate form in edit mode ───────────────────────────────────────────────
@@ -338,8 +338,8 @@ export default function OrderForm({
   const advance = Number(advanceAmount) || 0;
   const alreadyPaid = isEditMode
     ? (order?.payments || [])
-        .filter((p: any) => p.status === "SETTLED" || !p.status)
-        .reduce((s: number, p: any) => s + Number(p.amount), 0)
+      .filter((p: any) => p.status === "SETTLED" || !p.status)
+      .reduce((s: number, p: any) => s + Number(p.amount), 0)
     : 0;
   const totalPaid = alreadyPaid + advance;
   const remainingBalance = estimatedTotal - alreadyPaid;
@@ -515,7 +515,7 @@ export default function OrderForm({
           const err = await paymentRes.json().catch(() => ({}));
           throw new Error(
             err.error ||
-              "Order created but advance payment failed — please add it manually from the order page.",
+            "Order created but advance payment failed — please add it manually from the order page.",
           );
         }
       }
@@ -593,7 +593,7 @@ export default function OrderForm({
           const err = await paymentRes.json().catch(() => ({}));
           throw new Error(
             err.error ||
-              "Order saved but payment failed — please add it manually from the order page.",
+            "Order saved but payment failed — please add it manually from the order page.",
           );
         }
       }
@@ -705,11 +705,11 @@ export default function OrderForm({
     ? `/dashboard/orders/${orderId}`
     : isConsultationMode
       ? "/dashboard/consultations?newConsultation=1"
-    : consultationId
-      ? "/dashboard/consultations"
-    : preselectedCustomerId
-      ? `/dashboard/customers/${preselectedCustomerId}`
-      : "/dashboard/orders";
+      : consultationId
+        ? "/dashboard/consultations"
+        : preselectedCustomerId
+          ? `/dashboard/customers/${preselectedCustomerId}`
+          : "/dashboard/orders";
 
   // ── Loading state (edit only) ────────────────────────────────────────────────
   if (isEditMode && isLoadingOrder) {
@@ -748,9 +748,9 @@ export default function OrderForm({
             </Button>
           ) : (
             <Link href={backUrl}>
-            <Button variant="outline" size="icon" className="h-8 w-8 shrink-0">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
+              <Button variant="outline" size="icon" className="h-8 w-8 shrink-0">
+                <ArrowLeft className="h-4 w-4" />
+              </Button>
             </Link>
           )}
           <div className="min-w-0">
@@ -763,8 +763,8 @@ export default function OrderForm({
                 : isConsultationMode
                   ? "Capture customer and outfit details for a future order."
                   : consultationId
-                  ? "Review consultation details and configure the order."
-                  : "Configure garments, schedules, and payment details."}
+                    ? "Review consultation details and configure the order."
+                    : "Configure garments, schedules, and payment details."}
             </p>
           </div>
         </div>
@@ -774,7 +774,7 @@ export default function OrderForm({
             <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={onCancel}>Cancel</Button>
           ) : (
             <Link href={backUrl} className="hidden sm:block">
-            <Button variant="ghost" size="sm">Cancel</Button>
+              <Button variant="ghost" size="sm">Cancel</Button>
             </Link>
           )}
           <Button
@@ -814,7 +814,7 @@ export default function OrderForm({
                   ? "Edit existing items or add new ones to this order."
                   : isConsultationMode
                     ? "Add outfit ideas and estimated details for this consultation."
-                  : "Add one or multiple items to this customer order."}
+                    : "Add one or multiple items to this customer order."}
               </p>
             </div>
             <Button size="sm" onClick={addOutfit} className="gap-1">
@@ -838,9 +838,9 @@ export default function OrderForm({
                   key={outfit.id || `new-${index}`}
                   className={`relative overflow-hidden border ${!isEditable ? "opacity-80" : ""}`}
                 >
-                  <CardHeader className="bg-muted/30 pb-3 pt-3 flex flex-row items-center justify-between space-y-0">
+                  <CardHeader className="pb-3 pt-3 flex flex-row items-center justify-between space-y-0">
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="font-mono bg-background">
+                      <Badge variant="outline" className="font-medium bg-background">
                         #{displayIndex}
                       </Badge>
                       {isEditMode && outfit.isNew && (
@@ -849,7 +849,7 @@ export default function OrderForm({
                       {isEditMode && !isEditable && (
                         <Badge variant="destructive" className="text-xs">In Production</Badge>
                       )}
-                      <CardTitle className="text-sm font-medium">
+                      <CardTitle className="font-bold text-slate-900 truncate">
                         {outfit.name || `Outfit Item ${displayIndex}`}
                       </CardTitle>
                     </div>
