@@ -1067,9 +1067,9 @@ export default function OrderForm({
                             Enter an amount to record a new payment. Leave blank to keep the balance unchanged.
                           </p>
                         )}
-                        <div className="flex gap-2">
+                        <div className="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] gap-2">
                           <Select value={advanceMethod} onValueChange={setAdvanceMethod}>
-                            <SelectTrigger className="h-9 w-28 px-2 text-xs">
+                            <SelectTrigger className="h-9 w-full min-w-0 px-2 text-xs">
                               <SelectValue placeholder="Method" />
                             </SelectTrigger>
                             <SelectContent>
@@ -1087,7 +1087,7 @@ export default function OrderForm({
                             placeholder="0.00"
                             min={0}
                             max={isEditMode ? remainingBalance : undefined}
-                            className="bg-background flex-1"
+                            className="min-w-0 w-full bg-background"
                           />
                         </div>
                       </div>

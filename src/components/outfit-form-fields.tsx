@@ -288,7 +288,7 @@ export function OutfitFormFields({
           </div>
         )}
         {/* Maggam checkbox */}
-        <div className="flex items-center space-y-1.5">
+        <div className="flex min-w-0 items-center gap-2 sm:col-span-2">
           <Checkbox
             id="maggam"
             checked={value.maggamRequired}
@@ -299,10 +299,12 @@ export function OutfitFormFields({
           />
           <label
             htmlFor="maggam"
-            className="text-xs font-medium leading-none cursor-pointer flex items-center gap-1.5"
+            className="flex min-w-0 cursor-pointer items-center gap-1.5 text-xs font-medium leading-4"
           >
-            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            Maggam / Hand Embroidery Work Required
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span className="sm:whitespace-nowrap">
+              Maggam Work Required
+            </span>
           </label>
         </div>
       </div>
