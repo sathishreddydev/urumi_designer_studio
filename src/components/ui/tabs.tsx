@@ -53,7 +53,12 @@ export function Tabs({
               key={tab.key}
               id={tab.key}
               isDisabled={tab.disabled}
-              className="text-default-400 font-normal data-[selected=true]:font-semibold data-[selected=true]:text-foreground hover:text-default-600"
+              className={cn(
+                "px-4 py-2 text-sm font-medium transition-colors",
+                "text-gray-600 hover:text-gray-900",
+                "data-[selected=true]:text-gray-900",
+                "data-[selected=true]:font-semibold"
+              )}
             >
               <span className="inline-flex items-center gap-1.5">
                 {tab.label}
