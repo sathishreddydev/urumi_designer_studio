@@ -7,13 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ListBox, Select } from "@heroui/react";
 import { OutfitTypeSelect } from "@/components/outfit-type-select";
 import { CameraCaptureModal } from "@/components/camera-capture-modal";
 
@@ -239,24 +233,29 @@ export function OutfitFormFields({
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">Assigned Designer</Label>
             <Select
-              value={value.designerId || "none"}
-              onValueChange={(val) =>
-                set("designerId", val === "none" ? "" : val)
-              }
-              disabled={coreFieldsLocked}
+              selectedKey={value.designerId || "none"}
+              onSelectionChange={(key) => {
+                const v = key !== null ? String(key) : "none";
+                set("designerId", v === "none" ? "" : v);
+              }}
+              isDisabled={coreFieldsLocked}
+              className="w-full"
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Assign later..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Assign later…</SelectItem>
-                {designers.map((d) => (
-                  <SelectItem key={d.id} value={d.id}>
-                    {d.name}
-                    {d.active === false && " (Inactive)"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
+              <Select.Trigger className="w-full">
+                <Select.Value placeholder="Assign later..." />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover placement="bottom start" offset={4}>
+                <ListBox>
+                  <ListBox.Item id="none" textValue="Assign later…">Assign later…<ListBox.ItemIndicator /></ListBox.Item>
+                  {designers.map((d) => (
+                    <ListBox.Item key={d.id} id={d.id} textValue={d.name}>
+                      {d.name}{d.active === false && " (Inactive)"}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
             </Select>
           </div>
         )}
@@ -266,24 +265,29 @@ export function OutfitFormFields({
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">Assigned Master</Label>
             <Select
-              value={value.masterId || "none"}
-              onValueChange={(val) =>
-                set("masterId", val === "none" ? "" : val)
-              }
-              disabled={coreFieldsLocked}
+              selectedKey={value.masterId || "none"}
+              onSelectionChange={(key) => {
+                const v = key !== null ? String(key) : "none";
+                set("masterId", v === "none" ? "" : v);
+              }}
+              isDisabled={coreFieldsLocked}
+              className="w-full"
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Assign later..." />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Assign later…</SelectItem>
-                {masters.map((m) => (
-                  <SelectItem key={m.id} value={m.id}>
-                    {m.name}
-                    {m.active === false && " (Inactive)"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
+              <Select.Trigger className="w-full">
+                <Select.Value placeholder="Assign later..." />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover placement="bottom start" offset={4}>
+                <ListBox>
+                  <ListBox.Item id="none" textValue="Assign later…">Assign later…<ListBox.ItemIndicator /></ListBox.Item>
+                  {masters.map((m) => (
+                    <ListBox.Item key={m.id} id={m.id} textValue={m.name}>
+                      {m.name}{m.active === false && " (Inactive)"}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
             </Select>
           </div>
         )}

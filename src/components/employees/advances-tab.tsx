@@ -25,13 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ListBox, Select } from "@heroui/react";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchAllEmployees } from "./utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -510,17 +504,21 @@ function IssueAdvanceDialog({
           {/* Employee Selection */}
           <div className="space-y-2">
             <Label htmlFor="employee">Employee *</Label>
-            <Select value={employeeId} onValueChange={setEmployeeId}>
-              <SelectTrigger id="employee">
-                <SelectValue placeholder="Select employee" />
-              </SelectTrigger>
-              <SelectContent>
-                {employees.map((emp) => (
-                  <SelectItem key={emp.id} value={emp.id}>
-                    {emp.name} — {emp.jobRole}
-                  </SelectItem>
-                ))}
-              </SelectContent>
+            <Select selectedKey={employeeId} onSelectionChange={(key) => key !== null && setEmployeeId(String(key))} className="w-full">
+              <Select.Trigger id="employee" className="w-full">
+                <Select.Value placeholder="Select employee" />
+                <Select.Indicator />
+              </Select.Trigger>
+              <Select.Popover placement="bottom start" offset={4}>
+                <ListBox>
+                  {employees.map((emp) => (
+                    <ListBox.Item key={emp.id} id={emp.id} textValue={`${emp.name} — ${emp.jobRole}`}>
+                      {emp.name} — {emp.jobRole}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox>
+              </Select.Popover>
             </Select>
           </div>
 

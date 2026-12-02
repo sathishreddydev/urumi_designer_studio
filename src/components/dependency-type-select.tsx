@@ -3,13 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Label, ListBox, Select } from "@heroui/react";
 
 const DEPENDENCY_TYPES = [
   "FABRIC",
@@ -128,33 +122,34 @@ export function DependencyTypeSelect({
       name={name}
       required={required}
       disabled={disabled}
-      onValueChange={handleSelectChange}
-      className="bg-background"
+      onSelectionChange={(key) => key !== null && handleSelectChange(String(key))}
+      className="w-full bg-background"
     >
-      <SelectTrigger className="h-8 text-xs">
-        <SelectValue placeholder="Select type" />
-      </SelectTrigger>
-      <SelectContent>
-        {DEPENDENCY_TYPES.map((t) => (
-          <SelectItem
-            className="text-xs"
-            key={t}
-            value={t}
-          >
-            {t}
-          </SelectItem>
-        ))}
+      <Select.Trigger className="h-8 text-xs w-full">
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
 
-        {/* Custom option — always at the bottom */}
-        <div className="border-t mt-1 pt-1">
-          <SelectItem
-            value={CUSTOM_SENTINEL}
-            className="text-xs text-accent"
-          >
-            + Custom type...
-          </SelectItem>
-        </div>
-      </SelectContent>
+      <Select.Popover placement="bottom start" offset={4}>
+        <ListBox>
+          {DEPENDENCY_TYPES.map((t) => (
+            <ListBox.Item key={t} id={t} textValue={t} className="text-xs">
+              {t}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+          <div className="border-t mt-1 pt-1">
+            <ListBox.Item
+              id={CUSTOM_SENTINEL}
+              textValue="Custom type"
+              className="text-xs text-accent"
+            >
+              + Custom type...
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          </div>
+        </ListBox>
+      </Select.Popover>
     </Select>
   );
 }

@@ -8,13 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ListBox, Select } from "@heroui/react";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { PhoneInput } from "@/components/phone-input";
@@ -134,14 +128,17 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
               <div className="space-y-2">
                 <Label>Pay Cycle</Label>
                 <Select
-                  value={watch("payCycle")}
-                  onValueChange={(val: any) => setValue("payCycle", val)}
+                  selectedKey={watch("payCycle")}
+                  onSelectionChange={(key) => key !== null && setValue("payCycle", String(key) as any)}
+                  className="w-full"
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="WEEKLY">Weekly</SelectItem>
-                    <SelectItem value="MONTHLY">Monthly</SelectItem>
-                  </SelectContent>
+                  <Select.Trigger className="w-full"><Select.Value /><Select.Indicator /></Select.Trigger>
+                  <Select.Popover placement="bottom start" offset={4}>
+                    <ListBox>
+                      <ListBox.Item id="WEEKLY" textValue="Weekly">Weekly<ListBox.ItemIndicator /></ListBox.Item>
+                      <ListBox.Item id="MONTHLY" textValue="Monthly">Monthly<ListBox.ItemIndicator /></ListBox.Item>
+                    </ListBox>
+                  </Select.Popover>
                 </Select>
               </div>
               <div className="space-y-2">

@@ -586,7 +586,7 @@ export default function OutfitDetailPage() {
       {/* Main Split Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Metadata & Measurements */}
-        <div className="lg:col-span-7 space-y-4 lg:overflow-y-auto order-2 lg:order-1">
+        <div className="lg:col-span-7 space-y-4 order-2 lg:order-1 min-w-0">
           <Accordion
             type="multiple"
             defaultValue={
@@ -757,16 +757,16 @@ export default function OutfitDetailPage() {
                         });
                         e.currentTarget.reset();
                       }}
-                      className="flex flex-col gap-3 sm:flex-row sm:items-end"
+                      className="flex flex-col gap-2 sm:flex-row sm:items-end"
                     >
-                      <div className="flex-1 space-y-1">
+                      <div className="sm:w-40 shrink-0 space-y-1">
                         <Label className="text-xs">Raise Dependency</Label>
                         <DependencyTypeSelect name="type" required />
                       </div>
                       <Input
                         name="notes"
                         placeholder="Notes"
-                        className={`h-11 rounded-lg`}
+                        className="flex-1 h-9 rounded-lg"
                       />
                       <LoadingButton
                         size="sm"
@@ -2131,7 +2131,7 @@ function NoteField({
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             rows={3}
-            className="resize-none text-sm px-3 py-2"
+            className="resize-none text-sm px-3 py-2 bg-background"
           />
         </div>
       ) : readOnly ? (

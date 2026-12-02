@@ -1,13 +1,10 @@
 "use client";
 
 import * as React from "react";
-import {
-  ListBox,
-  ListBoxItem,
-  ListBoxSection,
-  Select as HeroSelect,
-} from "@heroui/react";
+import { ListBox, Select as HeroSelect } from "@heroui/react";
 import { cn } from "@/lib/utils";
+
+// ─── Types ────────────────────────────────────────────────────────────────────
 
 interface SelectItemData {
   value: string;
@@ -18,27 +15,24 @@ interface SelectItemData {
 
 interface SelectContextValue {
   registerItem: (item: SelectItemData) => void;
-  setPlaceholder: (placeholder?: string) => void;
-  setValueContent: (value: React.ReactNode) => void;
-  setTriggerProps: (props: { id?: string; className?: string }) => void;
-  setPopoverPosition: (align: "start" | "center" | "end", sideOffset: number) => void;
+  unregisterItem: (value: string) => void;
   placeholder?: string;
-  valueContent?: React.ReactNode;
-  triggerProps: { id?: string; className?: string };
-  placement: "bottom" | "bottom start" | "bottom end";
-  sideOffset: number;
+  setPlaceholder: (p?: string) => void;
+  triggerClassName?: string;
+  setTriggerClassName: (c?: string) => void;
+  triggerId?: string;
+  setTriggerId: (id?: string) => void;
 }
 
 const SelectContext = React.createContext<SelectContextValue>({
   registerItem: () => {},
+  unregisterItem: () => {},
   setPlaceholder: () => {},
-  setValueContent: () => {},
-  setTriggerProps: () => {},
-  setPopoverPosition: () => {},
-  triggerProps: {},
-  placement: "bottom start",
-  sideOffset: 4,
+  setTriggerClassName: () => {},
+  setTriggerId: () => {},
 });
+
+// ─── Select (root) ────────────────────────────────────────────────────────────
 
 export interface SelectProps {
   value?: string;
@@ -48,6 +42,7 @@ export interface SelectProps {
   required?: boolean;
   name?: string;
   className?: string;
+  placeholder?: string;
   children: React.ReactNode;
 }
 
@@ -59,81 +54,55 @@ function Select({
   required,
   name,
   className,
+  placeholder: placeholderProp,
   children,
 }: SelectProps) {
   const [items, setItems] = React.useState<SelectItemData[]>([]);
-  const [placeholder, setPlaceholder] = React.useState<string>();
-  const [valueContent, setValueContent] = React.useState<React.ReactNode>();
-  const [triggerProps, setTriggerProps] = React.useState<{
-    id?: string;
-    className?: string;
-  }>({});
-  const [popoverPosition, setPopoverPosition] = React.useState<{
-    align: "start" | "center" | "end";
-    sideOffset: number;
-  }>({ align: "start", sideOffset: 4 });
-  const setPopoverAlignment = React.useCallback(
-    (align: "start" | "center" | "end", sideOffset: number) => {
-      setPopoverPosition((current) =>
-        current.align === align && current.sideOffset === sideOffset
-          ? current
-          : { align, sideOffset }
-      );
-    },
-    []
-  );
+  const [placeholder, setPlaceholder] = React.useState<string | undefined>(placeholderProp);
+  const [triggerClassName, setTriggerClassName] = React.useState<string | undefined>();
+  const [triggerId, setTriggerId] = React.useState<string | undefined>();
 
   const registerItem = React.useCallback((item: SelectItemData) => {
-    setItems((current) => {
-      const index = current.findIndex((entry) => entry.value === item.value);
-      if (index < 0) return [...current, item];
+    setItems((prev) => {
+      const idx = prev.findIndex((i) => i.value === item.value);
+      if (idx < 0) return [...prev, item];
       if (
-        current[index].label === item.label &&
-        current[index].disabled === item.disabled &&
-        current[index].className === item.className
-      ) {
-        return current;
-      }
-      const next = [...current];
-      next[index] = item;
+        prev[idx].label === item.label &&
+        prev[idx].disabled === item.disabled &&
+        prev[idx].className === item.className
+      ) return prev;
+      const next = [...prev];
+      next[idx] = item;
       return next;
     });
   }, []);
 
-  const placement: SelectContextValue["placement"] =
-    popoverPosition.align === "center"
-      ? "bottom"
-      : `bottom ${popoverPosition.align}`;
+  const unregisterItem = React.useCallback((val: string) => {
+    setItems((prev) => prev.filter((i) => i.value !== val));
+  }, []);
 
-  const context = React.useMemo(
+  const ctx = React.useMemo<SelectContextValue>(
     () => ({
       registerItem,
+      unregisterItem,
+      placeholder,
       setPlaceholder,
-      setValueContent,
-      setTriggerProps,
-      setPopoverPosition: setPopoverAlignment,
-      placeholder,
-      valueContent,
-      triggerProps,
-      placement,
-      sideOffset: popoverPosition.sideOffset,
+      triggerClassName,
+      setTriggerClassName,
+      triggerId,
+      setTriggerId,
     }),
-    [
-      placeholder,
-      popoverPosition,
-      placement,
-      registerItem,
-      setPopoverAlignment,
-      triggerProps,
-      valueContent,
-    ]
+    [registerItem, unregisterItem, placeholder, triggerClassName, triggerId]
   );
 
   return (
-    <SelectContext.Provider value={context}>
+    <SelectContext.Provider value={ctx}>
+      {/* Hidden subtree: runs SelectTrigger / SelectValue / SelectContent / SelectItem effects */}
       <div hidden aria-hidden="true">
         {children}
       </div>
+
+      {/* Rendered using HeroUI compound API */}
       <HeroSelect
         className={cn("w-full", className)}
         selectedKey={value}
@@ -147,19 +116,17 @@ function Select({
         placeholder={placeholder}
       >
         <HeroSelect.Trigger
-          id={triggerProps.id}
-          className={cn("w-full", triggerProps.className)}
+          id={triggerId}
+          className={cn("w-full", triggerClassName)}
         >
-          <HeroSelect.Value>{valueContent}</HeroSelect.Value>
+          <HeroSelect.Value />
           <HeroSelect.Indicator />
         </HeroSelect.Trigger>
-        <HeroSelect.Popover
-          placement={context.placement}
-          offset={context.sideOffset}
-        >
+
+        <HeroSelect.Popover placement="bottom start" offset={4}>
           <ListBox>
             {items.map((item) => (
-              <ListBoxItem
+              <ListBox.Item
                 key={item.value}
                 id={item.value}
                 textValue={typeof item.label === "string" ? item.label : item.value}
@@ -167,8 +134,8 @@ function Select({
                 className={item.className}
               >
                 {item.label}
-                <ListBoxItem.Indicator />
-              </ListBoxItem>
+                <ListBox.ItemIndicator />
+              </ListBox.Item>
             ))}
           </ListBox>
         </HeroSelect.Popover>
@@ -177,76 +144,85 @@ function Select({
   );
 }
 
-const SelectGroup = ({ children }: { children?: React.ReactNode }) => (
-  <>{children}</>
-);
+// ─── SelectTrigger ────────────────────────────────────────────────────────────
 
-type SelectContentProps = React.HTMLAttributes<HTMLDivElement> & {
-  children?: React.ReactNode;
-  align?: "start" | "center" | "end";
-  sideOffset?: number;
-};
-
-const SelectContent = ({
-  children,
-  align = "start",
-  sideOffset = 4,
-}: SelectContentProps) => {
-  const { setPopoverPosition } = React.useContext(SelectContext);
-  React.useEffect(
-    () => setPopoverPosition(align, sideOffset),
-    [align, setPopoverPosition, sideOffset]
-  );
-  return <>{children}</>;
-};
-
-type SelectTriggerProps = React.HTMLAttributes<HTMLDivElement> & {
-  asChild?: boolean;
-};
-
-const SelectTrigger = ({
-  children,
-  className,
+function SelectTrigger({
   id,
-}: SelectTriggerProps) => {
-  const { setTriggerProps } = React.useContext(SelectContext);
+  className,
+  children,
+}: {
+  id?: string;
+  className?: string;
+  asChild?: boolean;
+  children?: React.ReactNode;
+}) {
+  const { setTriggerClassName, setTriggerId } = React.useContext(SelectContext);
   React.useEffect(() => {
-    setTriggerProps({ id, className });
-  }, [className, id, setTriggerProps]);
+    setTriggerClassName(className);
+    setTriggerId(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [className, id]);
   return <>{children}</>;
-};
+}
+
+// ─── SelectValue ──────────────────────────────────────────────────────────────
 
 function SelectValue({
   placeholder,
-  children,
 }: {
   placeholder?: string;
   children?: React.ReactNode;
 }) {
-  const { setPlaceholder, setValueContent } = React.useContext(SelectContext);
+  const { setPlaceholder } = React.useContext(SelectContext);
   React.useEffect(() => {
-    setPlaceholder(placeholder);
-    setValueContent(children);
-  }, [children, placeholder, setPlaceholder, setValueContent]);
+    if (placeholder !== undefined) setPlaceholder(placeholder);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placeholder]);
   return null;
 }
 
-const SelectSeparator = () => null;
+// ─── SelectContent ────────────────────────────────────────────────────────────
+// Wrapper that lets items register themselves; placement/alignment is fixed in
+// the root Select so align/sideOffset props are accepted but unused.
 
-interface SelectItemProps {
+function SelectContent({
+  children,
+}: {
+  children?: React.ReactNode;
+  align?: string;
+  sideOffset?: number;
+}) {
+  return <>{children}</>;
+}
+
+// ─── SelectItem ───────────────────────────────────────────────────────────────
+
+function SelectItem({
+  value,
+  disabled,
+  className,
+  children,
+}: {
   value: string;
   disabled?: boolean;
-  children: React.ReactNode;
   className?: string;
-}
-
-function SelectItem({ value, disabled, children, className }: SelectItemProps) {
-  const { registerItem } = React.useContext(SelectContext);
+  children: React.ReactNode;
+}) {
+  const { registerItem, unregisterItem } = React.useContext(SelectContext);
   React.useEffect(() => {
     registerItem({ value, label: children, disabled, className });
-  }, [children, className, disabled, registerItem, value]);
+    return () => unregisterItem(value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, disabled, className, children]);
   return null;
 }
+
+// ─── Passthroughs ─────────────────────────────────────────────────────────────
+
+const SelectGroup = ({ children }: { children?: React.ReactNode }) => <>{children}</>;
+const SelectSeparator = () => null;
+
+// ─── Exports ──────────────────────────────────────────────────────────────────
 
 export {
   Select,
@@ -256,6 +232,4 @@ export {
   SelectValue,
   SelectSeparator,
   SelectItem,
-  ListBoxItem,
-  ListBoxSection as SelectSection,
 };

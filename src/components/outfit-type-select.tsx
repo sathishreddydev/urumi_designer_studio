@@ -3,13 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Label, ListBox, Select } from "@heroui/react";
 
 const OUTFIT_TYPE_GROUPS = [
   {
@@ -147,59 +141,68 @@ export function OutfitTypeSelect({
       name={name}
       required={required}
       disabled={disabled}
-      onValueChange={handleSelectChange}
+      onSelectionChange={(key) => key !== null && handleSelectChange(String(key))}
+      className="w-full"
     >
-      <SelectTrigger className="font-[inherit] text-sm leading-5">
-        <SelectValue placeholder="Select outfit type" />
-      </SelectTrigger>
-      <SelectContent>
-        {/* Search */}
-        <div className="sticky top-0 z-10 flex justify-end bg-overlay px-2 pb-2 pt-1 font-[inherit]">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.stopPropagation()}
-            placeholder="Search outfit types..."
-            className="h-8 w-full pl-8 text-xs leading-4 sm:w-[220px]"
-            aria-label="Search outfit types"
-          />
-        </div>
+      <Select.Trigger className="font-[inherit] text-sm leading-5 w-full">
+        <Select.Value placeholder="Select outfit type" />
+        <Select.Indicator />
+      </Select.Trigger>
 
-        {/* Groups */}
-        {OUTFIT_TYPE_GROUPS.map((group) => {
-          const matching = group.types.filter((t) =>
-            t.toLowerCase().includes(normalizedSearch),
-          );
-          if (!matching.length) return null;
-          return (
-            <div key={group.label}>
-              <p className="px-2 py-1 text-xs font-semibold leading-4 text-muted">
-                {group.label}
-              </p>
-              {matching.map((type) => (
-                <SelectItem
-                  key={type}
-                  value={type}
-                  className="font-[inherit] text-sm leading-5"
-                >
-                  {type}
-                </SelectItem>
-              ))}
-            </div>
-          );
-        })}
+      <Select.Popover placement="bottom start" offset={4}>
+        <ListBox>
+          {/* Search */}
+          <div className="sticky top-0 z-10 flex justify-end bg-overlay px-2 pb-2 pt-1 font-[inherit]">
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              onKeyDown={(e) => e.stopPropagation()}
+              placeholder="Search outfit types..."
+              className="h-8 w-full pl-8 text-xs leading-4 sm:w-[220px]"
+              aria-label="Search outfit types"
+            />
+          </div>
 
-        {/* Custom option — always at the bottom */}
-        <div className="border-t mt-1 pt-1">
-          <SelectItem
-            value={CUSTOM_SENTINEL}
-            className="font-[inherit] text-sm leading-5 text-accent"
-          >
-            + Custom type...
-          </SelectItem>
-        </div>
-      </SelectContent>
+          {/* Groups */}
+          {OUTFIT_TYPE_GROUPS.map((group) => {
+            const matching = group.types.filter((t) =>
+              t.toLowerCase().includes(normalizedSearch),
+            );
+            if (!matching.length) return null;
+            return (
+              <div key={group.label}>
+                <p className="px-2 py-1 text-xs font-semibold leading-4 text-muted">
+                  {group.label}
+                </p>
+                {matching.map((type) => (
+                  <ListBox.Item
+                    key={type}
+                    id={type}
+                    textValue={type}
+                    className="font-[inherit] text-sm leading-5"
+                  >
+                    {type}
+                    <ListBox.ItemIndicator />
+                  </ListBox.Item>
+                ))}
+              </div>
+            );
+          })}
+
+          {/* Custom option */}
+          <div className="border-t mt-1 pt-1">
+            <ListBox.Item
+              id={CUSTOM_SENTINEL}
+              textValue="Custom type"
+              className="font-[inherit] text-sm leading-5 text-accent"
+            >
+              + Custom type...
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          </div>
+        </ListBox>
+      </Select.Popover>
     </Select>
   );
 }

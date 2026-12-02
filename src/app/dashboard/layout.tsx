@@ -31,7 +31,7 @@ export default async function DashboardLayout({
             logoUrl={tenant.logoUrl}
             deactivateAt={tenant.deactivateAt}
           />
-          <main className="flex-1 overflow-y-auto overflow-x-hidden font-sans text-sm leading-5 pt-14 lg:pt-0">
+          <main className="flex-1 overflow-y-auto overflow-x-hidden font-sans text-sm leading-5 pt-14 lg:pt-0 min-w-0">
             <RealtimeProvider>
               <div className="p-3 sm:p-4 lg:p-6 xl:p-8 max-w-full space-y-3">
                 {/* <BlockersBanner /> */}

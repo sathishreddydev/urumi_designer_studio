@@ -7,13 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ListBox, Select } from "@heroui/react";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
@@ -119,13 +113,15 @@ export default function NewEmployeePage() {
               {/* Job Role */}
               <div className="space-y-2">
                 <Label>Job Role *</Label>
-                <Select onValueChange={(val) => setValue("jobRole", val)}>
-                  <SelectTrigger><SelectValue placeholder="Select role" /></SelectTrigger>
-                  <SelectContent>
-                    {JOB_ROLES.map((r) => (
-                      <SelectItem key={r} value={r}>{r}</SelectItem>
-                    ))}
-                  </SelectContent>
+                <Select onSelectionChange={(key) => key !== null && setValue("jobRole", String(key))} className="w-full">
+                  <Select.Trigger className="w-full"><Select.Value placeholder="Select role" /><Select.Indicator /></Select.Trigger>
+                  <Select.Popover placement="bottom start" offset={4}>
+                    <ListBox>
+                      {JOB_ROLES.map((r) => (
+                        <ListBox.Item key={r} id={r} textValue={r}>{r}<ListBox.ItemIndicator /></ListBox.Item>
+                      ))}
+                    </ListBox>
+                  </Select.Popover>
                 </Select>
                 <Input
                   {...register("jobRole", { required: "Job role is required" })}
@@ -139,14 +135,17 @@ export default function NewEmployeePage() {
               <div className="space-y-2">
                 <Label>Pay Cycle *</Label>
                 <Select
-                  defaultValue="MONTHLY"
-                  onValueChange={(val: any) => setValue("payCycle", val)}
+                  defaultSelectedKey="MONTHLY"
+                  onSelectionChange={(key) => key !== null && setValue("payCycle", String(key) as any)}
+                  className="w-full"
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="WEEKLY">Weekly</SelectItem>
-                    <SelectItem value="MONTHLY">Monthly</SelectItem>
-                  </SelectContent>
+                  <Select.Trigger className="w-full"><Select.Value /><Select.Indicator /></Select.Trigger>
+                  <Select.Popover placement="bottom start" offset={4}>
+                    <ListBox>
+                      <ListBox.Item id="WEEKLY" textValue="Weekly">Weekly<ListBox.ItemIndicator /></ListBox.Item>
+                      <ListBox.Item id="MONTHLY" textValue="Monthly">Monthly<ListBox.ItemIndicator /></ListBox.Item>
+                    </ListBox>
+                  </Select.Popover>
                 </Select>
               </div>
 

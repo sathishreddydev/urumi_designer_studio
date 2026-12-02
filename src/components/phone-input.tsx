@@ -11,13 +11,7 @@ import examples from "libphonenumber-js/mobile/examples";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ListBox, Select } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
 // Register the locale for country names
@@ -159,34 +153,38 @@ export function PhoneInput({
       {/* Country Selector - Positioned as prefix inside input */}
       <div className="absolute inset-y-0 left-0 z-10 flex items-center">
         <Select
-          value={selectedCountry}
-          onValueChange={handleCountryChange}
-          disabled={disabled}
+          selectedKey={selectedCountry}
+          onSelectionChange={(key) => key !== null && handleCountryChange(String(key))}
+          isDisabled={disabled}
+          className="w-full"
         >
-          <SelectTrigger className="inline-flex h-9 w-24 shrink-0 items-center justify-between gap-1 rounded-md border-0 bg-transparent px-2 text-xs shadow-none hover:bg-surface-secondary focus-visible:ring-0">
-            <SelectValue>
-              <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm">
-                {selectedCountry} {getCountryCode(selectedCountry)}
-              </span>
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {/* Popular Countries */}
-            {popularCountries.map((country) => (
-              <SelectItem key={country} value={country}>
-                {country} {getCountryCode(country)} - {getCountryName(country)}
-              </SelectItem>
-            ))}
-            {popularCountries.length > 0 && otherCountries.length > 0 && (
-              <div className="border-t my-1" />
-            )}
-            {/* Other Countries */}
-            {otherCountries.map((country) => (
-              <SelectItem key={country} value={country}>
-                {country} {getCountryCode(country)} - {getCountryName(country)}
-              </SelectItem>
-            ))}
-          </SelectContent>
+          <Select.Trigger className="inline-flex h-9 w-24 shrink-0 items-center justify-between gap-1 rounded-md border-0 bg-transparent px-2 text-xs shadow-none hover:bg-surface-secondary focus-visible:ring-0">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm">
+              {selectedCountry} {getCountryCode(selectedCountry)}
+            </span>
+            <Select.Indicator />
+          </Select.Trigger>
+          <Select.Popover placement="bottom start" offset={4}>
+            <ListBox>
+              {/* Popular Countries */}
+              {popularCountries.map((country) => (
+                <ListBox.Item key={country} id={country} textValue={`${country} ${getCountryCode(country)} - ${getCountryName(country)}`}>
+                  {country} {getCountryCode(country)} - {getCountryName(country)}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              ))}
+              {popularCountries.length > 0 && otherCountries.length > 0 && (
+                <div className="border-t my-1" />
+              )}
+              {/* Other Countries */}
+              {otherCountries.map((country) => (
+                <ListBox.Item key={country} id={country} textValue={`${country} ${getCountryCode(country)} - ${getCountryName(country)}`}>
+                  {country} {getCountryCode(country)} - {getCountryName(country)}
+                  <ListBox.ItemIndicator />
+                </ListBox.Item>
+              ))}
+            </ListBox>
+          </Select.Popover>
         </Select>
       </div>
 

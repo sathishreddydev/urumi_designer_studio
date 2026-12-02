@@ -4,13 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+import { ListBox, Select } from "@heroui/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
     AlertCircle,
@@ -310,18 +304,22 @@ export function SalaryTab() {
                                     {!isPaid && (
                                         <div className="flex items-center gap-2 pt-1 border-t">
                                             <Select
-                                                value={getMethod(emp.id)}
-                                                onValueChange={(v: string) => setMethods((prev: Record<string, string>) => ({ ...prev, [emp.id]: v }))}
+                                                selectedKey={getMethod(emp.id)}
+                                                onSelectionChange={(key) => key !== null && setMethods((prev: Record<string, string>) => ({ ...prev, [emp.id]: String(key) }))}
+                                                className="w-24 shrink-0"
                                             >
-                                                <SelectTrigger className="h-7 text-xs w-24 shrink-0">
-                                                    <SelectValue />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="CASH">Cash</SelectItem>
-                                                    <SelectItem value="UPI">UPI</SelectItem>
-                                                    <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
-                                                    <SelectItem value="CARD">Card</SelectItem>
-                                                </SelectContent>
+                                                <Select.Trigger className="h-7 text-xs w-full">
+                                                    <Select.Value />
+                                                    <Select.Indicator />
+                                                </Select.Trigger>
+                                                <Select.Popover placement="bottom start" offset={4}>
+                                                    <ListBox>
+                                                        <ListBox.Item id="CASH" textValue="Cash">Cash<ListBox.ItemIndicator /></ListBox.Item>
+                                                        <ListBox.Item id="UPI" textValue="UPI">UPI<ListBox.ItemIndicator /></ListBox.Item>
+                                                        <ListBox.Item id="BANK_TRANSFER" textValue="Bank Transfer">Bank Transfer<ListBox.ItemIndicator /></ListBox.Item>
+                                                        <ListBox.Item id="CARD" textValue="Card">Card<ListBox.ItemIndicator /></ListBox.Item>
+                                                    </ListBox>
+                                                </Select.Popover>
                                             </Select>
                                             <Input
                                                 placeholder="Note (optional)"
