@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect, useMemo, useId } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import { Camera, ImagePlus, Plus, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -98,8 +98,6 @@ interface OutfitFormFieldsProps {
   coreFieldsLocked?: boolean;
   /** Hides delete affordance etc — used in "new outfit" context */
   isEditMode?: boolean;
-  /** Unique id suffix so multiple instances don't share the same input id */
-  inputId?: string;
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -112,14 +110,9 @@ export function OutfitFormFields({
   masters = [],
   coreFieldsLocked = false,
   isEditMode = false,
-  inputId,
 }: OutfitFormFieldsProps) {
   const [cameraOpen, setCameraOpen] = useState(false);
-
-  // Each OutfitFormFields instance needs a unique file-input id so that
-  // clicking the label on item N doesn't accidentally open item 1's picker.
-  const autoId = useId();
-  const fabricUploadId = `outfit-fabric-upload-${inputId ?? autoId}`;
+  const fabricUploadRef = useRef<HTMLInputElement>(null);
 
   // Stable blob URL management
   const blobUrlsRef = useRef<string[]>([]);
@@ -294,9 +287,27 @@ export function OutfitFormFields({
             </Select>
           </div>
         )}
+        {/* Maggam checkbox */}
+        <div className="flex items-center space-y-1.5">
+          <Checkbox
+            id="maggam"
+            checked={value.maggamRequired}
+            onCheckedChange={(checked) =>
+              set("maggamRequired", Boolean(checked))
+            }
+            disabled={coreFieldsLocked}
+          />
+          <label
+            htmlFor="maggam"
+            className="text-xs font-medium leading-none cursor-pointer flex items-center gap-1.5"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+            Maggam / Hand Embroidery Work Required
+          </label>
+        </div>
       </div>
 
-      <Separator />
+      {/* <Separator /> */}
 
       {/* Priority toggle */}
       {/* <div className="space-y-1.5">
@@ -319,27 +330,6 @@ export function OutfitFormFields({
           ))}
         </div>
       </div> */}
-
-      <Separator />
-
-      {/* Maggam checkbox */}
-      <div className="flex items-center space-x-2 pt-1">
-        <Checkbox
-          id="maggam"
-          checked={value.maggamRequired}
-          onCheckedChange={(checked) =>
-            set("maggamRequired", Boolean(checked))
-          }
-          disabled={coreFieldsLocked}
-        />
-        <label
-          htmlFor="maggam"
-          className="text-xs font-medium leading-none cursor-pointer flex items-center gap-1.5"
-        >
-          <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-          Maggam / Hand Embroidery Work Required
-        </label>
-      </div>
 
       <Separator />
 
@@ -466,18 +456,20 @@ export function OutfitFormFields({
 
         {/* Upload + camera */}
         <div className="flex flex-wrap items-center gap-2">
-          <label
-            htmlFor={fabricUploadId}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border rounded-md cursor-pointer hover:bg-muted transition-colors"
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => fabricUploadRef.current?.click()}
           >
             <ImagePlus className="h-3.5 w-3.5" />
             {value.fabricImages.length > 0 ||
               (value.existingFabricRefs || []).length > 0
               ? "Add More"
               : "Upload Material Photos"}
-          </label>
+          </Button>
           <input
-            id={fabricUploadId}
+            ref={fabricUploadRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             multiple

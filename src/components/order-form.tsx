@@ -874,7 +874,6 @@ export default function OrderForm({
                       masters={masters}
                       coreFieldsLocked={isEditMode && !isEditable}
                       isEditMode={isEditMode}
-                      inputId={outfit.id ?? `new-${index}`}
                     />
                   </CardContent>
                 </Card>
@@ -1033,7 +1032,6 @@ export default function OrderForm({
                 </div>
               </div>
 
-              <Separator />
 
               {/* Financial Summary */}
               <div className="space-y-3 bg-muted/30 p-3 rounded-lg border">
@@ -1070,15 +1068,6 @@ export default function OrderForm({
                           </p>
                         )}
                         <div className="flex gap-2">
-                          <Input
-                            type="number"
-                            value={advanceAmount}
-                            onChange={(e) => setAdvanceAmount(e.target.value)}
-                            placeholder="0.00"
-                            min="0"
-                            max={isEditMode ? remainingBalance : undefined}
-                            className="bg-background flex-1"
-                          />
                           <Select value={advanceMethod} onValueChange={setAdvanceMethod}>
                             <SelectTrigger className="h-9 w-28 px-2 text-xs">
                               <SelectValue placeholder="Method" />
@@ -1090,6 +1079,16 @@ export default function OrderForm({
                               <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
                             </SelectContent>
                           </Select>
+
+                          <Input
+                            type="number"
+                            value={advanceAmount}
+                            onChange={(e) => setAdvanceAmount(e.target.value)}
+                            placeholder="0.00"
+                            min={0}
+                            max={isEditMode ? remainingBalance : undefined}
+                            className="bg-background flex-1"
+                          />
                         </div>
                       </div>
                     )}
@@ -1107,7 +1106,7 @@ export default function OrderForm({
               </div>
 
               {/* Notes */}
-              <div className="space-y-1.5">
+              <div className="space-y-1.5 rounded-lg border bg-muted/30 p-2.5">
                 <Label className="text-xs font-semibold">
                   {isConsultationMode ? "Consultation Notes" : "Order Notes"}
                 </Label>
