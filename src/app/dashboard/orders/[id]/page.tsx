@@ -766,6 +766,7 @@ export default function OrderDetailPage() {
                                 designerId: val === "none" ? undefined : val,
                               })
                             }
+                            className="bg-background"
                           >
                             <SelectTrigger className="h-8 text-xs">
                               <SelectValue placeholder="Unassigned" />
@@ -792,6 +793,7 @@ export default function OrderDetailPage() {
                                 masterId: val === "none" ? undefined : val,
                               })
                             }
+                            className="bg-background"
                           >
                             <SelectTrigger className="h-8 text-xs">
                               <SelectValue placeholder="Unassigned" />

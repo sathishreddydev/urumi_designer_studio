@@ -186,7 +186,7 @@ export default function OutfitDetailPage() {
       // Seed voice notes — re-seed whenever server data changes
       setVoiceNotes(outfit.voiceNotes || []);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outfit?.id, outfit?.garmentMeasurements]);
 
   // Fetch available transitions
@@ -639,13 +639,13 @@ export default function OutfitDetailPage() {
                             canSelect={false}
                             canLock={false}
                             isUploading={false}
-                            onUpload={() => {}}
-                            onSelect={() => {}}
-                            onLock={() => {}}
-                            onUnlock={() => {}}
-                            onDelete={() => {}}
-                            onLockSingle={() => {}}
-                            onUnlockSingle={() => {}}
+                            onUpload={() => { }}
+                            onSelect={() => { }}
+                            onLock={() => { }}
+                            onUnlock={() => { }}
+                            onDelete={() => { }}
+                            onLockSingle={() => { }}
+                            onUnlockSingle={() => { }}
                           />
                         )}
                         {maggamRefs.length > 0 && (
@@ -657,13 +657,13 @@ export default function OutfitDetailPage() {
                             canSelect={false}
                             canLock={false}
                             isUploading={false}
-                            onUpload={() => {}}
-                            onSelect={() => {}}
-                            onLock={() => {}}
-                            onUnlock={() => {}}
-                            onDelete={() => {}}
-                            onLockSingle={() => {}}
-                            onUnlockSingle={() => {}}
+                            onUpload={() => { }}
+                            onSelect={() => { }}
+                            onLock={() => { }}
+                            onUnlock={() => { }}
+                            onDelete={() => { }}
+                            onLockSingle={() => { }}
+                            onUnlockSingle={() => { }}
                           />
                         )}
                       </>
@@ -683,7 +683,7 @@ export default function OutfitDetailPage() {
                       onUpload={(file) =>
                         uploadRefMutation.mutate({ file, type: "PATTERN" })
                       }
-                      onSelect={() => {}}
+                      onSelect={() => { }}
                       onLock={() =>
                         lockRefsMutation.mutate({ type: "PATTERN" })
                       }
@@ -709,7 +709,7 @@ export default function OutfitDetailPage() {
                         onUpload={(file) =>
                           uploadRefMutation.mutate({ file, type: "MAGGAM" })
                         }
-                        onSelect={() => {}}
+                        onSelect={() => { }}
                         onLock={() =>
                           lockRefsMutation.mutate({ type: "MAGGAM" })
                         }
@@ -747,40 +747,36 @@ export default function OutfitDetailPage() {
                 </AccordionTrigger>
                 <AccordionContent className="pt-2 pb-4 space-y-4">
                   {!isLocked && can("create", "dependency") && (
-                    <Card>
-                      <CardContent className="pt-4 pb-4">
-                        <form
-                          onSubmit={(e) => {
-                            e.preventDefault();
-                            const form = new FormData(e.currentTarget);
-                            addDependencyMutation.mutate({
-                              type: form.get("type"),
-                              notes: form.get("notes"),
-                            });
-                            e.currentTarget.reset();
-                          }}
-                          className="flex flex-col gap-3 sm:flex-row sm:items-end"
-                        >
-                          <div className="flex-1 space-y-1">
-                            <Label className="text-xs">Raise Dependency</Label>
-                            <DependencyTypeSelect name="type" required />
-                          </div>
-                          <Input
-                            name="notes"
-                            placeholder="Notes"
-                            className="h-9 flex-1 text-xs rounded px-2"
-                          />
-                          <LoadingButton
-                            size="sm"
-                            type="submit"
-                            loading={addDependencyMutation.isPending}
-                            loadingText="Raising..."
-                          >
-                            Raise
-                          </LoadingButton>
-                        </form>
-                      </CardContent>
-                    </Card>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const form = new FormData(e.currentTarget);
+                        addDependencyMutation.mutate({
+                          type: form.get("type"),
+                          notes: form.get("notes"),
+                        });
+                        e.currentTarget.reset();
+                      }}
+                      className="flex flex-col gap-3 sm:flex-row sm:items-end"
+                    >
+                      <div className="flex-1 space-y-1">
+                        <Label className="text-xs">Raise Dependency</Label>
+                        <DependencyTypeSelect name="type" required />
+                      </div>
+                      <Input
+                        name="notes"
+                        placeholder="Notes"
+                        className={`h-11 rounded-lg`}
+                      />
+                      <LoadingButton
+                        size="sm"
+                        type="submit"
+                        loading={addDependencyMutation.isPending}
+                        loadingText="Raising..."
+                      >
+                        Raise
+                      </LoadingButton>
+                    </form>
                   )}
 
                   {(outfit.dependencies || []).length === 0 ? (
@@ -791,75 +787,76 @@ export default function OutfitDetailPage() {
                   ) : (
                     <div className="space-y-2">
                       {(outfit.dependencies || []).map((dep: any) => (
-                        <Card key={dep.id}>
-                          <CardContent className="flex items-center justify-between pt-3 pb-3">
-                            <div className="flex items-center gap-2">
-                              {dep.status === "AVAILABLE" ? (
-                                <CheckCircle className="h-4 w-4 text-green-500" />
-                              ) : dep.status === "BLOCKED" ? (
-                                <AlertTriangle className="h-4 w-4 text-red-500" />
-                              ) : (
-                                <Clock className="h-4 w-4 text-yellow-500" />
-                              )}
-                              <div>
-                                <p className="text-sm font-medium">
-                                  {dep.type.replace(/_/g, " ")}
+                        <div
+                          key={dep.id}
+                          className="flex items-center justify-between gap-3 py-2"
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            {dep.status === "AVAILABLE" ? (
+                              <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
+                            ) : dep.status === "BLOCKED" ? (
+                              <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
+                            ) : (
+                              <Clock className="h-4 w-4 shrink-0 text-yellow-500" />
+                            )}
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium">
+                                {dep.type.replace(/_/g, " ")}
+                              </p>
+                              {dep.notes && (
+                                <p className="text-xs text-muted">
+                                  {dep.notes}
                                 </p>
-                                {dep.notes && (
-                                  <p className="text-xs text-muted">
-                                    {dep.notes}
-                                  </p>
-                                )}
-                              </div>
+                              )}
                             </div>
-                            <div className="flex items-center gap-2">
-                              {dep.status !== "AVAILABLE" &&
-                                !isLocked &&
-                                can("update", "dependency") && (
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    onClick={() => {
-                                      fetch(
-                                        `/api/outfits/${params.id}/dependencies`,
-                                        {
-                                          method: "PATCH",
-                                          headers: {
-                                            "Content-Type": "application/json",
-                                          },
-                                          body: JSON.stringify({
-                                            dependencyId: dep.id,
-                                            status: "AVAILABLE",
-                                          }),
+                          </div>
+                          <div className="flex shrink-0 items-center gap-2">
+                            {dep.status !== "AVAILABLE" &&
+                              !isLocked &&
+                              can("update", "dependency") && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    fetch(
+                                      `/api/outfits/${params.id}/dependencies`,
+                                      {
+                                        method: "PATCH",
+                                        headers: {
+                                          "Content-Type": "application/json",
                                         },
-                                      ).then(() => {
-                                        queryClient.invalidateQueries({
-                                          queryKey: ["outfit", params.id],
-                                        });
-                                        queryClient.invalidateQueries({
-                                          queryKey: [
-                                            "outfit-transitions",
-                                            params.id,
-                                          ],
-                                        });
+                                        body: JSON.stringify({
+                                          dependencyId: dep.id,
+                                          status: "AVAILABLE",
+                                        }),
+                                      },
+                                    ).then(() => {
+                                      queryClient.invalidateQueries({
+                                        queryKey: ["outfit", params.id],
                                       });
-                                    }}
-                                  >
-                                    Resolve
-                                  </Button>
-                                )}
-                              <Badge
-                                variant={
-                                  dep.status === "AVAILABLE"
-                                    ? "default"
-                                    : "secondary"
-                                }
-                              >
-                                {dep.status}
-                              </Badge>
-                            </div>
-                          </CardContent>
-                        </Card>
+                                      queryClient.invalidateQueries({
+                                        queryKey: [
+                                          "outfit-transitions",
+                                          params.id,
+                                        ],
+                                      });
+                                    });
+                                  }}
+                                >
+                                  Resolve
+                                </Button>
+                              )}
+                            <Badge
+                              variant={
+                                dep.status === "AVAILABLE"
+                                  ? "default"
+                                  : "secondary"
+                              }
+                            >
+                              {dep.status}
+                            </Badge>
+                          </div>
+                        </div>
                       ))}
                     </div>
                   )}
@@ -1531,13 +1528,12 @@ function ReferenceSection({
             return (
               <div
                 key={ref.id}
-                className={`relative rounded-lg border-2 overflow-hidden transition-all ${
-                  isLocked
-                    ? "border-green-500"
-                    : ref.isCustomerUpload
-                      ? "border-dashed border-blue-300"
-                      : "border-transparent hover:border-surface-secondary/30"
-                }`}
+                className={`relative rounded-lg border-2 overflow-hidden transition-all ${isLocked
+                  ? "border-green-500"
+                  : ref.isCustomerUpload
+                    ? "border-dashed border-blue-300"
+                    : "border-transparent hover:border-surface-secondary/30"
+                  }`}
               >
                 <img
                   src={ref.url}
@@ -1555,11 +1551,10 @@ function ReferenceSection({
                 {canLock && !isLoading && (
                   <div className="absolute top-1.5 right-1.5 flex gap-1">
                     <button
-                      className={`rounded-full p-1.5 ${
-                        isLocked
-                          ? "bg-green-600 text-white"
-                          : "bg-black/60 text-white hover:bg-black/80"
-                      }`}
+                      className={`rounded-full p-1.5 ${isLocked
+                        ? "bg-green-600 text-white"
+                        : "bg-black/60 text-white hover:bg-black/80"
+                        }`}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleLockToggle(ref.id, isLocked);
@@ -1591,13 +1586,12 @@ function ReferenceSection({
                 {!isLoading && (
                   <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-2 py-1">
                     <span
-                      className={`text-[10px] font-medium ${
-                        isLocked
-                          ? "text-green-300"
-                          : ref.isCustomerUpload
-                            ? "text-yellow-300"
-                            : "text-gray-300"
-                      }`}
+                      className={`text-[10px] font-medium ${isLocked
+                        ? "text-green-300"
+                        : ref.isCustomerUpload
+                          ? "text-yellow-300"
+                          : "text-gray-300"
+                        }`}
                     >
                       {ref.isCustomerUpload
                         ? "Customer"
@@ -1683,8 +1677,9 @@ function AssignMasterSelect({
     <Select
       value={currentMasterId || "none"}
       onValueChange={(value) => onAssign(value === "none" ? "" : value)}
+      className="bg-background"
     >
-      <SelectTrigger className="h-8 rounded px-2 text-xs">
+      <SelectTrigger className="h-8 text-xs">
         <SelectValue placeholder="Select Master" />
       </SelectTrigger>
       <SelectContent>
@@ -2417,7 +2412,7 @@ function AddOnsEditor({
       })),
     );
     setDirty(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(addOns)]);
 
   function update(idx: number, field: keyof AddOnRow, value: string) {

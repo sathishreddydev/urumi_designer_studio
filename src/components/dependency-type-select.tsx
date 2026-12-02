@@ -129,8 +129,9 @@ export function DependencyTypeSelect({
       required={required}
       disabled={disabled}
       onValueChange={handleSelectChange}
+      className="bg-background"
     >
-      <SelectTrigger className="h-8 rounded px-2 text-xs">
+      <SelectTrigger className="h-8 text-xs">
         <SelectValue placeholder="Select type" />
       </SelectTrigger>
       <SelectContent>

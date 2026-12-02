@@ -231,7 +231,7 @@ export function CustomerForm({
 
 
         {/* Form fields */}
-        <div className="space-y-5 px-5 py-6 sm:px-6">
+        <div className="space-y-5 px-5 py-6 sm:px-6 rounded-lg border bg-surface-secondary/30 p-2.5">
           <Field
             label="Full Name"
             required
@@ -481,7 +481,7 @@ export function CustomerForm({
             variant="outline"
             type="button"
             asChild
-            className="min-w-20 rounded-lg"
+            className="min-w-20 rounded-full"
           >
             <Link href={cancelHref}>Cancel</Link>
           </Button>
@@ -490,7 +490,7 @@ export function CustomerForm({
             type="submit"
             loading={isPending}
             loadingText={submitLoadingLabel}
-            className="min-w-32 rounded-lg"
+            className="min-w-32 rounded-full"
           >
             {submitLabel}
           </LoadingButton>

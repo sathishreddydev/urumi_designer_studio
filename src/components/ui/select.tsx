@@ -47,6 +47,7 @@ export interface SelectProps {
   disabled?: boolean;
   required?: boolean;
   name?: string;
+  className?: string;
   children: React.ReactNode;
 }
 
@@ -57,6 +58,7 @@ function Select({
   disabled,
   required,
   name,
+  className,
   children,
 }: SelectProps) {
   const [items, setItems] = React.useState<SelectItemData[]>([]);
@@ -133,7 +135,7 @@ function Select({
         {children}
       </div>
       <HeroSelect
-        className="w-full"
+        className={cn("w-full", className)}
         selectedKey={value}
         defaultSelectedKey={defaultValue}
         onSelectionChange={(key) => {

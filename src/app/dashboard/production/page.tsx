@@ -279,7 +279,7 @@ export default function ProductionPage() {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-lg border bg-surface overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto">
             <DataTable<any>
               ariaLabel="Production outfits"
               rows={outfits}

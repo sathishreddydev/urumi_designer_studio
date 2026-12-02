@@ -215,7 +215,7 @@ export function BodyMeasurementsEditDialog({
                         }
                         placeholder="in inches"
                         inputMode="decimal"
-                        className="h-7 text-xs px-2"
+                        className="h-7 text-xs bg-background"
                       />
                     </div>
                   ))}
@@ -261,7 +261,7 @@ export function BodyMeasurementsEditDialog({
                         }
                         placeholder="in inches"
                         inputMode="decimal"
-                        className="h-7 text-xs px-2"
+                        className="h-7 text-xs bg-background"
                       />
                     </div>
                   ))}
@@ -276,7 +276,7 @@ export function BodyMeasurementsEditDialog({
               value={newField}
               onChange={(e) => setNewField(e.target.value)}
               placeholder="Custom field (e.g. Sleeve Round)"
-              className="h-8 text-xs"
+              className="h-8 text-xs bg-background"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
