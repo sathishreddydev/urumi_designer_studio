@@ -838,7 +838,7 @@ export default function OrderForm({
                   key={outfit.id || `new-${index}`}
                   className={`relative overflow-hidden border ${!isEditable ? "opacity-80" : ""}`}
                 >
-                  <CardHeader className="pb-3 pt-3 flex flex-row items-center justify-between space-y-0">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="font-medium bg-background">
                         #{displayIndex}
@@ -865,7 +865,7 @@ export default function OrderForm({
                     )}
                   </CardHeader>
 
-                  <CardContent className="pt-4">
+                  <CardContent >
                     <OutfitFormFields
                       value={outfit}
                       onChange={(val) => updateOutfit(index, val)}
@@ -1087,7 +1087,7 @@ export default function OrderForm({
                             placeholder="0.00"
                             min={0}
                             max={isEditMode ? remainingBalance : undefined}
-                            className="min-w-0 w-full bg-background"
+                            className="min-w-0 w-full"
                           />
                         </div>
                       </div>

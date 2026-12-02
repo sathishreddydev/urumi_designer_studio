@@ -487,7 +487,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                       placeholder="Search orders or outfits..."
                       value={orderSearch}
                       onChange={(e) => setOrderSearch(e.target.value)}
-                      className="pl-9 h-9"
+                      className="pl-9 h-9 bg-background"
                     />
                   </div>
                   {orderStatuses.length > 1 && (

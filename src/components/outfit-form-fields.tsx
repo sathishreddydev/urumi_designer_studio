@@ -288,7 +288,7 @@ export function OutfitFormFields({
           </div>
         )}
         {/* Maggam checkbox */}
-        <div className="flex min-w-0 items-center gap-2 sm:col-span-2">
+        <div className="flex min-w-0 items-center gap-2 sm:col-span-2 my-2">
           <Checkbox
             id="maggam"
             checked={value.maggamRequired}

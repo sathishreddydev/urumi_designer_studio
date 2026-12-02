@@ -1,61 +1,76 @@
+
 "use client";
 
-import type { ReactNode } from "react";
+import * as React from "react";
 import { Tabs as HeroTabs } from "@heroui/react";
+import { cn } from "@/lib/utils";
 
-export interface TabDefinition<Key extends string> {
-  key: Key;
-  label: ReactNode;
-  content: ReactNode;
+export type TabsVariant = "primary" | "secondary";
+
+export interface TabDefinition {
+  key: string;
+  label: React.ReactNode;
+  content?: React.ReactNode;
+  disabled?: boolean;
 }
 
-interface TabsProps<Key extends string> {
-  ariaLabel: string;
-  tabs: readonly TabDefinition<Key>[];
-  selectedKey?: Key;
-  defaultSelectedKey?: Key;
-  onSelectionChange?: (key: Key) => void;
-  className?: string;
+interface TabsProps {
+  tabs: TabDefinition[];
+  selectedKey?: string;
+  defaultSelectedKey?: string;
+  onSelectionChange?: (key: React.Key) => void;
+  ariaLabel?: string;
   panelClassName?: string;
+  className?: string;
+  variant?: TabsVariant;
 }
 
-export function Tabs<Key extends string>({
-  ariaLabel,
+export function Tabs({
   tabs,
   selectedKey,
   defaultSelectedKey,
   onSelectionChange,
-  className,
+  ariaLabel = "Tabs",
   panelClassName,
-}: TabsProps<Key>) {
+  className,
+  variant = "secondary",
+}: TabsProps) {
   return (
     <HeroTabs
       selectedKey={selectedKey}
-      defaultSelectedKey={defaultSelectedKey}
-      onSelectionChange={(key) => {
-        const selectedTab = tabs.find((tab) => tab.key === String(key));
-        if (selectedTab) onSelectionChange?.(selectedTab.key);
-      }}
-      className={className}
+      defaultSelectedKey={defaultSelectedKey ?? tabs[0]?.key}
+      onSelectionChange={onSelectionChange}
+      className={cn("w-full", className)}
+      variant={variant}
     >
       <HeroTabs.ListContainer>
-        <HeroTabs.List aria-label={ariaLabel}>
+        <HeroTabs.List
+          aria-label={ariaLabel}
+          className="rounded-xl bg-default-100 p-1"
+        >
           {tabs.map((tab) => (
             <HeroTabs.Tab
               key={tab.key}
               id={tab.key}
-              className="text-default-600 data-[selected=true]:text-foreground"
+              isDisabled={tab.disabled}
+              className="text-default-400 font-normal data-[selected=true]:font-semibold data-[selected=true]:text-foreground hover:text-default-600"
             >
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5">
                 {tab.label}
               </span>
-              <HeroTabs.Indicator />
+
+              <HeroTabs.Indicator className="rounded-lg bg-white shadow-sm" />
             </HeroTabs.Tab>
           ))}
         </HeroTabs.List>
       </HeroTabs.ListContainer>
+
       {tabs.map((tab) => (
-        <HeroTabs.Panel key={tab.key} id={tab.key} className={panelClassName}>
+        <HeroTabs.Panel
+          key={tab.key}
+          id={tab.key}
+          className={cn("w-full", panelClassName)}
+        >
           {tab.content}
         </HeroTabs.Panel>
       ))}

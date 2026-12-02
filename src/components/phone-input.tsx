@@ -157,15 +157,15 @@ export function PhoneInput({
   return (
     <div className={cn("relative flex items-center", className)}>
       {/* Country Selector - Positioned as prefix inside input */}
-      <div className="absolute left-0 inset-y-0 flex items-center">
+      <div className="absolute inset-y-0 left-0 z-10 flex items-center">
         <Select
           value={selectedCountry}
           onValueChange={handleCountryChange}
           disabled={disabled}
         >
-          <SelectTrigger className="h-full border-0 bg-transparent pl-3 pr-1 gap-1 hover:bg-accent focus:outline-none">
+          <SelectTrigger className="inline-flex h-9 w-24 shrink-0 items-center justify-between gap-1 rounded-md border-0 bg-transparent px-2 text-xs shadow-none hover:bg-muted focus-visible:ring-0">
             <SelectValue>
-              <span className="flex items-center gap-1 text-sm">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-sm">
                 {selectedCountry} {getCountryCode(selectedCountry)}
               </span>
             </SelectValue>
@@ -197,7 +197,7 @@ export function PhoneInput({
         onChange={handlePhoneChange}
         placeholder={getPlaceholderForCountry(selectedCountry)}
         disabled={disabled}
-        className="pl-[110px]"
+        className="pl-28"
       />
     </div>
   );
