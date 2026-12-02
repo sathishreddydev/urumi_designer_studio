@@ -92,16 +92,16 @@ function ImagePickerBox({
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-2">
-        <ImageIcon className="h-4 w-4 text-muted-foreground" />
+        <ImageIcon className="h-4 w-4 text-muted" />
         <Label className="text-sm font-medium">{label}</Label>
         {badge && (
-          <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+          <span className="rounded-full bg-surface-secondary px-2 py-0.5 text-xs text-muted">
             {badge}
           </span>
         )}
       </div>
       <div
-        className={`flex items-center gap-4 rounded-xl border bg-muted/30 p-4 transition-colors ${error ? "border-destructive/60" : "border-border"}`}
+        className={`flex items-center gap-4 rounded-xl border bg-surface-secondary/30 p-4 transition-colors ${error ? "border-danger/60" : "border-border"}`}
       >
         <div
           className={`${boxSize} shrink-0 overflow-hidden rounded-lg border bg-background shadow-sm`}
@@ -114,7 +114,7 @@ function ImagePickerBox({
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
-              <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
+              <ImageIcon className="h-6 w-6 text-muted/40" />
             </div>
           )}
         </div>
@@ -123,13 +123,13 @@ function ImagePickerBox({
             {fileName ? (
               <span className="text-foreground">{fileName}</span>
             ) : previewSrc ? (
-              <span className="text-muted-foreground">Current image saved</span>
+              <span className="text-muted">Current image saved</span>
             ) : (
-              <span className="text-muted-foreground">No image selected</span>
+              <span className="text-muted">No image selected</span>
             )}
           </p>
           {fileSize !== undefined && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               {Math.max(1, Math.ceil(fileSize / 1024))} KB
             </p>
           )}
@@ -151,17 +151,17 @@ function ImagePickerBox({
                 size="sm"
                 disabled={disabled}
                 onClick={onRemove}
-                className="h-7 text-xs text-muted-foreground"
+                className="h-7 text-xs text-muted"
               >
                 Remove
               </Button>
             )}
           </div>
-          <p className="text-xs text-muted-foreground/70">{hint}</p>
+          <p className="text-xs text-muted/70">{hint}</p>
         </div>
       </div>
       {error && (
-        <div className="flex items-center gap-1.5 text-sm text-destructive">
+        <div className="flex items-center gap-1.5 text-sm text-danger">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" />
           <span>{error}</span>
         </div>
@@ -293,7 +293,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
   if (loading) {
     return (
       <main className="flex min-h-64 items-center justify-center">
-        <div className="flex items-center gap-2 text-muted-foreground">
+        <div className="flex items-center gap-2 text-muted">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span className="text-sm">Loading studio…</span>
         </div>
@@ -312,13 +312,13 @@ export function StudioForm({ studioId }: StudioFormProps) {
     <main className="mx-auto w-full max-w-2xl space-y-6">
       {/* Header */}
       <header className="space-y-1">
-        <Link href="/owner" className="text-xs text-muted-foreground hover:underline">
+        <Link href="/owner" className="text-xs text-muted hover:underline">
           ← Back to studios
         </Link>
         <h1 className="text-2xl font-bold tracking-tight">
           {editing ? "Edit studio" : "Register studio"}
         </h1>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted">
           {editing
             ? "Update the studio's details, branding, and credentials."
             : "Fill in the details to register a new studio."}
@@ -332,7 +332,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Building2 className="h-4 w-4 text-muted-foreground" />
+              <Building2 className="h-4 w-4 text-muted" />
               Studio identity
             </CardTitle>
           </CardHeader>
@@ -340,7 +340,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
             {/* Name + Domain side by side */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="name" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <Label htmlFor="name" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                   <Building2 className="h-3 w-3" /> Studio name
                 </Label>
                 <Input
@@ -355,7 +355,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="domain" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <Label htmlFor="domain" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                   <Globe className="h-3 w-3" /> Domain
                 </Label>
                 <Input
@@ -372,15 +372,15 @@ export function StudioForm({ studioId }: StudioFormProps) {
 
             {editing && (
               <>
-                <label className="flex cursor-pointer items-center gap-2 rounded-lg border bg-muted/30 px-4 py-3 text-sm transition-colors hover:bg-muted/50">
+                <label className="flex cursor-pointer items-center gap-2 rounded-lg border bg-surface-secondary/30 px-4 py-3 text-sm transition-colors hover:bg-surface-secondary/50">
                   <input
                     type="checkbox"
-                    className="h-4 w-4 accent-primary"
+                    className="h-4 w-4 accent-accent"
                     checked={studio.active}
                     onChange={(e) => setStudio((s) => ({ ...s, active: e.target.checked }))}
                   />
                   <span className="font-medium">Studio is active</span>
-                  <span className="ml-auto text-xs text-muted-foreground">
+                  <span className="ml-auto text-xs text-muted">
                     {studio.active ? "Visible to users" : "Hidden from users"}
                   </span>
                 </label>
@@ -389,14 +389,14 @@ export function StudioForm({ studioId }: StudioFormProps) {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="deactivateAt" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <Label htmlFor="deactivateAt" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                 <CalendarClock className="h-3 w-3" /> Auto-deactivate on
               </Label>
               <div className="flex items-center gap-2">
                 <input
                   id="deactivateAt"
                   type="date"
-                  className="h-10 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+                  className="h-10 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
                   value={
                     studio.deactivateAt
                       ? formatLocalDateInput(new Date(studio.deactivateAt))
@@ -421,7 +421,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-10 px-3 text-muted-foreground"
+                    className="h-10 px-3 text-muted"
                     onClick={() => setStudio((s) => ({ ...s, deactivateAt: null }))}
                     title="Clear scheduled date"
                   >
@@ -429,7 +429,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
                   </Button>
                 )}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 {studio.deactivateAt
                   ? `Will automatically deactivate at 12:00 AM on ${new Date(studio.deactivateAt).toLocaleDateString()}`
                   : "Leave blank to keep the studio active indefinitely"}
@@ -437,7 +437,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="notes" className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <Label htmlFor="notes" className="text-xs font-medium uppercase tracking-wide text-muted">
                 Internal notes
               </Label>
               <textarea
@@ -448,9 +448,9 @@ export function StudioForm({ studioId }: StudioFormProps) {
                 placeholder="Trial expiry, client contact, payment reminders…"
                 value={studio.notes}
                 onChange={(e) => setStudio((s) => ({ ...s, notes: e.target.value }))}
-                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2"
+                className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               />
-              <p className="text-xs text-muted-foreground">Visible only in the owner panel.</p>
+              <p className="text-xs text-muted">Visible only in the owner panel.</p>
             </div>
           </CardContent>
         </Card>
@@ -459,7 +459,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <ImageIcon className="h-4 w-4 text-muted-foreground" />
+              <ImageIcon className="h-4 w-4 text-muted" />
               Branding
             </CardTitle>
           </CardHeader>
@@ -551,10 +551,10 @@ export function StudioForm({ studioId }: StudioFormProps) {
             </div>
 
             {editing && studio.faviconUrl && (
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border bg-muted/30 px-4 py-3 text-sm transition-colors hover:bg-muted/50">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border bg-surface-secondary/30 px-4 py-3 text-sm transition-colors hover:bg-surface-secondary/50">
                 <input
                   type="checkbox"
-                  className="h-4 w-4 accent-primary"
+                  className="h-4 w-4 accent-accent"
                   checked={useLogoAsFavicon}
                   disabled={saving}
                   onChange={(e) => {
@@ -563,7 +563,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
                   }}
                 />
                 <span className="font-medium">Use logo as favicon</span>
-                <span className="ml-auto text-xs text-muted-foreground">Replaces the saved favicon</span>
+                <span className="ml-auto text-xs text-muted">Replaces the saved favicon</span>
               </label>
             )}
           </CardContent>
@@ -573,7 +573,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Database className="h-4 w-4 text-muted-foreground" />
+              <Database className="h-4 w-4 text-muted" />
               Credentials
             </CardTitle>
           </CardHeader>
@@ -582,7 +582,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
               Credentials are encrypted before storage and are never shown after saving.
             </p>
             <div className="space-y-1.5">
-              <Label htmlFor="databaseUrl" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <Label htmlFor="databaseUrl" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                 <Database className="h-3 w-3" /> PostgreSQL URL
               </Label>
               <Input
@@ -596,7 +596,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="cloudinaryUrl" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <Label htmlFor="cloudinaryUrl" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                 <Cloud className="h-3 w-3" /> Cloudinary URL
               </Label>
               <Input
@@ -614,7 +614,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
 
         {/* ── Status messages ── */}
         {error && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          <div className="flex items-start gap-2.5 rounded-xl border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
             <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>

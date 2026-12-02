@@ -20,7 +20,7 @@ export function InactiveStudioPage({ branding: initialBranding }: { branding?: B
   }, [initialBranding]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-primary/5 via-background to-primary/10 p-4">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-accent/5 via-background to-accent/10 p-4">
       <div className="flex w-full max-w-sm flex-col items-center gap-6 text-center">
 
         {/* Logo or fallback icon */}
@@ -32,7 +32,7 @@ export function InactiveStudioPage({ branding: initialBranding }: { branding?: B
               className="h-16 w-16 rounded-xl object-contain"
             />
           ) : (
-            <ShieldOff className="h-9 w-9 text-muted-foreground" />
+            <ShieldOff className="h-9 w-9 text-muted" />
           )}
         </div>
 
@@ -41,15 +41,15 @@ export function InactiveStudioPage({ branding: initialBranding }: { branding?: B
           <h1 className="text-xl font-semibold tracking-tight">
             {branding?.name ?? "This studio"} is currently inactive
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             Access to this domain has been temporarily disabled.
             Please contact the studio team for assistance.
           </p>
         </div>
 
         {/* Status badge */}
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/5 px-3 py-1 text-xs font-medium text-destructive">
-          <span className="h-1.5 w-1.5 rounded-full bg-destructive" />
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-danger/5 px-3 py-1 text-xs font-medium text-danger">
+          <span className="h-1.5 w-1.5 rounded-full bg-danger" />
           Domain inactive
         </span>
 

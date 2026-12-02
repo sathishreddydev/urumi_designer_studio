@@ -46,7 +46,7 @@ export default function EditUserPage() {
   const user = users?.find((u: any) => u.id === params.id);
 
   if (!user) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-muted" />;
+    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
   }
 
   // Only rendered once user is available — form is initialised with real values
@@ -137,7 +137,7 @@ function EditUserForm({
                     />
                   )}
                 />
-                {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+                {errors.phone && <p className="text-xs text-danger">{errors.phone.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Role</Label>
@@ -168,7 +168,7 @@ function EditUserForm({
             </div>
 
             {updateMutation.error && (
-              <p className="text-sm text-destructive">{updateMutation.error.message}</p>
+              <p className="text-sm text-danger">{updateMutation.error.message}</p>
             )}
 
             <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-end">

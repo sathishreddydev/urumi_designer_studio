@@ -43,11 +43,11 @@ export default function OwnerLoginForm() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary/5 via-background to-primary/10 p-4">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-accent/5 via-background to-accent/10 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-            <LockKeyhole className="h-6 w-6 text-primary" />
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10">
+            <LockKeyhole className="h-6 w-6 text-accent" />
           </div>
           <CardTitle className="text-2xl">Studio owner sign in</CardTitle>
           <CardDescription>Manage registered studios and their domains</CardDescription>
@@ -62,7 +62,7 @@ export default function OwnerLoginForm() {
               <Label htmlFor="password">Password</Label>
               <Input id="password" name="password" type="password" autoComplete="current-password" required />
             </div>
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Signing in..." : "Sign in"}
             </Button>

@@ -62,7 +62,7 @@ export default function UsersPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Users</h1>
-          <p className="text-xs text-muted-foreground">Manage team members and roles</p>
+          <p className="text-xs text-muted">Manage team members and roles</p>
         </div>
         <Link href="/dashboard/users/new">
           <Button className="w-full sm:w-auto">
@@ -128,16 +128,16 @@ function UserCard({
     <Card>
               <CardContent className="pt-4 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <UserCircle className="h-5 w-5 text-primary" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10">
+                    <UserCircle className="h-5 w-5 text-accent" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <p className="truncate font-medium">{user.name}</p>
                       <Badge className={ROLE_COLORS[user.role]}>{user.role}</Badge>
                     </div>
-                    <p className="truncate text-sm text-muted-foreground">{user.email}</p>
-                    {user.phone && <p className="text-xs text-muted-foreground">Phone: {user.phone}</p>}
+                    <p className="truncate text-sm text-muted">{user.email}</p>
+                    {user.phone && <p className="text-xs text-muted">Phone: {user.phone}</p>}
                   </div>
                 </div>
                 {user.role !== "ADMIN" && (
@@ -149,7 +149,7 @@ function UserCard({
                           toggleMutation.mutate({ id: user.id, active: checked })
                         }
                       />
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-muted">
                         {user.active ? "Active" : "Disabled"}
                       </span>
                     </div>
@@ -160,7 +160,7 @@ function UserCard({
                 )}
                 <div className="ml-[52px] mt-3 border-t pt-3">
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                      <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
                         <MonitorSmartphone className="h-4 w-4 shrink-0" />
                         <span>{sessions.length} active device{sessions.length === 1 ? "" : "s"}</span>
                       </div>

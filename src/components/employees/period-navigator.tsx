@@ -38,7 +38,7 @@ export function PeriodNavigator({
           type="button"
           aria-label={`Previous ${isWeekly ? "week" : "month"}`}
           onClick={() => isWeekly ? onWeekChange(prevPeriod(value, true)) : onMonthChange(prevPeriod(value, false))}
-          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-muted"
+          className="flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-surface-secondary"
         >
           ‹
         </button>
@@ -49,7 +49,7 @@ export function PeriodNavigator({
           type="button"
           aria-label={`Next ${isWeekly ? "week" : "month"}`}
           onClick={() => isWeekly ? onWeekChange(nextPeriod(value, true)) : onMonthChange(nextPeriod(value, false))}
-          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-muted"
+          className="flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-surface-secondary"
         >
           ›
         </button>
@@ -83,7 +83,7 @@ export function PeriodNavigator({
       <button
         type="button"
         onClick={handleToday}
-        className="text-xs text-primary hover:underline"
+        className="text-xs text-accent hover:underline"
       >
         Today
       </button>

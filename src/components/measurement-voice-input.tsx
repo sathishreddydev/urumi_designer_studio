@@ -15,13 +15,13 @@ export function MeasurementVoiceInput({ onResult, disabled = false }: Measuremen
   if (!voice.supported) return null;
 
   return (
-    <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
+    <div className="rounded-lg border bg-surface-secondary/30 p-3 space-y-2">
       {/* Header row */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2 min-w-0">
-          <Mic className="h-4 w-4 text-primary shrink-0" />
+          <Mic className="h-4 w-4 text-accent shrink-0" />
           <span className="text-xs font-semibold">Voice Input</span>
-          <span className="text-[10px] text-muted-foreground hidden sm:inline">
+          <span className="text-[10px] text-muted hidden sm:inline">
             Speak naturally; AI will identify measurement labels and values.
           </span>
         </div>
@@ -78,12 +78,12 @@ export function MeasurementVoiceInput({ onResult, disabled = false }: Measuremen
           }`}
         >
           {voice.listening && !voice.transcript ? (
-            <span className="flex items-center gap-1.5 text-muted-foreground animate-pulse">
+            <span className="flex items-center gap-1.5 text-muted animate-pulse">
               <span className="h-2 w-2 rounded-full bg-red-500 inline-block" />
               Listening...
             </span>
           ) : voice.processing ? (
-            <span className="text-muted-foreground">AI is reading the transcript...</span>
+            <span className="text-muted">AI is reading the transcript...</span>
           ) : (
             voice.transcript
           )}

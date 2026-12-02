@@ -138,7 +138,7 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="rounded-md border bg-background px-3 py-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Normal shift: <span className="font-medium text-foreground">{settings.shiftStart}–{settings.shiftEnd}</span>
           {" · "}{settings.breakMinutes} min unpaid break
           {" · "}{getRegularShiftHours(settings)} regular hours/day
@@ -168,13 +168,13 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
             <Button size="sm" disabled={saveMutation.isPending || getRegularShiftHours({ shiftStart, shiftEnd, breakMinutes }) <= 0} onClick={() => saveMutation.mutate()}>
               {saveMutation.isPending ? "Saving…" : "Save schedule"}
             </Button>
-            {saveMutation.isError && <p className="text-xs text-destructive sm:col-span-4">{saveMutation.error.message}</p>}
+            {saveMutation.isError && <p className="text-xs text-danger sm:col-span-4">{saveMutation.error.message}</p>}
           </div>
 
           <div className="space-y-2 border-t pt-3">
             <div>
               <p className="text-sm font-medium">Public holidays</p>
-              <p className="text-xs text-muted-foreground">Employees receive normal scheduled-day pay. Public holidays on Sundays are unpaid.</p>
+              <p className="text-xs text-muted">Employees receive normal scheduled-day pay. Public holidays on Sundays are unpaid.</p>
             </div>
             <div className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
               <div className="space-y-1">
@@ -195,7 +195,7 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
               </Button>
             </div>
             {(holidaysError || saveHolidayMutation.isError || deleteHolidayMutation.isError) && (
-              <p className="text-xs text-destructive" role="alert">
+              <p className="text-xs text-danger" role="alert">
                 {holidaysError ? "Failed to load public holidays." : saveHolidayMutation.error?.message ?? deleteHolidayMutation.error?.message}
               </p>
             )}
@@ -207,7 +207,7 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
                     <li key={holiday.date} className="flex items-center justify-between gap-2 px-2 py-1.5 text-xs">
                       <span>
                         <span className="font-medium">{holiday.name}</span>
-                        <span className="text-muted-foreground"> · {holiday.date}{sunday ? " · Sunday (unpaid)" : ""}</span>
+                        <span className="text-muted"> · {holiday.date}{sunday ? " · Sunday (unpaid)" : ""}</span>
                       </span>
                       <Button
                         size="sm"
@@ -264,12 +264,12 @@ function AttendanceCell({
   onCancel: () => void;
   onSave: (record: AttendanceSaveRecord) => void;
 }) {
-  if (inactive) return <span className="text-xs text-muted-foreground/50">—</span>;
+  if (inactive) return <span className="text-xs text-muted/50">—</span>;
   if (publicHoliday) {
     const sunday = isSunday;
     return (
       <span
-        className={`mx-auto flex min-h-8 w-full flex-col items-center justify-center rounded px-1 text-[10px] leading-tight ${sunday ? "text-muted-foreground" : "font-medium text-blue-700"}`}
+        className={`mx-auto flex min-h-8 w-full flex-col items-center justify-center rounded px-1 text-[10px] leading-tight ${sunday ? "text-muted" : "font-medium text-blue-700"}`}
         title={sunday ? `${publicHoliday.name} — Sunday public holidays are unpaid` : `${publicHoliday.name} — paid public holiday`}
       >
         <span>{sunday ? "Sunday · unpaid" : "Public holiday"}</span>
@@ -323,12 +323,12 @@ function AttendanceCell({
       disabled={readOnly}
       onClick={onEdit}
       className={`mx-auto flex min-h-8 w-full flex-col items-center justify-center rounded px-1 text-[10px] leading-tight ${
-        locked ? "text-muted-foreground" : record?.entryMode ? "text-foreground hover:bg-muted" : "text-muted-foreground hover:bg-muted"
+        locked ? "text-muted" : record?.entryMode ? "text-foreground hover:bg-surface-secondary" : "text-muted hover:bg-surface-secondary"
       } ${compact ? "min-h-5" : ""}`}
       title={locked ? "Salary paid — attendance locked" : compact ? "Switch to weekly view to edit attendance" : editable ? "Edit attendance" : readOnlyReason}
     >
       <span>{locked && <LockIcon className="mr-1 inline h-3 w-3" />}{summary}</span>
-      {detail && !compact && <span className={detail.startsWith("OT") ? "font-medium text-amber-700" : "text-muted-foreground"}>{detail}</span>}
+      {detail && !compact && <span className={detail.startsWith("OT") ? "font-medium text-amber-700" : "text-muted"}>{detail}</span>}
     </button>
   );
 }
@@ -384,20 +384,20 @@ function AttendanceCellEditor({
     <div className="min-w-36 space-y-1.5 rounded border bg-background p-2 text-left shadow-sm">
       <div className="grid grid-cols-2 gap-1">
         {(["HOURS", "TIME_RANGE"] as const).map((value) => (
-          <button key={value} type="button" onClick={() => setEntryMode(value)} className={`rounded border px-1 py-1 text-[9px] ${entryMode === value ? "border-primary bg-primary/10 font-semibold text-primary" : "text-muted-foreground"}`}>
+          <button key={value} type="button" onClick={() => setEntryMode(value)} className={`rounded border px-1 py-1 text-[9px] ${entryMode === value ? "border-accent bg-accent/10 font-semibold text-accent" : "text-muted"}`}>
             {value === "HOURS" ? "Hours" : "Start–End"}
           </button>
         ))}
       </div>
       {entryMode === "HOURS" ? (
-        <label className="block text-[9px] text-muted-foreground">
+        <label className="block text-[9px] text-muted">
           Hours worked, excluding lunch
           <input type="number" min="0" max="24" step="0.25" value={hours} onChange={(event) => setHours(event.target.value)} className="mt-0.5 h-7 w-full rounded border bg-background px-2 text-xs text-foreground" />
         </label>
       ) : (
         <div className="grid grid-cols-2 gap-1">
-          <label className="text-[9px] text-muted-foreground">Start<input aria-label="Start time" type="time" value={checkIn} onChange={(event) => setCheckIn(event.target.value)} className="mt-0.5 h-7 w-full rounded border bg-background px-1 text-[10px] text-foreground" /></label>
-          <label className="text-[9px] text-muted-foreground">End<input aria-label="End time" type="time" value={checkOut} onChange={(event) => setCheckOut(event.target.value)} className="mt-0.5 h-7 w-full rounded border bg-background px-1 text-[10px] text-foreground" /></label>
+          <label className="text-[9px] text-muted">Start<input aria-label="Start time" type="time" value={checkIn} onChange={(event) => setCheckIn(event.target.value)} className="mt-0.5 h-7 w-full rounded border bg-background px-1 text-[10px] text-foreground" /></label>
+          <label className="text-[9px] text-muted">End<input aria-label="End time" type="time" value={checkOut} onChange={(event) => setCheckOut(event.target.value)} className="mt-0.5 h-7 w-full rounded border bg-background px-1 text-[10px] text-foreground" /></label>
         </div>
       )}
       <p className="text-[9px] font-medium text-foreground">
@@ -409,8 +409,8 @@ function AttendanceCellEditor({
       </p>
       <input aria-label="Attendance note" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Note (optional)" className="h-7 w-full rounded border bg-background px-2 text-[10px]" />
       <div className="flex justify-end gap-1">
-        <button type="button" onClick={onCancel} className="rounded px-2 py-1 text-[10px] text-muted-foreground">Cancel</button>
-        <button type="button" disabled={!canSave || saving} onClick={save} className="rounded bg-primary px-2 py-1 text-[10px] text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save"}</button>
+        <button type="button" onClick={onCancel} className="rounded px-2 py-1 text-[10px] text-muted">Cancel</button>
+        <button type="button" disabled={!canSave || saving} onClick={save} className="rounded bg-accent px-2 py-1 text-[10px] text-accent-foreground disabled:opacity-50">{saving ? "Saving…" : "Save"}</button>
       </div>
     </div>
   );
@@ -579,30 +579,30 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
       />
 
       <WorkScheduleSettingsPanel isAdmin={isAdmin} />
-      {employeesError && <p className="text-sm text-destructive" role="alert">Could not load employees. <button className="underline" onClick={() => refetchEmployees()}>Retry</button></p>}
-      {attendanceError && <p className="text-sm text-destructive" role="alert">Could not load attendance. <button className="underline" onClick={() => refetchAttendance()}>Retry</button></p>}
-      {paymentsError && <p className="text-sm text-destructive" role="alert">Could not load salary payments, so paid attendance dates cannot be verified. <button className="underline" onClick={() => refetchPayments()}>Retry</button></p>}
-      {holidaysLoadError && <p className="text-sm text-destructive" role="alert">Could not load public holidays. <button className="underline" onClick={() => refetchHolidays()}>Retry</button></p>}
+      {employeesError && <p className="text-sm text-danger" role="alert">Could not load employees. <button className="underline" onClick={() => refetchEmployees()}>Retry</button></p>}
+      {attendanceError && <p className="text-sm text-danger" role="alert">Could not load attendance. <button className="underline" onClick={() => refetchAttendance()}>Retry</button></p>}
+      {paymentsError && <p className="text-sm text-danger" role="alert">Could not load salary payments, so paid attendance dates cannot be verified. <button className="underline" onClick={() => refetchPayments()}>Retry</button></p>}
+      {holidaysLoadError && <p className="text-sm text-danger" role="alert">Could not load public holidays. <button className="underline" onClick={() => refetchHolidays()}>Retry</button></p>}
       {holidaysLoadError && (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="text-xs text-danger" role="alert">
           Could not load public holidays. Attendance on a configured holiday will be rejected until this is resolved.
         </p>
       )}
 
-      {mode === "monthly" && <p className="text-xs text-muted-foreground">Month view is a summary. Switch to weekly view to enter or edit hours.</p>}
+      {mode === "monthly" && <p className="text-xs text-muted">Month view is a summary. Switch to weekly view to enter or edit hours.</p>}
 
       {/* ── Grid ── */}
       {isLoading ? (
-        <Card><CardContent className="py-10 text-center text-muted-foreground text-sm animate-pulse">Loading…</CardContent></Card>
+        <Card><CardContent className="py-10 text-center text-muted text-sm animate-pulse">Loading…</CardContent></Card>
       ) : employeesError ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-            <p className="text-sm text-destructive" role="alert">Could not load employees for attendance.</p>
+            <p className="text-sm text-danger" role="alert">Could not load employees for attendance.</p>
             <Button size="sm" variant="outline" onClick={() => refetchEmployees()}>Retry</Button>
           </CardContent>
         </Card>
       ) : employees.length === 0 ? (
-        <Card><CardContent className="py-10 text-center text-muted-foreground text-sm">No active employees found.</CardContent></Card>
+        <Card><CardContent className="py-10 text-center text-muted text-sm">No active employees found.</CardContent></Card>
       ) : (
         <Card>
           <CardContent className="p-0">
@@ -613,14 +613,14 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
               tableClassName="w-full border-collapse text-sm"
               scrollClassName="overflow-x-auto"
               rowClassName={(_employee, index) =>
-                `border-b last:border-b-0 ${index % 2 === 0 ? "bg-background" : "bg-muted/20"}`
+                `border-b last:border-b-0 ${index % 2 === 0 ? "bg-background" : "bg-surface-secondary/20"}`
               }
               columns={[
                 {
                   id: "employee",
                   header: "Employee",
                   isRowHeader: true,
-                  headerClassName: "sticky left-0 z-10 border-r bg-muted/40 px-3 py-2 text-left",
+                  headerClassName: "sticky left-0 z-10 border-r bg-surface-secondary/40 px-3 py-2 text-left",
                   headerStyle: { minWidth: mode === "weekly" ? "9rem" : "7rem" },
                   cellClassName: "sticky left-0 z-10 border-r px-3 py-2",
                   cellStyle: { minWidth: mode === "weekly" ? "9rem" : "7rem" },
@@ -628,12 +628,12 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
                     <>
                       <Link
                         href={`/dashboard/employees/${employee.id}`}
-                        className="block truncate font-medium transition-colors hover:text-primary"
+                        className="block truncate font-medium transition-colors hover:text-accent"
                         style={{ maxWidth: mode === "weekly" ? "8rem" : "6.5rem" }}
                       >
                         {employee.name}
                       </Link>
-                      <p className="max-w-[8rem] truncate text-[10px] text-muted-foreground">{employee.jobRole}</p>
+                      <p className="max-w-[8rem] truncate text-[10px] text-muted">{employee.jobRole}</p>
                     </>
                   ),
                 },
@@ -651,7 +651,7 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
                         </div>
                       </>
                     ),
-                    headerClassName: `border-r py-2 text-center font-medium ${isToday ? "bg-primary/5 text-primary" : isSunday ? "bg-blue-50/50 text-blue-600" : "text-muted-foreground"}`,
+                    headerClassName: `border-r py-2 text-center font-medium ${isToday ? "bg-accent/5 text-accent" : isSunday ? "bg-blue-50/50 text-blue-600" : "text-muted"}`,
                     headerStyle: {
                       minWidth: mode === "weekly" ? "7rem" : "2.2rem",
                       padding: mode === "weekly" ? "0.5rem 0.25rem" : "0.5rem 0.1rem",
@@ -659,7 +659,7 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
                     cellClassName: (employee) => {
                       const locked = isLocked(employee.id, ymd);
                       const employed = isEmployedOnDate(employee.employmentPeriods ?? [], ymd);
-                      return `border-r text-center ${!employed ? "bg-muted/40" : locked ? "bg-muted/60" : isToday ? "bg-primary/5" : isSunday ? "bg-blue-50/30" : ""}`;
+                      return `border-r text-center ${!employed ? "bg-surface-secondary/40" : locked ? "bg-surface-secondary/60" : isToday ? "bg-accent/5" : isSunday ? "bg-blue-50/30" : ""}`;
                     },
                     cellStyle: {
                       padding: mode === "weekly" ? "0.375rem 0.25rem" : "0.25rem 0.1rem",
@@ -699,8 +699,8 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
       )}
 
       {/* ── Legend ── */}
-      {saveMutation.isError && <p className="text-xs text-destructive">{saveMutation.error.message}</p>}
-      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground items-center">
+      {saveMutation.isError && <p className="text-xs text-danger">{saveMutation.error.message}</p>}
+      <div className="flex flex-wrap gap-3 text-xs text-muted items-center">
         <span className="font-medium text-foreground">{mode === "weekly" ? "Select a day to enter hours:" : "Recorded hours and day status"}</span>
         <span>Worked hours exclude unpaid break</span>
         <span>OT is paid at the normal hourly rate</span>

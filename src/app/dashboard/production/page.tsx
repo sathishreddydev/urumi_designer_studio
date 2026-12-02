@@ -137,8 +137,8 @@ export default function ProductionPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-64 animate-pulse rounded bg-muted" />
-        <div className="h-40 animate-pulse rounded bg-muted" />
+        <div className="h-8 w-64 animate-pulse rounded bg-surface-secondary" />
+        <div className="h-40 animate-pulse rounded bg-surface-secondary" />
       </div>
     );
   }
@@ -194,7 +194,7 @@ export default function ProductionPage() {
           <div className="shrink-0">
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">{role === "MASTER" ? "My Production Cards" : "Production"}
             </h1>
-            <p className="text-xs text-muted-foreground">{outfits.length} outfit(s)</p>
+            <p className="text-xs text-muted">{outfits.length} outfit(s)</p>
           </div>
 
 
@@ -227,12 +227,12 @@ export default function ProductionPage() {
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-64 rounded-xl p-2">
                     <div className="flex items-center justify-between px-2 py-1.5">
-                      <p className="text-xs font-semibold text-muted-foreground">{group.label}</p>
+                      <p className="text-xs font-semibold text-muted">{group.label}</p>
                       {selectedCount > 0 && (
                         <button
                           type="button"
                           onClick={() => clearStatusGroup(group.statuses)}
-                          className="text-xs text-muted-foreground underline underline-offset-2"
+                          className="text-xs text-muted underline underline-offset-2"
                         >
                           Clear
                         </button>
@@ -241,7 +241,7 @@ export default function ProductionPage() {
                     {group.statuses.map((status) => (
                       <label
                         key={status}
-                        className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+                        className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-secondary"
                       >
                         <Checkbox
                           checked={selectedStatuses.includes(status)}
@@ -259,7 +259,7 @@ export default function ProductionPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="shrink-0 text-xs text-muted-foreground underline underline-offset-2"
+                className="shrink-0 text-xs text-muted underline underline-offset-2"
               >
                 Clear filters
               </button>
@@ -272,20 +272,20 @@ export default function ProductionPage() {
 
       {outfits.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <CardContent className="py-12 text-center text-sm text-muted">
             {role === "MASTER" ? "No assigned outfits in production" : "No outfits in production"}
           </CardContent>
         </Card>
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-lg border bg-card overflow-x-auto">
+          <div className="hidden md:block rounded-lg border bg-surface overflow-x-auto">
             <DataTable<any>
               ariaLabel="Production outfits"
               rows={outfits}
               getRowKey={(outfit) => outfit.id}
               tableClassName="min-w-[520px] text-xs"
-              rowClassName="hover:bg-muted/30"
+              rowClassName="hover:bg-surface-secondary/30"
               columns={[
                 {
                   id: "outfit",
@@ -314,13 +314,13 @@ export default function ProductionPage() {
                 {
                   id: "customer",
                   header: "Customer",
-                  cellClassName: "whitespace-nowrap text-muted-foreground",
+                  cellClassName: "whitespace-nowrap text-muted",
                   renderCell: (outfit) => outfit.customerName || "—",
                 },
                 {
                   id: "type",
                   header: "Type",
-                  cellClassName: "whitespace-nowrap text-muted-foreground",
+                  cellClassName: "whitespace-nowrap text-muted",
                   renderCell: (outfit) => (
                     <>
                       {outfit.type}
@@ -340,7 +340,7 @@ export default function ProductionPage() {
                           setViewerIndex(0);
                           setViewerOpen(true);
                         }}
-                        className="relative block h-10 w-10 shrink-0 overflow-hidden rounded border border-border bg-muted transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="relative block h-10 w-10 shrink-0 overflow-hidden rounded border border-border bg-surface-secondary transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       >
                         <img src={outfit.customerMaterialImageUrl} alt="Material" className="h-full w-full object-cover" />
                         {outfit.customerMaterialImages?.length > 1 && (
@@ -350,8 +350,8 @@ export default function ProductionPage() {
                         )}
                       </button>
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-muted/40">
-                        <ImageOff className="h-3.5 w-3.5 text-muted-foreground/50" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-surface-secondary/40">
+                        <ImageOff className="h-3.5 w-3.5 text-muted/50" />
                       </div>
                     )
                   ),
@@ -375,7 +375,7 @@ export default function ProductionPage() {
                   renderCell: (outfit) => {
                     const isUrgent = outfit.deliveryDate && new Date(outfit.deliveryDate) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
                     return (
-                      <span className={isUrgent ? "text-xs font-medium text-red-600" : "text-xs text-muted-foreground"}>
+                      <span className={isUrgent ? "text-xs font-medium text-red-600" : "text-xs text-muted"}>
                         {formatDate(outfit.deliveryDate)}
                         {isUrgent && <AlertTriangle className="ml-1 inline h-3 w-3" />}
                       </span>
@@ -407,7 +407,7 @@ export default function ProductionPage() {
                         />
                       </div>
                     ) : outfit.status === "MAGGAM_REVIEW" && role === "MASTER" ? (
-                      <Badge variant="outline" className="whitespace-nowrap text-xs text-muted-foreground">Awaiting designer review</Badge>
+                      <Badge variant="outline" className="whitespace-nowrap text-xs text-muted">Awaiting designer review</Badge>
                     ) : null;
                   },
                 },
@@ -422,12 +422,12 @@ export default function ProductionPage() {
               const isUrgent = outfit.deliveryDate && new Date(outfit.deliveryDate) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
 
               return (
-                <div key={outfit.id} className="rounded-xl border bg-card shadow-sm p-4 space-y-3">
+                <div key={outfit.id} className="rounded-xl border bg-surface shadow-sm p-4 space-y-3">
                   {/* Top: name + badges */}
                   <div className="flex items-start justify-between gap-2">
                     <Link href={`/dashboard/outfits/${outfit.id}?from=production&returnTo=${encodeURIComponent(buildReturnUrl())}`} className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <Shirt className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <Shirt className="h-3.5 w-3.5 text-accent shrink-0" />
                         <p className="font-medium text-sm truncate">{outfit.name}</p>
                         {outfit.priority > 0 && (() => {
                           const opt = getPriorityOption(outfit.priority);
@@ -438,11 +438,11 @@ export default function ProductionPage() {
                           );
                         })()}
                       </div>
-                      <p className="text-xs text-muted-foreground ml-5">
+                      <p className="text-xs text-muted ml-5">
                         {outfit.type}{outfit.maggamRequired && " · Maggam"}
                       </p>
                       {outfit.customerName && (
-                        <p className="text-xs text-muted-foreground ml-5 font-medium">
+                        <p className="text-xs text-muted ml-5 font-medium">
                           {outfit.customerName}
                         </p>
                       )}
@@ -460,7 +460,7 @@ export default function ProductionPage() {
                             setViewerIndex(0);
                             setViewerOpen(true);
                           }}
-                          className="relative mt-1 block h-10 w-10 overflow-hidden rounded border border-border bg-muted hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          className="relative mt-1 block h-10 w-10 overflow-hidden rounded border border-border bg-surface-secondary hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                         >
                           <img src={outfit.customerMaterialImageUrl} alt="Material" className="h-full w-full object-cover" />
                           {outfit.customerMaterialImages?.length > 1 && (
@@ -470,8 +470,8 @@ export default function ProductionPage() {
                           )}
                         </button>
                       ) : (
-                        <div className="mt-1 flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-muted/40">
-                          <ImageOff className="h-3.5 w-3.5 text-muted-foreground/50" />
+                        <div className="mt-1 flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-surface-secondary/40">
+                          <ImageOff className="h-3.5 w-3.5 text-muted/50" />
                         </div>
                       )}
                     </div>
@@ -481,7 +481,7 @@ export default function ProductionPage() {
                   {outfit.deliveryDate && (
                     <div className="flex items-center gap-1 text-xs ml-5">
                       <Calendar className="h-3 w-3 shrink-0" />
-                      <span className={isUrgent ? "text-red-600 font-medium" : "text-muted-foreground"}>
+                      <span className={isUrgent ? "text-red-600 font-medium" : "text-muted"}>
                         {formatDate(outfit.deliveryDate)}{isUrgent && " ⚠"}
                       </span>
                     </div>
@@ -503,7 +503,7 @@ export default function ProductionPage() {
                       tooltipSide="top"
                     />
                   ) : outfit.status === "MAGGAM_REVIEW" && role === "MASTER" ? (
-                    <p className="text-xs text-muted-foreground ml-5 italic">Awaiting designer review</p>
+                    <p className="text-xs text-muted ml-5 italic">Awaiting designer review</p>
                   ) : null}
                 </div>
               );

@@ -46,7 +46,7 @@ export function OutfitAddOnsEditor({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <Label className="text-xs font-semibold flex items-center gap-1.5">
-          <Plus className="h-3.5 w-3.5 text-primary" />
+          <Plus className="h-3.5 w-3.5 text-accent" />
           Add-ons (Sourced Items)
         </Label>
         {!disabled && (
@@ -61,7 +61,7 @@ export function OutfitAddOnsEditor({
           </Button>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         Items sourced externally (e.g., dupatta) with separate pricing
       </p>
 

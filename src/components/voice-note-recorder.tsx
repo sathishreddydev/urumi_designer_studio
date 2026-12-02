@@ -179,27 +179,27 @@ export function VoiceNoteRecorder({
       {notes.length > 0 && (
         <div className="space-y-1.5">
           {notes.map((note, i) => (
-            <div key={note.id} className="flex items-center gap-2 rounded-md border bg-muted/30 px-2.5 py-1.5">
+            <div key={note.id} className="flex items-center gap-2 rounded-md border bg-surface-secondary/30 px-2.5 py-1.5">
               <audio ref={(el) => { audioRefs.current[note.id] = el; }} src={note.url} preload="none" />
 
               <button
                 type="button"
                 onClick={() => togglePlay(note)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground hover:bg-accent/90 transition-colors"
               >
                 {playingId === note.id ? <Square className="h-3 w-3" /> : <Play className="h-3 w-3 ml-0.5" />}
               </button>
 
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-medium truncate">Note {i + 1}</p>
-                <p className="text-[10px] text-muted-foreground">{formatDate(note.createdAt)}</p>
+                <p className="text-[10px] text-muted">{formatDate(note.createdAt)}</p>
               </div>
 
               {canRecord && (
                 <button
                   type="button"
                   onClick={() => onDelete(note.id)}
-                  className="text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                  className="text-muted hover:text-danger transition-colors shrink-0"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
@@ -213,18 +213,18 @@ export function VoiceNoteRecorder({
       {recording && (
         <div className={`flex items-center gap-2.5 rounded-lg border px-3 py-2 transition-colors ${
           paused
-            ? "bg-muted/40 border-muted"
+            ? "bg-surface-secondary/40 border-surface-secondary"
             : "bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800"
         }`}>
           <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${
             paused ? "bg-slate-400" : "bg-rose-500 animate-pulse"
           }`} />
           <span className={`text-[12px] font-medium ${
-            paused ? "text-muted-foreground" : "text-rose-600 dark:text-rose-400"
+            paused ? "text-muted" : "text-rose-600 dark:text-rose-400"
           }`}>
             {paused ? "Paused" : "Recording"}
           </span>
-          <span className="ml-auto text-xs tabular-nums font-mono text-muted-foreground">
+          <span className="ml-auto text-xs tabular-nums font-mono text-muted">
             {formatDuration(recordingSeconds)}
           </span>
         </div>
@@ -259,7 +259,7 @@ export function VoiceNoteRecorder({
               onClick={paused ? resumeRecording : pauseRecording}
             >
               {paused
-                ? <><Mic className="h-3.5 w-3.5 text-primary" /> Resume</>
+                ? <><Mic className="h-3.5 w-3.5 text-accent" /> Resume</>
                 : <><Pause className="h-3.5 w-3.5" /> Pause</>}
             </Button>
           )}
@@ -269,7 +269,7 @@ export function VoiceNoteRecorder({
               type="button"
               size="sm"
               variant="ghost"
-              className="gap-1.5 h-8 text-muted-foreground hover:text-destructive"
+              className="gap-1.5 h-8 text-muted hover:text-danger"
               onClick={cancelRecording}
             >
               Cancel

@@ -64,9 +64,9 @@ export function PortalReferenceCard({
   }
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md">
+    <div className="group relative flex flex-col overflow-hidden rounded-xl border bg-surface shadow-sm transition-shadow hover:shadow-md">
       <div
-        className="relative aspect-[4/5] cursor-pointer overflow-hidden bg-muted"
+        className="relative aspect-[4/5] cursor-pointer overflow-hidden bg-surface-secondary"
         onClick={onImageClick}
       >
         <img
@@ -94,7 +94,7 @@ export function PortalReferenceCard({
         {feedback && canApprove && (
           <div
             className={`absolute top-1.5 right-1.5 rounded-full p-1 shadow-md ${
-              feedback === "approved" ? "bg-green-600" : "bg-destructive"
+              feedback === "approved" ? "bg-green-600" : "bg-danger"
             }`}
           >
             {feedback === "approved" ? (
@@ -109,14 +109,14 @@ export function PortalReferenceCard({
       {reference.type !== "FABRIC" && canApprove && !feedback && (
         <div className="grid grid-cols-2 gap-px bg-border text-[11px]">
           <button
-            className="bg-card hover:bg-green-50 text-green-700 py-1.5 font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
+            className="bg-surface hover:bg-green-50 text-green-700 py-1.5 font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
             onClick={() => handleFeedback("approved")}
             disabled={loading}
           >
             Approve
           </button>
           <button
-            className="bg-card hover:bg-red-50 text-destructive py-1.5 font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
+            className="bg-surface hover:bg-red-50 text-danger py-1.5 font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
             onClick={() => handleFeedback("rejected")}
             disabled={loading}
           >
@@ -132,7 +132,7 @@ export function PortalReferenceCard({
       {feedback && canApprove && reference.type !== "FABRIC" && (
         <div
           className={`py-1 text-center text-[10px] font-semibold text-white ${
-            feedback === "approved" ? "bg-green-600" : "bg-destructive"
+            feedback === "approved" ? "bg-green-600" : "bg-danger"
           }`}
         >
           {feedback === "approved" ? "Approved" : "Rejected"}
@@ -243,7 +243,7 @@ export function InlinePhotoStrip({
               setViewerIndex(MAX_VISIBLE);
               setViewerOpen(true);
             }}
-            className="h-14 w-14 rounded-lg border bg-muted flex items-center justify-center text-xs font-semibold text-muted-foreground hover:bg-muted/80 transition-colors shrink-0"
+            className="h-14 w-14 rounded-lg border bg-surface-secondary flex items-center justify-center text-xs font-semibold text-muted hover:bg-surface-secondary/80 transition-colors shrink-0"
           >
             +{overflow}
           </button>
@@ -299,7 +299,7 @@ function DesktopRefThumb({
   return (
     <div className="group relative shrink-0">
       <div
-        className="h-14 w-14 rounded-lg overflow-hidden border cursor-pointer bg-muted relative"
+        className="h-14 w-14 rounded-lg overflow-hidden border cursor-pointer bg-surface-secondary relative"
         onClick={onClick}
       >
         <img
@@ -369,7 +369,7 @@ export function MobilePhotoStrip({
               setViewerIndex(i);
               setViewerOpen(true);
             }}
-            className="h-14 w-14 rounded-lg overflow-hidden border bg-muted shrink-0"
+            className="h-14 w-14 rounded-lg overflow-hidden border bg-surface-secondary shrink-0"
           >
             <img src={ref.url} alt="" className="h-full w-full object-cover" />
           </button>
@@ -380,7 +380,7 @@ export function MobilePhotoStrip({
               setViewerIndex(MAX_VISIBLE);
               setViewerOpen(true);
             }}
-            className="h-14 w-14 rounded-lg border bg-muted flex items-center justify-center text-xs font-semibold text-muted-foreground shrink-0"
+            className="h-14 w-14 rounded-lg border bg-surface-secondary flex items-center justify-center text-xs font-semibold text-muted shrink-0"
           >
             +{overflow}
           </button>

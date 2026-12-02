@@ -62,13 +62,13 @@ export function DataTable<T>({
     <Table className={cn("w-full", className)}>
       <TableScrollContainer className={cn("w-full overflow-x-auto", scrollClassName)}>
         <TableContent aria-label={ariaLabel} className={cn("w-full text-sm", tableClassName)}>
-          <TableHeader columns={columns} className="bg-muted/50">
+          <TableHeader columns={columns} className="bg-surface-secondary/50">
             {(column) => (
               <TableHead
                 id={column.id}
                 isRowHeader={column.isRowHeader}
                 className={cn(
-                  "whitespace-nowrap px-4 py-3 text-left font-semibold text-muted-foreground",
+                  "whitespace-nowrap px-4 py-3 text-left font-semibold text-muted",
                   column.headerClassName
                 )}
                 style={column.headerStyle}

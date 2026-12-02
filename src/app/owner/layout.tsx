@@ -41,12 +41,12 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="flex h-screen overflow-hidden" style={{ height: "100dvh" }}>
-      <div className="fixed left-0 right-0 top-0 z-50 flex h-14 items-center border-b bg-card px-3 lg:hidden">
+      <div className="fixed left-0 right-0 top-0 z-50 flex h-14 items-center border-b bg-surface px-3 lg:hidden">
         <Button variant="ghost" size="icon" onClick={() => setOpen(true)} aria-label="Open owner menu">
           <Menu className="h-5 w-5" />
         </Button>
         <div className="ml-2 flex items-center gap-2">
-          <Building2 className="h-5 w-5 text-primary" />
+          <Building2 className="h-5 w-5 text-accent" />
           <span className="font-bold">Owner dashboard</span>
         </div>
       </div>
@@ -62,18 +62,18 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
 
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card transition-transform duration-200 lg:relative lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-surface transition-transform duration-200 lg:relative lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
         <div className="flex h-14 items-center justify-between border-b px-4 lg:h-16 lg:px-6">
           <Link href="/owner" className="flex items-center gap-2" onClick={() => setOpen(false)}>
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-accent-foreground">
               <Building2 className="h-5 w-5" />
             </div>
             <div>
               <p className="text-sm font-bold leading-tight">Owner dashboard</p>
-              <p className="text-xs text-muted-foreground">Studio management</p>
+              <p className="text-xs text-muted">Studio management</p>
             </div>
           </Link>
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(false)} aria-label="Close owner menu">
@@ -95,7 +95,7 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
                 onClick={() => setOpen(false)}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
-                  active ? "bg-accent text-accent-foreground" : "text-muted-foreground"
+                  active ? "bg-accent text-accent-foreground" : "text-muted"
                 )}
               >
                 <Icon className="h-5 w-5 shrink-0" />

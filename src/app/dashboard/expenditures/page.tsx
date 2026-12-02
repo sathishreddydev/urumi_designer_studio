@@ -155,7 +155,7 @@ export default function ExpendituresPage() {
     return (
       <div className="flex h-96 items-center justify-center">
         <div className="text-center">
-          <div className="animate-pulse text-muted-foreground">Loading...</div>
+          <div className="animate-pulse text-muted">Loading...</div>
         </div>
       </div>
     );
@@ -168,13 +168,13 @@ export default function ExpendituresPage() {
         <Card className="w-full max-w-md">
           <CardContent className="pt-6 text-center space-y-4">
             <div className="flex justify-center">
-              <div className="h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center">
-                <ShieldAlert className="h-6 w-6 text-destructive" />
+              <div className="h-12 w-12 rounded-full bg-danger/10 flex items-center justify-center">
+                <ShieldAlert className="h-6 w-6 text-danger" />
               </div>
             </div>
             <div>
               <h3 className="font-semibold text-lg">Access Denied</h3>
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-muted mt-2">
                 Only administrators can access expenditure management.
               </p>
             </div>
@@ -347,7 +347,7 @@ function ExpendituresContent() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Expenditures</h1>
-          <p className="text-xs text-muted-foreground">Track store expenses — rent, materials &amp; more</p>
+          <p className="text-xs text-muted">Track store expenses — rent, materials &amp; more</p>
         </div>
         <Button
           className="w-full sm:w-auto"
@@ -380,7 +380,7 @@ function ExpendituresContent() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-date">Date <span className="text-destructive">*</span></Label>
+                <Label htmlFor="expenditure-date">Date <span className="text-danger">*</span></Label>
                 <Input
                   id="expenditure-date"
                   type="date"
@@ -390,7 +390,7 @@ function ExpendituresContent() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-category">Category <span className="text-destructive">*</span></Label>
+                <Label htmlFor="expenditure-category">Category <span className="text-danger">*</span></Label>
                 <Select
                   value={form.category}
                   onValueChange={(category) => setForm({
@@ -410,7 +410,7 @@ function ExpendituresContent() {
               </div>
               {form.category === "MISCELLANEOUS" && (
                 <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="expenditure-custom-category">Expense type <span className="text-muted-foreground">(optional)</span></Label>
+                  <Label htmlFor="expenditure-custom-category">Expense type <span className="text-muted">(optional)</span></Label>
                   <Input
                     id="expenditure-custom-category"
                     value={form.customCategory}
@@ -421,7 +421,7 @@ function ExpendituresContent() {
                 </div>
               )}
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="expenditure-description">Description <span className="text-destructive">*</span></Label>
+                <Label htmlFor="expenditure-description">Description <span className="text-danger">*</span></Label>
                 <Input
                   id="expenditure-description"
                   required
@@ -432,7 +432,7 @@ function ExpendituresContent() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-amount">Amount (₹) <span className="text-destructive">*</span></Label>
+                <Label htmlFor="expenditure-amount">Amount (₹) <span className="text-danger">*</span></Label>
                 <Input
                   id="expenditure-amount"
                   type="number"
@@ -460,7 +460,7 @@ function ExpendituresContent() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-vendor">Vendor / paid to <span className="text-muted-foreground">(optional)</span></Label>
+                <Label htmlFor="expenditure-vendor">Vendor / paid to <span className="text-muted">(optional)</span></Label>
                 <Input
                   id="expenditure-vendor"
                   maxLength={150}
@@ -470,7 +470,7 @@ function ExpendituresContent() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-notes">Notes <span className="text-muted-foreground">(optional)</span></Label>
+                <Label htmlFor="expenditure-notes">Notes <span className="text-muted">(optional)</span></Label>
                 <Textarea
                   id="expenditure-notes"
                   className="min-h-10"
@@ -482,7 +482,7 @@ function ExpendituresContent() {
               </div>
             </div>
             {saveMutation.error && (
-              <p className="text-sm text-destructive" role="alert">{saveMutation.error.message}</p>
+              <p className="text-sm text-danger" role="alert">{saveMutation.error.message}</p>
             )}
             <DialogFooter>
               <Button type="button" variant="outline" onClick={cancelForm} disabled={saveMutation.isPending}>
@@ -537,15 +537,15 @@ function ExpendituresContent() {
             <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                  <p className="text-xs text-muted uppercase tracking-wide">
                     {selectedCategory ? `${selectedCategory.label} total` : "Total this month"}
                   </p>
                   <p className="text-2xl font-bold">₹{totalAmount.toLocaleString("en-IN")}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-muted">
                     {data?.total ?? 0} {data?.total === 1 ? "expense" : "expenses"} in {monthLabel}
                   </p>
                 </div>
-                <TrendingDown className="h-8 w-8 text-destructive/50" />
+                <TrendingDown className="h-8 w-8 text-danger/50" />
               </div>
             </CardContent>
           </Card>
@@ -562,14 +562,14 @@ function ExpendituresContent() {
                     <button
                       type="button"
                       key={item.category}
-                      className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       aria-label={`Filter by ${label}, total ₹${Number(item.total).toLocaleString("en-IN")}`}
                       onClick={() => {
                         setFilterCat(item.category);
                         syncToUrl({ cat: item.category });
                       }}
                     >
-                      <Card className="h-full transition-colors hover:border-primary/40">
+                      <Card className="h-full transition-colors hover:border-accent/40">
                         <CardContent className="p-3">
                           <Badge className={`mb-1 text-xs ${CATEGORY_COLORS[item.category]}`}>{label}</Badge>
                           <p className="font-semibold text-sm">₹{Number(item.total).toLocaleString("en-IN")}</p>
@@ -589,7 +589,7 @@ function ExpendituresContent() {
           type="button"
           aria-pressed={filterCat === "ALL"}
           onClick={() => { setFilterCat("ALL"); syncToUrl({ cat: "ALL" }); }}
-          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${filterCat === "ALL" ? "bg-primary text-primary-foreground border-transparent" : "border-border hover:border-primary/40"}`}
+          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${filterCat === "ALL" ? "bg-accent text-accent-foreground border-transparent" : "border-border hover:border-accent/40"}`}
         >
           All
         </button>
@@ -601,8 +601,8 @@ function ExpendituresContent() {
             onClick={() => { const v = filterCat === c.value ? "ALL" : c.value; setFilterCat(v); syncToUrl({ cat: v }); }}
             className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               filterCat === c.value
-                ? "bg-primary text-primary-foreground border-transparent"
-                : "border-border hover:border-primary/40"
+                ? "bg-accent text-accent-foreground border-transparent"
+                : "border-border hover:border-accent/40"
             }`}
           >
             {c.label}
@@ -614,8 +614,8 @@ function ExpendituresContent() {
       {error ? (
         <Card>
           <CardContent className="py-12 text-center">
-            <p className="text-destructive font-medium mb-2">Error loading expenditures</p>
-            <p className="text-sm text-muted-foreground">{error instanceof Error ? error.message : "Unknown error"}</p>
+            <p className="text-danger font-medium mb-2">Error loading expenditures</p>
+            <p className="text-sm text-muted">{error instanceof Error ? error.message : "Unknown error"}</p>
             <Button className="mt-4" variant="outline" onClick={() => refetch()}>
               Try again
             </Button>
@@ -630,13 +630,13 @@ function ExpendituresContent() {
       ) : expenditures.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center py-12 text-center">
-            <div className="mb-3 rounded-full bg-muted p-3">
-              <ReceiptText className="h-6 w-6 text-muted-foreground" />
+            <div className="mb-3 rounded-full bg-surface-secondary p-3">
+              <ReceiptText className="h-6 w-6 text-muted" />
             </div>
             <p className="font-medium">
               {filterCat === "ALL" ? "No expenses recorded yet" : `No ${selectedCategory?.label.toLowerCase()} expenses`}
             </p>
-            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+            <p className="mt-1 max-w-sm text-sm text-muted">
               {filterCat === "ALL"
                 ? `There are no expenditures for ${monthLabel}. Add an expense to start tracking your store costs.`
                 : `There are no ${selectedCategory?.label.toLowerCase()} expenses for ${monthLabel}. Try another category or clear the filter.`}
@@ -671,12 +671,12 @@ function ExpendituresContent() {
                         </Badge>
                         <p className="font-medium text-sm break-words">{exp.description}</p>
                       </div>
-                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
                         <span>{formatDate(exp.date)}</span>
                         <span>{METHODS.find((method) => method.value === exp.method)?.label ?? exp.method}</span>
                         {exp.vendor && <span>Paid to {exp.vendor}</span>}
                       </div>
-                      {exp.notes && <p className="mt-1 break-words text-xs text-muted-foreground">{exp.notes}</p>}
+                      {exp.notes && <p className="mt-1 break-words text-xs text-muted">{exp.notes}</p>}
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <span className="font-semibold text-sm">₹{Number(exp.amount).toLocaleString("en-IN")}</span>
@@ -684,7 +684,7 @@ function ExpendituresContent() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                          className="h-8 w-8 text-muted hover:text-foreground"
                           aria-label={`Edit ${exp.description}`}
                           onClick={() => openEdit(exp)}
                         >
@@ -693,7 +693,7 @@ function ExpendituresContent() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          className="h-8 w-8 text-muted hover:text-danger"
                           aria-label={`Delete ${exp.description}`}
                           onClick={() => {
                             deleteMutation.reset();
@@ -724,12 +724,12 @@ function ExpendituresContent() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           {deleteMutation.error && (
-            <p className="text-sm text-destructive" role="alert">{deleteMutation.error.message}</p>
+            <p className="text-sm text-danger" role="alert">{deleteMutation.error.message}</p>
           )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground"
+              className="bg-danger text-danger-foreground"
               disabled={deleteMutation.isPending}
               onClick={(event) => {
                 event.preventDefault();

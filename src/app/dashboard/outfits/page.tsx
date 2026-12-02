@@ -176,9 +176,9 @@ export default function OutfitsPage() {
       </PopoverTrigger>
       <PopoverContent align="end" className="max-h-[min(50vh,18rem)] w-64 overflow-y-auto rounded-xl p-2">
         <div className="flex items-center justify-between px-2 py-1.5">
-          <p className="text-xs font-semibold text-muted-foreground">Filter by status</p>
+          <p className="text-xs font-semibold text-muted">Filter by status</p>
           {selectedStatuses.length > 0 && (
-            <button type="button" onClick={clearStatus} className="text-xs text-muted-foreground underline underline-offset-2">
+            <button type="button" onClick={clearStatus} className="text-xs text-muted underline underline-offset-2">
               Clear
             </button>
           )}
@@ -186,7 +186,7 @@ export default function OutfitsPage() {
         {ALL_OUTFIT_STATUSES.map((outfitStatus) => (
           <label
             key={outfitStatus}
-            className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+            className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-secondary"
           >
             <Checkbox
               checked={selectedStatuses.includes(outfitStatus)}
@@ -205,7 +205,7 @@ export default function OutfitsPage() {
         <div className="flex items-center justify-between gap-5">
           <div className="shrink-0">
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">Outfits</h1>
-            <p className="text-xs text-muted-foreground">{total} total</p>
+            <p className="text-xs text-muted">{total} total</p>
           </div>
 
 
@@ -266,7 +266,7 @@ export default function OutfitsPage() {
             </Popover>
             {statusFilter}
             {hasFilters && (
-              <button onClick={clearAll} className="text-xs text-muted-foreground underline underline-offset-2">
+              <button onClick={clearAll} className="text-xs text-muted underline underline-offset-2">
                 Clear filters
               </button>
             )}
@@ -278,12 +278,12 @@ export default function OutfitsPage() {
       {isLoading ? (
         <div className="space-y-2">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-14 animate-pulse rounded-lg bg-muted" />
+            <div key={i} className="h-14 animate-pulse rounded-lg bg-surface-secondary" />
           ))}
         </div>
       ) : outfits.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <CardContent className="py-12 text-center text-sm text-muted">
             {hasFilters ? "No outfits match your filters" : "No outfits found"}
           </CardContent>
         </Card>

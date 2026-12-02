@@ -115,7 +115,7 @@ export function AdvancesTab() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-muted">
             {filteredStats.filter((s) => s.outstanding > 0).length} employees with outstanding advances
           </p>
         </div>
@@ -135,7 +135,7 @@ export function AdvancesTab() {
         </div>
       ) : employeesError || advancesError ? (
         <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-8 text-center text-sm text-destructive" role="alert">
+          <CardContent className="flex flex-col items-center gap-3 py-8 text-center text-sm text-danger" role="alert">
             Could not load employee or advance data. Please try again.
             <Button
               size="sm"
@@ -151,7 +151,7 @@ export function AdvancesTab() {
         </Card>
       ) : filteredStats.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
+          <CardContent className="py-12 text-center text-muted">
             No advances issued yet.
           </CardContent>
         </Card>
@@ -242,7 +242,7 @@ function EmployeeAdvanceAccordion({
           </div>
           <div>
             <p className="font-semibold text-sm leading-tight">{emp.name}</p>
-            <p className="text-xs text-muted-foreground">{emp.jobRole}</p>
+            <p className="text-xs text-muted">{emp.jobRole}</p>
           </div>
         </div>
 
@@ -252,7 +252,7 @@ function EmployeeAdvanceAccordion({
               <p className="text-sm font-bold text-orange-600">
                 ₹{outstanding.toLocaleString("en-IN")}
               </p>
-              <p className="text-[10px] text-muted-foreground">outstanding</p>
+              <p className="text-[10px] text-muted">outstanding</p>
             </div>
           ) : (
             <Badge className="bg-green-100 text-green-700 text-xs">
@@ -261,7 +261,7 @@ function EmployeeAdvanceAccordion({
             </Badge>
           )}
           <ChevronDown
-            className={`h-4 w-4 text-muted-foreground transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+            className={`h-4 w-4 text-muted transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           />
         </div>
       </button>
@@ -270,13 +270,13 @@ function EmployeeAdvanceAccordion({
       {open && (
         <CardContent className="pt-0 pb-4 space-y-3 border-t">
           {/* Stats row */}
-          <div className="flex gap-4 text-xs text-muted-foreground pt-3">
+          <div className="flex gap-4 text-xs text-muted pt-3">
             <span>Issued: ₹{totalIssued.toLocaleString("en-IN")}</span>
             <span>Recovered: ₹{totalRecovered.toLocaleString("en-IN")}</span>
             <span>{advances.length} advance{advances.length !== 1 ? "s" : ""}</span>
             <Link
               href={`/dashboard/employees/${emp.id}`}
-              className="ml-auto text-primary hover:underline"
+              className="ml-auto text-accent hover:underline"
               onClick={(e) => e.stopPropagation()}
             >
               View profile →
@@ -295,7 +295,7 @@ function EmployeeAdvanceAccordion({
                 <div
                   key={adv.id}
                   className={`flex items-center justify-between rounded-md border px-3 py-2 text-xs ${
-                    isRecovered ? "bg-muted/30 opacity-60" : "bg-background"
+                    isRecovered ? "bg-surface-secondary/30 opacity-60" : "bg-background"
                   }`}
                 >
                   <div className="flex-1">
@@ -318,9 +318,9 @@ function EmployeeAdvanceAccordion({
                       )}
                     </div>
                     {adv.reason && (
-                      <p className="text-muted-foreground mt-0.5">{adv.reason}</p>
+                      <p className="text-muted mt-0.5">{adv.reason}</p>
                     )}
-                    <p className="text-muted-foreground mt-0.5">
+                    <p className="text-muted mt-0.5">
                       Issued {new Date(adv.issuedAt).toLocaleDateString("en-IN", {
                         day: "numeric", month: "short", year: "numeric",
                       })}
@@ -334,7 +334,7 @@ function EmployeeAdvanceAccordion({
                         <p className="font-medium text-orange-600">
                           ₹{remaining.toLocaleString("en-IN")}
                         </p>
-                        <p className="text-muted-foreground">remaining</p>
+                        <p className="text-muted">remaining</p>
                       </>
                     )}
                     {Number(adv.recoveredAmount) > 0 && (
@@ -349,7 +349,7 @@ function EmployeeAdvanceAccordion({
                         type="button"
                         size="sm"
                         variant="outline"
-                        className="h-8 shrink-0 gap-1 border-destructive/40 px-2 text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                        className="h-8 shrink-0 gap-1 border-danger/40 px-2 text-danger hover:bg-danger hover:text-danger-foreground"
                         aria-label={`Delete advance of ₹${Number(adv.amount).toLocaleString("en-IN")}`}
                         title="Delete unrecovered advance"
                         disabled={deleteMutation.isPending}
@@ -368,7 +368,7 @@ function EmployeeAdvanceAccordion({
             })}
           </div>
           {deleteMutation.isError && (
-            <p className="text-xs text-destructive" role="alert">{deleteMutation.error.message}</p>
+            <p className="text-xs text-danger" role="alert">{deleteMutation.error.message}</p>
           )}
         </CardContent>
       )}
@@ -385,13 +385,13 @@ function EmployeeAdvanceAccordion({
               Delete the ₹{advanceToDelete?.amount.toLocaleString("en-IN")} advance for {emp.name}? This action cannot be undone.
             </AlertDialogDescription>
             {deleteMutation.isError && (
-              <p className="text-sm text-destructive" role="alert">{deleteMutation.error.message}</p>
+              <p className="text-sm text-danger" role="alert">{deleteMutation.error.message}</p>
             )}
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleteMutation.isPending}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
               disabled={deleteMutation.isPending}
               onClick={(event) => {
                 event.preventDefault();
@@ -535,7 +535,7 @@ function IssueAdvanceDialog({
             </div>
           )}
           {advancesError && (
-            <p className="text-xs text-destructive" role="alert">
+            <p className="text-xs text-danger" role="alert">
               Could not check existing advance balances. Try again before issuing another advance.
             </p>
           )}
@@ -592,20 +592,20 @@ function IssueAdvanceDialog({
 
           {/* Summary */}
           {selectedEmployee && isAmountValid && (
-            <div className="rounded-md bg-muted px-3 py-2 text-sm">
+            <div className="rounded-md bg-surface-secondary px-3 py-2 text-sm">
               <p className="font-medium">{selectedEmployee.name}</p>
-              <p className="text-muted-foreground">
+              <p className="text-muted">
                 New advance: ₹{amountNum.toLocaleString("en-IN")}
               </p>
               {showOutstandingWarning && (
-                <p className="text-muted-foreground">
+                <p className="text-muted">
                   Total outstanding: ₹{(outstandingTotal + amountNum).toLocaleString("en-IN")}
                 </p>
               )}
             </div>
           )}
           {issueMutation.isError && (
-            <p className="text-xs text-destructive" role="alert">{issueMutation.error.message}</p>
+            <p className="text-xs text-danger" role="alert">{issueMutation.error.message}</p>
           )}
         </div>
 
@@ -717,11 +717,11 @@ export function PaymentConfirmDialog({
           {/* Summary */}
           <div className="rounded-md border px-3 py-2 text-sm space-y-1">
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Gross Salary:</span>
+              <span className="text-muted">Gross Salary:</span>
               <span className="font-medium">₹{grossAmount.toLocaleString("en-IN")}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Outstanding Advance:</span>
+              <span className="text-muted">Outstanding Advance:</span>
               <span className="font-medium text-orange-600">
                 ₹{outstandingAdvances.toLocaleString("en-IN")}
               </span>
@@ -779,7 +779,7 @@ export function PaymentConfirmDialog({
                         : "Must be greater than 0"}
                     </p>
                   )}
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted">
                     Max: ₹{Math.min(outstandingAdvances, grossAmount).toLocaleString("en-IN")}
                   </p>
                 </div>
@@ -788,15 +788,15 @@ export function PaymentConfirmDialog({
           )}
 
           {/* Net Payable */}
-          <div className="rounded-md bg-primary/5 border border-primary/20 px-4 py-3">
+          <div className="rounded-md bg-accent/5 border border-accent/20 px-4 py-3">
             <div className="flex justify-between items-center">
               <span className="text-sm font-medium">Net Payable:</span>
-              <span className="text-2xl font-bold text-primary">
+              <span className="text-2xl font-bold text-accent">
                 ₹{netPayable.toLocaleString("en-IN")}
               </span>
             </div>
             {actualDeduction > 0 && (
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-muted mt-1">
                 After deducting ₹{actualDeduction.toLocaleString("en-IN")} from advances
               </p>
             )}
@@ -814,7 +814,7 @@ export function PaymentConfirmDialog({
           )}
 
           {/* Payment details */}
-          <div className="text-xs text-muted-foreground space-y-1">
+          <div className="text-xs text-muted space-y-1">
             <p>Method: {paymentMethod}</p>
             {paymentNote && <p>Note: {paymentNote}</p>}
           </div>

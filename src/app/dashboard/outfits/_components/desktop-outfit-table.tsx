@@ -35,7 +35,7 @@ export function DesktopOutfitTable({
         <>
           <p className="truncate font-medium">{outfit.name}</p>
           <div className="mt-1 flex items-center gap-1.5">
-            <span className="truncate text-xs text-muted-foreground">
+            <span className="truncate text-xs text-muted">
               {outfit.type}{outfit.maggamRequired && " · Maggam"}
             </span>
             {outfit.priority > 0 && (() => {
@@ -59,7 +59,7 @@ export function DesktopOutfitTable({
           <div className="truncate text-sm font-medium text-foreground">
             {outfit.customerName || "—"}
           </div>
-          <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+          <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted">
             <span className="min-w-0 flex-1 truncate">
               <span className="font-semibold">Des:</span>{" "}
               {outfit.designerName || "—"}
@@ -94,7 +94,7 @@ export function DesktopOutfitTable({
             type="button"
             aria-label={`View material images for ${outfit.name}`}
             onClick={() => onOpenMaterial(outfit.customerMaterialImages)}
-            className="relative block h-11 w-11 overflow-hidden rounded-md border bg-muted transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative block h-11 w-11 overflow-hidden rounded-md border bg-surface-secondary transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <Image
               src={outfit.customerMaterialImageUrl}
@@ -110,8 +110,8 @@ export function DesktopOutfitTable({
             )}
           </button>
         ) : (
-          <div className="flex h-11 w-11 items-center justify-center rounded-md border border-dashed bg-muted/40">
-            <ImageOff className="h-4 w-4 text-muted-foreground/50" />
+          <div className="flex h-11 w-11 items-center justify-center rounded-md border border-dashed bg-surface-secondary/40">
+            <ImageOff className="h-4 w-4 text-muted/50" />
           </div>
         )
       ),
@@ -123,7 +123,7 @@ export function DesktopOutfitTable({
       renderCell: (outfit) => {
         const urgent = isDeliveryUrgent(outfit.deliveryDate);
         return (
-          <span className={urgent ? "font-medium text-red-600" : "text-muted-foreground"}>
+          <span className={urgent ? "font-medium text-red-600" : "text-muted"}>
             {formatDate(outfit.deliveryDate)}
             {urgent && <AlertTriangle className="ml-1 inline h-3.5 w-3.5" />}
           </span>
@@ -141,14 +141,14 @@ export function DesktopOutfitTable({
   ];
 
   return (
-    <div className="hidden overflow-x-auto rounded-xl border bg-card md:block">
+    <div className="hidden overflow-x-auto rounded-xl border bg-surface md:block">
       <DataTable
         ariaLabel="Outfits"
         rows={outfits}
         columns={columns}
         getRowKey={(outfit) => outfit.id}
         tableClassName="min-w-[900px]"
-        rowClassName="cursor-pointer transition-colors hover:bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        rowClassName="cursor-pointer transition-colors hover:bg-surface-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
         onRowAction={onSelectOutfit}
       />
     </div>

@@ -128,7 +128,7 @@ export function OutfitTypeSelect({
           <button
             type="button"
             onClick={clearCustom}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-muted hover:text-foreground transition-colors"
             title="Back to list"
           >
             <X className="h-3.5 w-3.5" />
@@ -154,8 +154,8 @@ export function OutfitTypeSelect({
       </SelectTrigger>
       <SelectContent>
         {/* Search */}
-        <div className="sticky top-0 z-10 flex justify-end bg-popover px-2 pb-2 pt-1 font-[inherit]">
-          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="sticky top-0 z-10 flex justify-end bg-overlay px-2 pb-2 pt-1 font-[inherit]">
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -174,7 +174,7 @@ export function OutfitTypeSelect({
           if (!matching.length) return null;
           return (
             <div key={group.label}>
-              <p className="px-2 py-1 text-xs font-semibold leading-4 text-muted-foreground">
+              <p className="px-2 py-1 text-xs font-semibold leading-4 text-muted">
                 {group.label}
               </p>
               {matching.map((type) => (
@@ -194,7 +194,7 @@ export function OutfitTypeSelect({
         <div className="border-t mt-1 pt-1">
           <SelectItem
             value={CUSTOM_SENTINEL}
-            className="font-[inherit] text-sm leading-5 text-primary"
+            className="font-[inherit] text-sm leading-5 text-accent"
           >
             + Custom type...
           </SelectItem>

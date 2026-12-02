@@ -16,7 +16,7 @@ const FilterChip = React.forwardRef<HTMLButtonElement, FilterChipProps>(
       type={type}
       data-active={active}
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-muted sm:px-3 sm:py-1 data-[active=true]:border-primary data-[active=true]:bg-primary data-[active=true]:text-primary-foreground",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1.5 text-xs font-medium whitespace-nowrap text-muted transition-colors hover:bg-surface-secondary sm:px-3 sm:py-1 data-[active=true]:border-accent data-[active=true]:bg-accent data-[active=true]:text-accent-foreground",
         className
       )}
       {...props}

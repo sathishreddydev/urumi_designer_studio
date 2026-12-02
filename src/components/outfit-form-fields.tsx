@@ -66,7 +66,7 @@ export function emptyOutfitFormValue(): OutfitFormValue {
 // ─── Priority helpers ─────────────────────────────────────────────────────────
 
 export const PRIORITY_OPTIONS = [
-  { value: 0, label: "Normal", className: "border-border text-muted-foreground bg-background" },
+  { value: 0, label: "Normal", className: "border-border text-muted bg-background" },
   { value: 1, label: "Next", className: "border-blue-400 text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-950/40" },
   { value: 2, label: "Today", className: "border-amber-400 text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-950/40" },
 ] as const;
@@ -178,12 +178,12 @@ export function OutfitFormFields({
       )}
 
       {/* Core fields grid */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-muted/30 p-2.5"
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-surface-secondary/30 p-2.5"
       >
         {/* Name */}
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold">
-            Item Name <span className="text-destructive">*</span>
+            Item Name <span className="text-danger">*</span>
           </Label>
           <Input
             value={value.name}
@@ -196,7 +196,7 @@ export function OutfitFormFields({
         {/* Type */}
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold">
-            Type <span className="text-destructive">*</span>
+            Type <span className="text-danger">*</span>
           </Label>
           <OutfitTypeSelect
             value={value.type}
@@ -220,7 +220,7 @@ export function OutfitFormFields({
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold">Estimated Price (₹)</Label>
           <div className="relative">
-            <span className="absolute left-3 top-2.5 text-xs text-muted-foreground">
+            <span className="absolute left-3 top-2.5 text-xs text-muted">
               ₹
             </span>
             <Input
@@ -324,7 +324,7 @@ export function OutfitFormFields({
               className={`flex-1 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed
                 ${value.priority === opt.value
                   ? opt.className + " outline outline-2 outline-offset-1 outline-current"
-                  : "border-border text-muted-foreground bg-background hover:bg-muted"
+                  : "border-border text-muted bg-background hover:bg-surface-secondary"
                 }`}
             >
               {opt.label}
@@ -339,7 +339,7 @@ export function OutfitFormFields({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <Label className="text-xs font-semibold flex items-center gap-1.5">
-            <Plus className="h-3.5 w-3.5 text-primary" />
+            <Plus className="h-3.5 w-3.5 text-accent" />
             Add-ons (Sourced Items)
           </Label>
           <Button
@@ -352,7 +352,7 @@ export function OutfitFormFields({
             Add Item
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Items sourced externally (e.g., dupatta) with separate pricing
         </p>
         {value.addOns.length > 0 && (
@@ -360,7 +360,7 @@ export function OutfitFormFields({
             {value.addOns.map((addOn, idx) => (
               <div
                 key={addOn.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-muted/30 p-2.5"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-surface-secondary/30 p-2.5"
               >
                 <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
                   <Input
@@ -388,7 +388,7 @@ export function OutfitFormFields({
                   size="icon"
                   variant="ghost"
                   aria-label={`Remove add-on ${idx + 1}`}
-                  className="mt-0.5 h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+                  className="mt-0.5 h-9 w-9 shrink-0 text-muted hover:text-danger"
                   onClick={() => removeAddOn(idx)}
                 >
                   <X className="h-3.5 w-3.5" />
@@ -404,10 +404,10 @@ export function OutfitFormFields({
       {/* Fabric images */}
       <div className="space-y-2">
         <Label className="text-xs font-semibold flex items-center gap-1.5">
-          <ImagePlus className="h-3.5 w-3.5 text-primary" />
+          <ImagePlus className="h-3.5 w-3.5 text-accent" />
           Customer Material Images
         </Label>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {isEditMode
             ? "Add new photos or view existing material images."
             : "Upload photos of the customer's fabric material (optional)."}
@@ -447,7 +447,7 @@ export function OutfitFormFields({
                 <button
                   type="button"
                   onClick={() => removeImage(imgIdx)}
-                  className="absolute top-0 right-0 bg-destructive text-destructive-foreground rounded-bl p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-0 right-0 bg-danger text-danger-foreground rounded-bl p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <X className="h-3 w-3" />
                 </button>

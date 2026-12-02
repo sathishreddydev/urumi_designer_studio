@@ -87,15 +87,15 @@ export function DashboardReports() {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <div className="h-4 w-32 animate-pulse rounded bg-muted" />
-          <div className="h-8 w-28 animate-pulse rounded-md bg-muted" />
+          <div className="h-4 w-32 animate-pulse rounded bg-surface-secondary" />
+          <div className="h-8 w-28 animate-pulse rounded-md bg-surface-secondary" />
         </div>
 
-        <div className="h-28 animate-pulse rounded-xl bg-muted sm:h-24" />
+        <div className="h-28 animate-pulse rounded-xl bg-surface-secondary sm:h-24" />
 
         <div className="space-y-3">
-          <div className="h-4 w-36 animate-pulse rounded bg-muted" />
-          <div className="h-24 animate-pulse rounded-xl bg-muted" />
+          <div className="h-4 w-36 animate-pulse rounded bg-surface-secondary" />
+          <div className="h-24 animate-pulse rounded-xl bg-surface-secondary" />
         </div>
       </div>
     );
@@ -109,8 +109,8 @@ export function DashboardReports() {
       {/* Header + Date Range */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-1.5">
-          <BarChart3 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <BarChart3 className="h-3.5 w-3.5 shrink-0 text-muted" />
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
             Business Overview
           </p>
         </div>
@@ -154,7 +154,7 @@ export function DashboardReports() {
               <div className="flex justify-end border-t pt-2">
                 <Button
                   variant="ghost"
-                  className="h-8 rounded-md px-2 py-1 text-xs text-primary"
+                  className="h-8 rounded-md px-2 py-1 text-xs text-accent"
                   onClick={() => {
                     setRange(defaultRange());
                     setOpen(false);
@@ -201,7 +201,7 @@ export function DashboardReports() {
       {/* Status Breakdown */}
       {Object.keys(statusBreakdown).length > 0 && (
         <section className="space-y-3">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
             <Shirt className="h-3.5 w-3.5 shrink-0" />
             Outfit Status
           </p>
@@ -220,9 +220,9 @@ export function DashboardReports() {
                       className="
                         flex min-w-0 items-center justify-between gap-2
                         rounded-md border px-2.5 py-2
-                        transition-colors hover:bg-muted/70
+                        transition-colors hover:bg-surface-secondary/70
                         focus-visible:outline-none
-                        focus-visible:ring-2 focus-visible:ring-ring
+                        focus-visible:ring-2 focus-visible:ring-focus
                       "
                     >
                       <OutfitStatusBadge

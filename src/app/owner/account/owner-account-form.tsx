@@ -60,7 +60,7 @@ export function OwnerAccountForm() {
     <div className="space-y-6">
       <header>
         <h1 className="text-2xl font-bold">Account</h1>
-        <p className="text-sm text-muted-foreground">Manage your owner account credentials.</p>
+        <p className="text-sm text-muted">Manage your owner account credentials.</p>
       </header>
 
       <Card className="max-w-xl">
@@ -82,7 +82,7 @@ export function OwnerAccountForm() {
               <Label htmlFor="owner-confirm-password">Confirm new password</Label>
               <Input id="owner-confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={128} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} disabled={saving} />
             </div>
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            {error && <p role="alert" className="text-sm text-danger">{error}</p>}
             {success && <p role="status" className="text-sm text-green-700 dark:text-green-400">{success}</p>}
             <Button type="submit" disabled={saving}>
               {saving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saving…</> : "Change password"}

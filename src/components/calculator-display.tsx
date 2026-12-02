@@ -14,7 +14,7 @@ export function CalculatorDisplay({
       {/* Expression */}
       <div className="h-6 text-right overflow-hidden">
         {expression ? (
-          <span className="text-sm text-muted-foreground tabular-nums">
+          <span className="text-sm text-muted tabular-nums">
             {expression}
           </span>
         ) : (

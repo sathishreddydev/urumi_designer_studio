@@ -56,9 +56,9 @@ export default function BlockersPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-48 animate-pulse rounded bg-muted" />
-        <div className="h-24 animate-pulse rounded bg-muted" />
-        <div className="h-24 animate-pulse rounded bg-muted" />
+        <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />
+        <div className="h-24 animate-pulse rounded bg-surface-secondary" />
+        <div className="h-24 animate-pulse rounded bg-surface-secondary" />
       </div>
     );
   }
@@ -70,7 +70,7 @@ export default function BlockersPage() {
           <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
           <span>Blockers</span>
         </h1>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {blockers?.length || 0} active dependency blocker{blockers?.length !== 1 ? "s" : ""} across all outfits
         </p>
       </div>
@@ -80,7 +80,7 @@ export default function BlockersPage() {
           <CardContent className="py-12 text-center">
             <CheckCircle className="h-10 w-10 mx-auto text-green-500 mb-3" />
             <p className="font-medium">All Clear</p>
-            <p className="text-sm text-muted-foreground">No active blockers. Production is running smoothly.</p>
+            <p className="text-sm text-muted">No active blockers. Production is running smoothly.</p>
           </CardContent>
         </Card>
       ) : (
@@ -104,12 +104,12 @@ export default function BlockersPage() {
                       href={`/dashboard/outfits/${blocker.outfit?.id}?from=blockers`}
                       className="flex items-center gap-1.5 hover:underline"
                     >
-                      <Shirt className="h-3.5 w-3.5 text-muted-foreground" />
+                      <Shirt className="h-3.5 w-3.5 text-muted" />
                       <span className="text-sm font-medium">{blocker.outfit?.name}</span>
-                      <span className="text-xs text-muted-foreground">· {blocker.outfit?.type}</span>
+                      <span className="text-xs text-muted">· {blocker.outfit?.type}</span>
                     </Link>
 
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                    <div className="flex items-center gap-3 text-xs text-muted">
                       <span className="flex items-center gap-1">
                         <User className="h-3 w-3" /> {blocker.customerName}
                       </span>
@@ -122,7 +122,7 @@ export default function BlockersPage() {
                     </div>
 
                     {blocker.notes && (
-                      <p className="text-xs text-muted-foreground bg-muted/50 rounded px-2 py-1 mt-1">
+                      <p className="text-xs text-muted bg-surface-secondary/50 rounded px-2 py-1 mt-1">
                         "{blocker.notes}"
                       </p>
                     )}

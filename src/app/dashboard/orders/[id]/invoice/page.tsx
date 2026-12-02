@@ -102,13 +102,13 @@ export default function InvoicePage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-48 animate-pulse rounded bg-muted" />
-        <div className="h-[600px] animate-pulse rounded-lg bg-muted" />
+        <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />
+        <div className="h-[600px] animate-pulse rounded-lg bg-surface-secondary" />
       </div>
     );
   }
 
-  if (!data) return <p className="text-muted-foreground">Invoice not found</p>;
+  if (!data) return <p className="text-muted">Invoice not found</p>;
 
   const { order, outfits, payments, totalPaid, outfitTotal, balance, invoice } = data;
   const settledPayments = (payments || []).filter((p: any) => !p.status || p.status === "SETTLED");
@@ -133,7 +133,7 @@ export default function InvoicePage() {
       header: "#",
       headerClassName: "w-8 py-2.5 text-xs uppercase tracking-wide",
       cellClassName: (row) => row.kind === "outfit"
-        ? "py-3 text-muted-foreground"
+        ? "py-3 text-muted"
         : row.kind === "subtotal"
           ? "hidden"
           : "py-1.5",
@@ -149,14 +149,14 @@ export default function InvoicePage() {
       cellClassName: (row) => row.kind === "outfit"
         ? "py-3 font-medium"
         : row.kind === "addon"
-          ? "py-1.5 pl-4 text-xs text-muted-foreground"
-          : "py-2 text-right text-xs font-semibold uppercase tracking-wide text-muted-foreground",
+          ? "py-1.5 pl-4 text-xs text-muted"
+          : "py-2 text-right text-xs font-semibold uppercase tracking-wide text-muted",
       renderCell: (row) => {
         if (row.kind === "outfit") {
           return (
             <>
               <p className="max-w-[140px] truncate sm:max-w-none">{row.outfit.name}</p>
-              <p className="text-xs text-muted-foreground sm:hidden">{row.outfit.type}</p>
+              <p className="text-xs text-muted sm:hidden">{row.outfit.type}</p>
             </>
           );
         }
@@ -171,7 +171,7 @@ export default function InvoicePage() {
       header: "Type",
       headerClassName: "hidden py-2.5 text-xs uppercase tracking-wide sm:table-cell",
       cellClassName: (row) => row.kind === "outfit"
-        ? "hidden py-3 text-muted-foreground sm:table-cell"
+        ? "hidden py-3 text-muted sm:table-cell"
         : "hidden",
       renderCell: (row) => row.kind === "outfit" ? row.outfit.type : null,
     },
@@ -221,11 +221,11 @@ export default function InvoicePage() {
           </Link>
           <div className="min-w-0">
             <h1 className="text-lg font-bold flex items-center gap-2 truncate">
-              <FileText className="h-5 w-5 text-primary shrink-0" />
+              <FileText className="h-5 w-5 text-accent shrink-0" />
               Invoice
             </h1>
             {invoice && (
-              <p className="text-xs text-muted-foreground truncate">
+              <p className="text-xs text-muted truncate">
                 {invoice.invoiceNumber} · Issued {formatDate(invoice.issuedAt)}
               </p>
             )}
@@ -292,18 +292,18 @@ export default function InvoicePage() {
                 )}
                 <div>
                 <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{data.studio?.name || "Studio"}</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">Custom Outfit Design &amp; Production</p>
+                <p className="text-xs text-muted mt-0.5">Custom Outfit Design &amp; Production</p>
                 </div>
               </div>
               <div className="sm:text-right">
-                <p className="text-xl font-extrabold tracking-widest text-primary sm:text-2xl">INVOICE</p>
+                <p className="text-xl font-extrabold tracking-widest text-accent sm:text-2xl">INVOICE</p>
                 {invoice ? (
                   <>
-                    <p className="text-sm font-mono text-muted-foreground mt-1">{invoice.invoiceNumber}</p>
-                    <p className="text-xs text-muted-foreground">Issued: {formatDate(invoice.issuedAt)}</p>
+                    <p className="text-sm font-mono text-muted mt-1">{invoice.invoiceNumber}</p>
+                    <p className="text-xs text-muted">Issued: {formatDate(invoice.issuedAt)}</p>
                   </>
                 ) : (
-                  <p className="text-sm text-muted-foreground mt-1">{order.orderNumber}</p>
+                  <p className="text-sm text-muted mt-1">{order.orderNumber}</p>
                 )}
               </div>
             </div>
@@ -313,29 +313,29 @@ export default function InvoicePage() {
             {/* Bill To / Dates */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted mb-2">
                   Bill To
                 </p>
                 <p className="font-semibold text-base">{order.customerName}</p>
-                <p className="text-sm text-muted-foreground">{order.customerMobile}</p>
+                <p className="text-sm text-muted">{order.customerMobile}</p>
                 {order.customerEmail && (
-                  <p className="text-sm text-muted-foreground truncate">{order.customerEmail}</p>
+                  <p className="text-sm text-muted truncate">{order.customerEmail}</p>
                 )}
                 {order.customerAddress && (
-                  <p className="text-sm text-muted-foreground">{order.customerAddress}</p>
+                  <p className="text-sm text-muted">{order.customerAddress}</p>
                 )}
               </div>
               <div className="sm:text-right">
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted mb-2">
                   Order Details
                 </p>
                 <p className="text-sm">Order: <span className="font-medium">{order.orderNumber}</span></p>
-                <p className="text-sm text-muted-foreground">Date: {formatDate(order.orderDate)}</p>
+                <p className="text-sm text-muted">Date: {formatDate(order.orderDate)}</p>
                 {order.trialDate && (
-                  <p className="text-sm text-muted-foreground">Trial: {formatDate(order.trialDate)}</p>
+                  <p className="text-sm text-muted">Trial: {formatDate(order.trialDate)}</p>
                 )}
                 {order.deliveryDate && (
-                  <p className="text-sm text-muted-foreground">Delivery: {formatDate(order.deliveryDate)}</p>
+                  <p className="text-sm text-muted">Delivery: {formatDate(order.deliveryDate)}</p>
                 )}
               </div>
             </div>
@@ -349,7 +349,7 @@ export default function InvoicePage() {
                 getRowKey={(row) => row.id}
                 tableClassName="min-w-[320px] text-sm"
                 rowClassName={(row) => row.kind === "addon"
-                  ? "border-border/30 bg-muted/20"
+                  ? "border-border/30 bg-surface-secondary/20"
                   : row.kind === "subtotal"
                     ? "border-t-2 border-foreground/20"
                     : "border-border/50"
@@ -360,7 +360,7 @@ export default function InvoicePage() {
             {/* Payment History */}
             {settledPayments.length > 0 && (
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-muted mb-3">
                   Payment History
                 </p>
                 <div className="space-y-2">
@@ -368,9 +368,9 @@ export default function InvoicePage() {
                     <div key={p.id} className="flex items-start justify-between gap-2 text-sm">
                       <div className="min-w-0">
                         <span className="font-medium">{p.method}</span>
-                        <span className="text-muted-foreground"> — {formatDate(p.createdAt)}</span>
+                        <span className="text-muted"> — {formatDate(p.createdAt)}</span>
                         {p.transactionRef && (
-                          <span className="text-xs text-muted-foreground ml-2 block sm:inline truncate">· Ref: {p.transactionRef}</span>
+                          <span className="text-xs text-muted ml-2 block sm:inline truncate">· Ref: {p.transactionRef}</span>
                         )}
                       </div>
                       <span className="font-semibold shrink-0">₹{Number(p.amount).toLocaleString()}</span>
@@ -384,7 +384,7 @@ export default function InvoicePage() {
             <div className="space-y-2">
               <Separator />
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Total Paid</span>
+                <span className="text-muted">Total Paid</span>
                 <span className="font-semibold text-green-600">₹{totalPaid.toLocaleString()}</span>
               </div>
 
@@ -417,7 +417,7 @@ export default function InvoicePage() {
             <div className="pt-2 border-t text-center space-y-1">
               <p className="text-sm font-medium">Thank you for choosing {data.studio?.name || "the studio"}!</p>
               {order.notes && (
-                <p className="text-xs text-muted-foreground italic">Note: {order.notes}</p>
+                <p className="text-xs text-muted italic">Note: {order.notes}</p>
               )}
             </div>
 

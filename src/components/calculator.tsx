@@ -303,7 +303,7 @@ export function Calculator() {
 
   return (
     <div className="pt-2">
-      <div className="rounded-[28px] border border-border bg-muted/20 p-3 sm:p-4 shadow-sm">
+      <div className="rounded-[28px] border border-border bg-surface-secondary/20 p-3 sm:p-4 shadow-sm">
         {/* Display */}
         <CalculatorDisplay
           value={display}
@@ -428,7 +428,7 @@ export function Calculator() {
         </div>
 
         {/* Keyboard hint */}
-        <p className="text-[10px] sm:text-[11px] text-center text-muted-foreground mt-3">
+        <p className="text-[10px] sm:text-[11px] text-center text-muted mt-3">
           Keyboard supported · 0–9 · + − × ÷ · Enter · Backspace
         </p>
       </div>

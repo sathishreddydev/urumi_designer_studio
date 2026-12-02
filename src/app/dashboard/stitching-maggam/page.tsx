@@ -195,11 +195,11 @@ export default function StitchingMaggamPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-64 animate-pulse rounded bg-muted" />
+        <div className="h-8 w-64 animate-pulse rounded bg-surface-secondary" />
         <div className="grid grid-cols-3 gap-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}
+          {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />)}
         </div>
-        <div className="h-40 animate-pulse rounded bg-muted" />
+        <div className="h-40 animate-pulse rounded bg-surface-secondary" />
       </div>
     );
   }
@@ -209,7 +209,7 @@ export default function StitchingMaggamPage() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold">Stitching &amp; Maggam</h1>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Track production from pattern drafting through stitching
         </p>
       </div>
@@ -224,7 +224,7 @@ export default function StitchingMaggamPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-xl font-bold">{queueCount}</p>
-                <p className="text-[10px] text-muted-foreground leading-tight">Queued</p>
+                <p className="text-[10px] text-muted leading-tight">Queued</p>
               </div>
             </div>
           </CardContent>
@@ -232,12 +232,12 @@ export default function StitchingMaggamPage() {
         <Card>
           <CardContent className="pt-3 pb-3">
             <div className="flex items-center gap-2">
-              <div className="rounded-lg bg-primary/10 p-1.5 shrink-0">
-                <Shirt className="h-4 w-4 text-primary" />
+              <div className="rounded-lg bg-accent/10 p-1.5 shrink-0">
+                <Shirt className="h-4 w-4 text-accent" />
               </div>
               <div className="min-w-0">
                 <p className="text-xl font-bold">{totalCount}</p>
-                <p className="text-[10px] text-muted-foreground leading-tight">In Progress</p>
+                <p className="text-[10px] text-muted leading-tight">In Progress</p>
               </div>
             </div>
           </CardContent>
@@ -250,7 +250,7 @@ export default function StitchingMaggamPage() {
               </div>
               <div className="min-w-0">
                 <p className="text-xl font-bold">{urgentCount}</p>
-                <p className="text-[10px] text-muted-foreground leading-tight">Urgent</p>
+                <p className="text-[10px] text-muted leading-tight">Urgent</p>
               </div>
             </div>
           </CardContent>
@@ -269,8 +269,8 @@ export default function StitchingMaggamPage() {
                 key={tab.key}
                 onClick={() => { setActiveTab(tab.key); syncToUrl({ tab: tab.key }); }}
                 className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-colors shrink-0 ${isActive
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground/30"
+                  ? "border-accent text-accent"
+                  : "border-transparent text-muted hover:text-foreground hover:border-surface-secondary/30"
                   }`}
               >
                 <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
@@ -303,7 +303,7 @@ export default function StitchingMaggamPage() {
       {/* Results */}
       {filteredOutfits.length === 0 ? (
         <Card>
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+          <CardContent className="py-12 text-center text-sm text-muted">
             No outfits in {formatStatus(resolvedTab)}
             {searchQuery && " matching your search"}
           </CardContent>
@@ -311,13 +311,13 @@ export default function StitchingMaggamPage() {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block rounded-lg border bg-card overflow-x-auto">
+          <div className="hidden md:block rounded-lg border bg-surface overflow-x-auto">
             <DataTable<any>
               ariaLabel="Stitching and Maggam outfits"
               rows={filteredOutfits}
               getRowKey={(outfit) => outfit.id}
               tableClassName="min-w-[560px] text-xs"
-              rowClassName="hover:bg-muted/30"
+              rowClassName="hover:bg-surface-secondary/30"
               columns={[
                 {
                   id: "outfit",
@@ -333,7 +333,7 @@ export default function StitchingMaggamPage() {
                         {outfit.name}
                       </Link>
                       {outfit.orderNumber && (
-                        <p className="text-[10px] text-muted-foreground">{outfit.orderNumber}</p>
+                        <p className="text-[10px] text-muted">{outfit.orderNumber}</p>
                       )}
                     </>
                   ),
@@ -341,13 +341,13 @@ export default function StitchingMaggamPage() {
                 {
                   id: "customer",
                   header: "Customer",
-                  cellClassName: "max-w-[130px] truncate text-xs text-muted-foreground",
+                  cellClassName: "max-w-[130px] truncate text-xs text-muted",
                   renderCell: (outfit) => outfit.customerName || "—",
                 },
                 {
                   id: "type",
                   header: "Type",
-                  cellClassName: "whitespace-nowrap text-xs text-muted-foreground",
+                  cellClassName: "whitespace-nowrap text-xs text-muted",
                   renderCell: (outfit) => (
                     <>
                       {outfit.type}
@@ -367,7 +367,7 @@ export default function StitchingMaggamPage() {
                           setViewerIndex(0);
                           setViewerOpen(true);
                         }}
-                        className="relative block h-10 w-10 shrink-0 overflow-hidden rounded border border-border bg-muted transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="relative block h-10 w-10 shrink-0 overflow-hidden rounded border border-border bg-surface-secondary transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       >
                         <img src={outfit.customerMaterialImageUrl} alt="Material" className="h-full w-full object-cover" />
                         {outfit.customerMaterialImages?.length > 1 && (
@@ -377,8 +377,8 @@ export default function StitchingMaggamPage() {
                         )}
                       </button>
                     ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-muted/40">
-                        <ImageOff className="h-3.5 w-3.5 text-muted-foreground/50" />
+                      <div className="flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-surface-secondary/40">
+                        <ImageOff className="h-3.5 w-3.5 text-muted/50" />
                       </div>
                     )
                   ),
@@ -390,7 +390,7 @@ export default function StitchingMaggamPage() {
                   renderCell: (outfit) => {
                     const isUrgent = outfit.deliveryDate && new Date(outfit.deliveryDate) < new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
                     return (
-                      <span className={isUrgent ? "text-xs font-medium text-red-600" : "text-xs text-muted-foreground"}>
+                      <span className={isUrgent ? "text-xs font-medium text-red-600" : "text-xs text-muted"}>
                         {formatDate(outfit.deliveryDate)}
                         {isUrgent && <AlertTriangle className="ml-1 inline h-3 w-3" />}
                       </span>
@@ -400,7 +400,7 @@ export default function StitchingMaggamPage() {
                 {
                   id: "assigned-to",
                   header: "Assigned To",
-                  cellClassName: "max-w-[120px] truncate text-xs text-muted-foreground",
+                  cellClassName: "max-w-[120px] truncate text-xs text-muted",
                   renderCell: (outfit) => outfit.masterName || outfit.designerName || "—",
                 },
                 {
@@ -441,10 +441,10 @@ export default function StitchingMaggamPage() {
                     <div className="flex items-start justify-between gap-2">
                       <Link href={`/dashboard/outfits/${outfit.id}?from=stitching-maggam`} className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <Shirt className="h-3.5 w-3.5 text-primary shrink-0" />
+                          <Shirt className="h-3.5 w-3.5 text-accent shrink-0" />
                           <p className="font-medium text-sm truncate">{outfit.name}</p>
                         </div>
-                        <p className="text-xs text-muted-foreground ml-5 truncate">
+                        <p className="text-xs text-muted ml-5 truncate">
                           {outfit.customerName && `${outfit.customerName} · `}
                           {outfit.type}
                           {outfit.maggamRequired && " · Maggam"}
@@ -460,7 +460,7 @@ export default function StitchingMaggamPage() {
                               setViewerIndex(0);
                               setViewerOpen(true);
                             }}
-                            className="relative mt-1 block h-10 w-10 overflow-hidden rounded border border-border bg-muted hover:opacity-80 transition-opacity"
+                            className="relative mt-1 block h-10 w-10 overflow-hidden rounded border border-border bg-surface-secondary hover:opacity-80 transition-opacity"
                           >
                             <img src={outfit.customerMaterialImageUrl} alt="Material" className="h-full w-full object-cover" />
                             {outfit.customerMaterialImages?.length > 1 && (
@@ -470,8 +470,8 @@ export default function StitchingMaggamPage() {
                             )}
                           </button>
                         ) : (
-                          <div className="mt-1 flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-muted/40">
-                            <ImageOff className="h-3.5 w-3.5 text-muted-foreground/50" />
+                          <div className="mt-1 flex h-10 w-10 items-center justify-center rounded border border-dashed border-border bg-surface-secondary/40">
+                            <ImageOff className="h-3.5 w-3.5 text-muted/50" />
                           </div>
                         )}
                       </div>
@@ -482,13 +482,13 @@ export default function StitchingMaggamPage() {
                       {outfit.deliveryDate && (
                         <div className="flex items-center gap-1 text-xs">
                           <Calendar className="h-3 w-3 shrink-0" />
-                          <span className={isUrgent ? "text-red-600 font-medium" : "text-muted-foreground"}>
+                          <span className={isUrgent ? "text-red-600 font-medium" : "text-muted"}>
                             {formatDate(outfit.deliveryDate)}{isUrgent && " ⚠"}
                           </span>
                         </div>
                       )}
                       {outfit.masterName && (
-                        <p className="text-xs text-muted-foreground truncate">M: {outfit.masterName}</p>
+                        <p className="text-xs text-muted truncate">M: {outfit.masterName}</p>
                       )}
                     </div>
 

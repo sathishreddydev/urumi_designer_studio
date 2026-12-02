@@ -84,7 +84,7 @@ export function BodyMeasurementsEditDialog({
   currentValues,
   onSaved,
   triggerLabel,
-  triggerClassName = "text-[11px] text-primary hover:underline mt-1 inline-block",
+  triggerClassName = "text-[11px] text-accent hover:underline mt-1 inline-block",
 }: BodyMeasurementsEditDialogProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -177,12 +177,12 @@ export function BodyMeasurementsEditDialog({
           <DialogTitle>
             {hasExisting ? "Edit" : "Add"} Body Measurements
             {customerName ? (
-              <span className="text-muted-foreground font-normal"> · {customerName}</span>
+              <span className="text-muted font-normal"> · {customerName}</span>
             ) : null}
           </DialogTitle>
         </DialogHeader>
 
-        <p className="text-[11px] text-muted-foreground bg-muted/50 rounded px-2 py-1.5">
+        <p className="text-[11px] text-muted bg-surface-secondary/50 rounded px-2 py-1.5">
           Body dimensions only. Garment-specific lengths are entered on each
           outfit. <strong>All values in inches.</strong>
         </p>
@@ -193,10 +193,10 @@ export function BodyMeasurementsEditDialog({
             return (
               <div key={section.num} className="space-y-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold text-primary/60 tabular-nums">
+                  <span className="text-[10px] font-bold text-accent/60 tabular-nums">
                     {section.num}
                   </span>
-                  <span className="text-[10px] font-bold text-muted-foreground">
+                  <span className="text-[10px] font-bold text-muted">
                     {section.title}
                   </span>
                   <div className="flex-1 h-px bg-border" />
@@ -205,7 +205,7 @@ export function BodyMeasurementsEditDialog({
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2">
                   {sectionFields.map((field) => (
                     <div key={field} className="space-y-0.5">
-                      <label className="text-[11px] text-muted-foreground truncate block">
+                      <label className="text-[11px] text-muted truncate block">
                         {field}
                       </label>
                       <Input
@@ -233,7 +233,7 @@ export function BodyMeasurementsEditDialog({
             return (
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold text-muted-foreground">
+                  <span className="text-[10px] font-bold text-muted">
                     CUSTOM FIELDS
                   </span>
                   <div className="flex-1 h-px bg-border" />
@@ -242,12 +242,12 @@ export function BodyMeasurementsEditDialog({
                   {extras.map((field) => (
                     <div key={field} className="space-y-0.5">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] text-muted-foreground truncate">
+                        <label className="text-[11px] text-muted truncate">
                           {field}
                         </label>
                         <button
                           type="button"
-                          className="text-muted-foreground hover:text-destructive transition-colors shrink-0"
+                          className="text-muted hover:text-danger transition-colors shrink-0"
                           onClick={() => removeField(field)}
                           title="Remove field"
                         >

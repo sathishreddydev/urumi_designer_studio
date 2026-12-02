@@ -56,7 +56,7 @@ export function StudioFilters({
             data-active={filter.selected}
             aria-pressed={filter.selected}
             onClick={filter.onClick}
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 ${filter.className}`}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${filter.className}`}
           >
             {filter.label}
             {filter.selected && <X className="ml-0.5 h-3 w-3 opacity-70" />}
@@ -66,7 +66,7 @@ export function StudioFilters({
           <button
             type="button"
             onClick={onClearFilters}
-            className="shrink-0 px-1 text-xs text-muted-foreground underline underline-offset-2"
+            className="shrink-0 px-1 text-xs text-muted underline underline-offset-2"
           >
             Clear all filters
           </button>

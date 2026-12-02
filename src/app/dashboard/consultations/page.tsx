@@ -87,10 +87,10 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-primary shrink-0" />
+                <User className="h-3.5 w-3.5 text-accent shrink-0" />
                 <p className="font-semibold text-sm truncate">{consultation.customerName}</p>
               </div>
-              <p className="text-xs text-muted-foreground ml-5">{consultation.customerMobile}</p>
+              <p className="text-xs text-muted ml-5">{consultation.customerMobile}</p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <Badge
@@ -99,12 +99,12 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
               >
                 {consultation.status}
               </Badge>
-              <span className="text-[10px] text-muted-foreground">{formatDate(consultation.createdAt)}</span>
+              <span className="text-[10px] text-muted">{formatDate(consultation.createdAt)}</span>
             </div>
           </div>
 
           {consultation.notes && (
-            <p className="text-xs text-muted-foreground bg-muted/40 rounded px-2.5 py-1.5 line-clamp-2">
+            <p className="text-xs text-muted bg-surface-secondary/40 rounded px-2.5 py-1.5 line-clamp-2">
               {consultation.notes}
             </p>
           )}
@@ -113,7 +113,7 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
           {(consultation.consultationDate || consultation.expectedTrialDate || consultation.expectedDeliveryDate) && (
             <div className="flex flex-wrap gap-x-3 gap-y-1">
               {consultation.consultationDate && (
-                <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <span className="flex items-center gap-1 text-[11px] text-muted">
                   <CalendarIcon className="h-3 w-3" />
                   {formatDate(consultation.consultationDate)}
                 </span>
@@ -136,11 +136,11 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
           {consultation.outfitIdeas?.length > 0 && (
             <div className="space-y-1">
               {consultation.outfitIdeas.map((idea, i) => (
-                <div key={i} className="flex items-center justify-between text-xs rounded bg-muted/30 px-2.5 py-1.5">
+                <div key={i} className="flex items-center justify-between text-xs rounded bg-surface-secondary/30 px-2.5 py-1.5">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <Shirt className="h-3 w-3 text-muted-foreground shrink-0" />
+                    <Shirt className="h-3 w-3 text-muted shrink-0" />
                     <span className="font-medium truncate">{idea.type || "Unnamed"}</span>
-                    {idea.notes && <span className="text-muted-foreground truncate hidden sm:inline">· {idea.notes}</span>}
+                    {idea.notes && <span className="text-muted truncate hidden sm:inline">· {idea.notes}</span>}
                   </div>
                   {idea.estimatedPrice && (
                     <span className="font-medium shrink-0 ml-2">₹{idea.estimatedPrice.toLocaleString()}</span>
@@ -151,14 +151,14 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
           )}
 
           <div className="flex items-center justify-between gap-2 pt-1">
-            <div className="text-xs text-muted-foreground">
+            <div className="text-xs text-muted">
               {consultation.outfitIdeas?.length || 0} outfit{consultation.outfitIdeas?.length !== 1 ? "s" : ""}
               {totalEstimate > 0 && <span className="ml-2 font-semibold text-foreground">· ₹{totalEstimate.toLocaleString()} est.</span>}
             </div>
 
             {consultation.status === "draft" && (
               <div className="flex items-center gap-1.5">
-                <Button variant="ghost" size="sm" className="h-7 text-xs text-destructive hover:text-destructive"
+                <Button variant="ghost" size="sm" className="h-7 text-xs text-danger hover:text-danger"
                   onClick={() => setConfirmCancel(true)}>
                   Cancel
                 </Button>
@@ -188,7 +188,7 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Go back</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-white hover:bg-destructive/90"
+            <AlertDialogAction className="bg-danger text-white hover:bg-danger/90"
               onClick={() => { setConfirmCancel(false); cancelMutation.mutate(); }}>
               Cancel consultation
             </AlertDialogAction>
@@ -315,7 +315,7 @@ export default function ConsultationsPage() {
             </FilterChip>
           ))}
           {hasFilters && (
-            <button type="button" onClick={clearFilters} className="shrink-0 text-xs text-muted-foreground underline underline-offset-2">
+            <button type="button" onClick={clearFilters} className="shrink-0 text-xs text-muted underline underline-offset-2">
               Clear filters
             </button>
           )}
@@ -325,13 +325,13 @@ export default function ConsultationsPage() {
       {/* List */}
       {isLoading ? (
         <div className="space-y-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-28 animate-pulse rounded-lg bg-muted" />)}
+          {[1, 2, 3].map((i) => <div key={i} className="h-28 animate-pulse rounded-lg bg-surface-secondary" />)}
         </div>
       ) : consultationList.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center space-y-2">
-            <ClipboardList className="h-8 w-8 mx-auto text-muted-foreground/40" />
-            <p className="text-sm text-muted-foreground">
+            <ClipboardList className="h-8 w-8 mx-auto text-muted/40" />
+            <p className="text-sm text-muted">
               "No consultations found"
             </p>
             <Button size="sm" variant="outline" className="mt-2" onClick={() => setShowForm(true)}>

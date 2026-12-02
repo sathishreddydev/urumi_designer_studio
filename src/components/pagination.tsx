@@ -16,7 +16,7 @@ export function Pagination({ page, total, limit, onPageChange }: PaginationProps
 
   return (
     <div className="flex items-center justify-between pt-4">
-      <p className="text-xs text-muted-foreground">
+      <p className="text-xs text-muted">
         Showing {(page - 1) * limit + 1}-{Math.min(page * limit, total)} of {total}
       </p>
       <div className="flex items-center gap-1">

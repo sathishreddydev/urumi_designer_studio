@@ -55,7 +55,7 @@ export function DashboardReports() {
     return (
       <div className="grid gap-3 grid-cols-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />
+          <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />
         ))}
       </div>
     );
@@ -71,7 +71,7 @@ export function DashboardReports() {
       {/* Header + date range picker */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <BarChart3 className="h-3.5 w-3.5 text-muted-foreground" />
+          <BarChart3 className="h-3.5 w-3.5 text-muted" />
           <h3 className="text-sm font-semibold">Business Overview</h3>
         </div>
         <Popover open={open} onOpenChange={setOpen}>
@@ -155,7 +155,7 @@ export function DashboardReports() {
                   key={status}
                   href={`/dashboard/outfits?status=${encodeURIComponent(status.toLowerCase())}`}
                   aria-label={`View ${count} outfits with status ${status}`}
-                  className="flex items-center justify-between rounded border px-2 py-1.5 min-w-0 gap-2 transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex items-center justify-between rounded border px-2 py-1.5 min-w-0 gap-2 transition-colors hover:bg-surface-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   <OutfitStatusBadge status={status} className="text-[9px] min-w-0 truncate max-w-[calc(100%-2rem)]" responsive={true} />
                   <span className="text-xs font-bold shrink-0">{count}</span>

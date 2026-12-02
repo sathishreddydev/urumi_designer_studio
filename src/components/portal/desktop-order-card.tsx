@@ -31,7 +31,7 @@ export function StatCard({
       <div>
         <p className="text-xl font-bold tabular-nums leading-none">{value}</p>
         <p className="text-xs font-semibold mt-0.5">{label}</p>
-        <p className="text-[10px] text-muted-foreground">{sub}</p>
+        <p className="text-[10px] text-muted">{sub}</p>
       </div>
     </div>
   );
@@ -43,22 +43,22 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
   const { displayTotal, paid, balance } = orderTotals(order);
 
   return (
-    <div className="rounded-2xl border bg-card shadow-sm overflow-hidden">
+    <div className="rounded-2xl border bg-surface shadow-sm overflow-hidden">
       {/* Order header */}
       <div className="flex items-center justify-between gap-4 px-5 py-4 border-b">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <Calendar className="h-4 w-4 text-primary" />
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10">
+            <Calendar className="h-4 w-4 text-accent" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <p className="text-sm font-bold">Order #{order.orderNumber}</p>
-              <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-semibold">
+              <Badge className="bg-accent/10 text-accent border-accent/20 text-[10px] font-semibold">
                 {order.outfits.length} Outfit{order.outfits.length !== 1 ? "s" : ""}
               </Badge>
               <PaymentHistoryDialog order={order} />
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-[11px] text-muted mt-0.5">
               Placed on {formatDate(order.orderDate ?? order.createdAt)}
             </p>
           </div>
@@ -69,20 +69,20 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
           <div className="grid grid-cols-4 items-end gap-4">
             {displayTotal > 0 && (
               <div className="text-right">
-                <p className="text-[10px] text-muted-foreground">Total Amount</p>
+                <p className="text-[10px] text-muted">Total Amount</p>
                 <p className="text-sm font-bold tabular-nums">{fmtPrice(displayTotal)}</p>
               </div>
             )}
             {paid > 0 && (
               <div className="text-right">
-                <p className="text-[10px] text-muted-foreground">Paid Amount</p>
+                <p className="text-[10px] text-muted">Paid Amount</p>
                 <p className="text-sm font-bold tabular-nums text-green-600">{fmtPrice(paid)}</p>
               </div>
             )}
             {balance > 0 && (
               <div className="text-right">
-                <p className="text-[10px] text-muted-foreground">Balance</p>
-                <p className="text-sm font-bold tabular-nums text-destructive">{fmtPrice(balance)}</p>
+                <p className="text-[10px] text-muted">Balance</p>
+                <p className="text-sm font-bold tabular-nums text-danger">{fmtPrice(balance)}</p>
               </div>
             )}
           </div>
@@ -143,7 +143,7 @@ export function DesktopOutfitRow({
   return (
     <div className={`grid grid-cols-[90px_1fr_1fr_1fr] gap-0 ${!isLast ? "border-b" : ""}`}>
       {/* Cover image */}
-      <div className="bg-muted flex items-center justify-center overflow-hidden">
+      <div className="bg-surface-secondary flex items-center justify-center overflow-hidden">
         {coverRef ? (
           <img
             src={coverRef.url}
@@ -152,7 +152,7 @@ export function DesktopOutfitRow({
             style={{ minHeight: 80 }}
           />
         ) : (
-          <Shirt className="h-8 w-8 text-muted-foreground/30" />
+          <Shirt className="h-8 w-8 text-muted/30" />
         )}
       </div>
 
@@ -161,7 +161,7 @@ export function DesktopOutfitRow({
         <div>
           <p className="text-sm font-bold leading-tight">{outfit.name}</p>
           <div className="flex flex-wrap items-center gap-1.5 mt-1">
-            <span className="text-xs text-muted-foreground">{outfit.type}</span>
+            <span className="text-xs text-muted">{outfit.type}</span>
             {outfit.maggamRequired && (
               <Badge
                 variant="secondary"
@@ -178,18 +178,18 @@ export function DesktopOutfitRow({
       {/* Price */}
       <div className="px-4 py-4 border-r flex flex-col justify-center">
         {!hasPrice ? (
-          <p className="text-xs text-muted-foreground italic">Quotation pending</p>
+          <p className="text-xs text-muted italic">Quotation pending</p>
         ) : (
           <div className="space-y-1.5 text-xs">
             {price > 0 && (
               <div className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground">Outfit / Design</span>
+                <span className="text-muted">Outfit / Design</span>
                 <span className="font-medium tabular-nums">{fmtPrice(price)}</span>
               </div>
             )}
             {(outfit.addOns || []).map((a: any) => (
               <div key={a.id} className="flex items-center justify-between gap-2">
-                <span className="text-muted-foreground truncate">{a.name}</span>
+                <span className="text-muted truncate">{a.name}</span>
                 <span className="font-medium tabular-nums shrink-0">
                   {fmtPrice(Number(a.price) || 0)}
                 </span>
@@ -198,7 +198,7 @@ export function DesktopOutfitRow({
             <div className="border-t pt-1.5 flex items-center justify-between gap-2">
               <div>
                 <p className="font-semibold">Total Amount</p>
-                <p className="text-[10px] text-muted-foreground">Including add-ons</p>
+                <p className="text-[10px] text-muted">Including add-ons</p>
               </div>
               <span className="font-bold tabular-nums text-sm">{fmtPrice(total)}</span>
             </div>
@@ -210,10 +210,10 @@ export function DesktopOutfitRow({
       <div className="px-4 py-4 flex flex-col gap-3">
         {designRefs.length > 0 && (
           <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold text-muted-foreground flex items-center gap-1">
+            <p className="text-[10px] font-semibold text-muted flex items-center gap-1">
               Design References
               {canApprove && <span className="text-amber-600">(Requires Approval)</span>}
-              {!canApprove && <Lock className="h-2.5 w-2.5 text-muted-foreground" />}
+              {!canApprove && <Lock className="h-2.5 w-2.5 text-muted" />}
             </p>
             <InlinePhotoStrip
               references={designRefs}
@@ -225,7 +225,7 @@ export function DesktopOutfitRow({
         )}
 
         <div className="space-y-1.5">
-          <p className="text-[10px] font-semibold text-muted-foreground">Customer Fabric</p>
+          <p className="text-[10px] font-semibold text-muted">Customer Fabric</p>
           {fabricRefs.length > 0 ? (
             <InlinePhotoStrip
               references={fabricRefs}
@@ -234,13 +234,13 @@ export function DesktopOutfitRow({
               canApprove={false}
             />
           ) : (
-            <p className="text-[10px] text-muted-foreground">No customer fabric photos available.</p>
+            <p className="text-[10px] text-muted">No customer fabric photos available.</p>
           )}
         </div>
 
         {canApprove && (
           <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold text-muted-foreground flex items-center gap-1">
+            <p className="text-[10px] font-semibold text-muted flex items-center gap-1">
               <Upload className="h-3 w-3" /> Upload New Reference
             </p>
             <DesktopUploadZone
@@ -253,7 +253,7 @@ export function DesktopOutfitRow({
 
         {showCompletion && (
           <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold text-muted-foreground flex items-center gap-1.5">
+            <p className="text-[10px] font-semibold text-muted flex items-center gap-1.5">
               Finished Outfit
               <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700">
                 <Check className="h-2.5 w-2.5" /> READY

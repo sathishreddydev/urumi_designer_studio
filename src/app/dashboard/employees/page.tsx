@@ -52,7 +52,7 @@ export default function EmployeesPage() {
     return (
       <div className="flex h-96 items-center justify-center">
         <div className="text-center">
-          <div className="animate-pulse text-muted-foreground">Loading...</div>
+          <div className="animate-pulse text-muted">Loading...</div>
         </div>
       </div>
     );
@@ -64,7 +64,7 @@ export default function EmployeesPage() {
         <Card className="w-full max-w-md">
           <CardContent className="space-y-4 pt-6 text-center">
             <h3 className="font-semibold text-lg">Could not verify access</h3>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted">
               Please check your connection and try again.
             </p>
             <Button onClick={() => refetchAuth()}>Try again</Button>
@@ -80,13 +80,13 @@ export default function EmployeesPage() {
         <Card className="w-full max-w-md">
           <CardContent className="pt-6 text-center space-y-4">
             <div className="flex justify-center">
-              <div className="h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center">
-                <ShieldAlert className="h-6 w-6 text-destructive" />
+              <div className="h-12 w-12 rounded-full bg-danger/10 flex items-center justify-center">
+                <ShieldAlert className="h-6 w-6 text-danger" />
               </div>
             </div>
             <div>
               <h3 className="font-semibold text-lg">Access Denied</h3>
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-muted mt-2">
                 You don't have permission to access this page.
               </p>
             </div>
@@ -104,7 +104,7 @@ export default function EmployeesPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Employees</h1>
-          <p className="text-xs text-muted-foreground">Staff · Attendance · Payroll · Advances</p>
+          <p className="text-xs text-muted">Staff · Attendance · Payroll · Advances</p>
         </div>
         <Link href="/dashboard/employees/new">
           <Button size="sm">

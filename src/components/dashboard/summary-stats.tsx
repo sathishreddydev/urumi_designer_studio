@@ -59,7 +59,7 @@ export function SummaryStats({
                                 {stat.value}
                             </p>
 
-                            <p className="truncate text-[11px] text-muted-foreground">
+                            <p className="truncate text-[11px] text-muted">
                                 {stat.label}
                             </p>
                         </div>

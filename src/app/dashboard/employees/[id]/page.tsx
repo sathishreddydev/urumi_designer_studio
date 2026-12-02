@@ -103,7 +103,7 @@ export default function EmployeeDetailPage() {
   });
 
   if (isLoading || !emp) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-muted" />;
+    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
   }
 
   return (
@@ -122,7 +122,7 @@ export default function EmployeeDetailPage() {
               </Badge>
               {!emp.active && <Badge variant="outline">Inactive</Badge>}
             </div>
-            <p className="text-xs text-muted-foreground">{emp.jobRole}</p>
+            <p className="text-xs text-muted">{emp.jobRole}</p>
           </div>
         </div>
         <div className="flex gap-2 shrink-0">
@@ -140,17 +140,17 @@ export default function EmployeeDetailPage() {
         <CardContent className="pt-4 pb-4">
           <div className="flex flex-wrap gap-6 text-sm">
             <div className="flex items-center gap-2">
-              <IndianRupee className="h-4 w-4 text-muted-foreground" />
+              <IndianRupee className="h-4 w-4 text-muted" />
               <span className="font-semibold">₹{Number(emp.salaryAmount).toLocaleString()}</span>
-              <span className="text-muted-foreground">/ {emp.payCycle === "WEEKLY" ? "week" : "month"}</span>
+              <span className="text-muted">/ {emp.payCycle === "WEEKLY" ? "week" : "month"}</span>
             </div>
             {emp.phone && (
-              <div className="flex items-center gap-2 text-muted-foreground">
+              <div className="flex items-center gap-2 text-muted">
                 <Phone className="h-4 w-4" />{emp.phone}
               </div>
             )}
             {emp.notes && (
-              <p className="text-muted-foreground text-xs w-full">{emp.notes}</p>
+              <p className="text-muted text-xs w-full">{emp.notes}</p>
             )}
           </div>
         </CardContent>
@@ -203,7 +203,7 @@ export default function EmployeeDetailPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground"
+              className="bg-danger text-danger-foreground"
               onClick={() => deleteMutation.mutate()}
             >
               Delete
@@ -249,7 +249,7 @@ function EmploymentHistory({ employeeId, periods }: { employeeId: string; period
         <CardTitle className="text-sm">Employment periods</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Attendance is allowed only on dates inside these periods. Leave the end date empty for a current period.
         </p>
         {draft.map((period, index) => (
@@ -282,7 +282,7 @@ function EmploymentHistory({ employeeId, periods }: { employeeId: string; period
           <Button size="sm" disabled={saveMutation.isPending} onClick={() => saveMutation.mutate()}>
             {saveMutation.isPending ? "Saving…" : "Save periods"}
           </Button>
-          {saveMutation.isError && <p className="self-center text-xs text-destructive">{saveMutation.error.message}</p>}
+          {saveMutation.isError && <p className="self-center text-xs text-danger">{saveMutation.error.message}</p>}
         </div>
       </CardContent>
     </Card>
@@ -379,11 +379,11 @@ function AttendanceTab({
         <Button variant="outline" size="sm" onClick={nextMonth}>›</Button>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Attendance is entered in the team table. <Link href="/dashboard/employees" className="font-medium text-primary underline">Open team attendance</Link>
+      <p className="text-xs text-muted">
+        Attendance is entered in the team table. <Link href="/dashboard/employees" className="font-medium text-accent underline">Open team attendance</Link>
       </p>
       {publicHolidaysError && (
-        <p className="text-xs text-destructive" role="alert">
+        <p className="text-xs text-danger" role="alert">
           Could not load public holidays. This gross estimate may not include paid holidays.
         </p>
       )}
@@ -400,7 +400,7 @@ function AttendanceTab({
           <Card key={s.label}>
             <CardContent className="p-3 text-center">
               <p className={`text-xl font-bold ${s.color}`}>{s.value}</p>
-              <p className="text-xs text-muted-foreground">{s.label}</p>
+              <p className="text-xs text-muted">{s.label}</p>
             </CardContent>
           </Card>
         ))}
@@ -408,14 +408,14 @@ function AttendanceTab({
 
       <Card>
         <CardContent className="p-3">
-          <p className="text-xs text-muted-foreground">Base hourly rate: <span className="font-semibold text-foreground">₹{earnings.hourlyRate.toLocaleString("en-IN")}</span></p>
-          <p className="text-xs text-muted-foreground">Estimated gross: <span className="font-semibold text-foreground">₹{earnings.grossEarned.toLocaleString("en-IN")}</span></p>
-          {legacyRecords > 0 && <p className="text-xs text-muted-foreground">Includes {legacyRecords} legacy day-based records.</p>}
+          <p className="text-xs text-muted">Base hourly rate: <span className="font-semibold text-foreground">₹{earnings.hourlyRate.toLocaleString("en-IN")}</span></p>
+          <p className="text-xs text-muted">Estimated gross: <span className="font-semibold text-foreground">₹{earnings.grossEarned.toLocaleString("en-IN")}</span></p>
+          {legacyRecords > 0 && <p className="text-xs text-muted">Includes {legacyRecords} legacy day-based records.</p>}
         </CardContent>
       </Card>
 
       {/* Calendar grid */}
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted-foreground mb-1">
+      <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted mb-1">
         {["S","M","T","W","T","F","S"].map((d, i) => <div key={i}>{d}</div>)}
       </div>
       <div className="grid grid-cols-7 gap-1">
@@ -444,8 +444,8 @@ function AttendanceTab({
                 ? ATTENDANCE_LABEL[rec.status]
                 : "No entry"}
               className={`aspect-square rounded-md flex flex-col items-center justify-center text-xs font-medium border
-                ${!employed ? "border-border bg-muted/40 text-muted-foreground/50" : publicHoliday ? "border-blue-300 bg-blue-100 text-blue-800" : rec?.entryMode ? (workedHours! > regularShiftHours ? "border-amber-300 bg-amber-100 text-amber-800" : "border-green-300 bg-green-100 text-green-800") : rec ? ATTENDANCE_COLORS[rec.status] + " text-white border-transparent" : "border-border text-muted-foreground"}
-                ${isToday && !rec ? "border-primary" : ""}
+                ${!employed ? "border-border bg-surface-secondary/40 text-muted/50" : publicHoliday ? "border-blue-300 bg-blue-100 text-blue-800" : rec?.entryMode ? (workedHours! > regularShiftHours ? "border-amber-300 bg-amber-100 text-amber-800" : "border-green-300 bg-green-100 text-green-800") : rec ? ATTENDANCE_COLORS[rec.status] + " text-white border-transparent" : "border-border text-muted"}
+                ${isToday && !rec ? "border-accent" : ""}
               `}
             >
               <span>{i + 1}</span>
@@ -459,7 +459,7 @@ function AttendanceTab({
         })}
       </div>
 
-      <p className="text-xs text-muted-foreground">Green shows regular hours; amber indicates a day with overtime. Legacy attendance remains unchanged.</p>
+      <p className="text-xs text-muted">Green shows regular hours; amber indicates a day with overtime. Legacy attendance remains unchanged.</p>
     </div>
   );
 }
@@ -542,7 +542,7 @@ function SalaryTab({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Total paid: <span className="font-semibold text-foreground">₹{totalPaid.toLocaleString()}</span>
         </p>
         <Button size="sm" onClick={() => setShowForm(!showForm)}>
@@ -551,7 +551,7 @@ function SalaryTab({
       </div>
 
       {showForm && (
-        <Card className="border-primary/40">
+        <Card className="border-accent/40">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Record Salary Payment</CardTitle>
           </CardHeader>
@@ -574,7 +574,7 @@ function SalaryTab({
                 <Input type="number" min={0} value={deductions} onChange={(e) => setDeductions(e.target.value)} className="h-8 text-xs" />
               </div>
             </div>
-            <div className="rounded-md bg-muted p-2 text-sm">
+            <div className="rounded-md bg-surface-secondary p-2 text-sm">
               Net payable: <span className="font-bold">₹{net.toLocaleString()}</span>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -605,7 +605,7 @@ function SalaryTab({
                 {saveMutation.isPending ? "Saving…" : "Record Payment"}
               </Button>
             </div>
-            {saveMutation.isError && <p className="text-xs text-destructive" role="alert">{saveMutation.error.message}</p>}
+            {saveMutation.isError && <p className="text-xs text-danger" role="alert">{saveMutation.error.message}</p>}
           </CardContent>
         </Card>
       )}
@@ -615,7 +615,7 @@ function SalaryTab({
           {[1, 2].map((i) => <Card key={i} className="animate-pulse"><CardContent className="h-14 pt-4" /></Card>)}
         </div>
       ) : payments.length === 0 ? (
-        <Card><CardContent className="py-8 text-center text-muted-foreground">No salary payments recorded yet.</CardContent></Card>
+        <Card><CardContent className="py-8 text-center text-muted">No salary payments recorded yet.</CardContent></Card>
       ) : (
         <div className="space-y-2">
           {payments.map((p: any) => (
@@ -623,19 +623,19 @@ function SalaryTab({
               <CardContent className="pt-3 pb-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted">
                       {formatDate(p.periodStart)} – {formatDate(p.periodEnd)}
                     </p>
                     <div className="flex items-center gap-2 mt-0.5">
                       {Number(p.deductions) > 0 && (
-                        <span className="text-xs text-muted-foreground line-through">₹{Number(p.grossAmount).toLocaleString()}</span>
+                        <span className="text-xs text-muted line-through">₹{Number(p.grossAmount).toLocaleString()}</span>
                       )}
                       <span className="font-semibold">₹{Number(p.netAmount).toLocaleString()}</span>
                       <Badge variant="outline" className="text-xs">{p.method}</Badge>
                     </div>
-                    {p.notes && <p className="text-xs text-muted-foreground mt-0.5">{p.notes}</p>}
+                    {p.notes && <p className="text-xs text-muted mt-0.5">{p.notes}</p>}
                   </div>
-                  <p className="text-xs text-muted-foreground shrink-0">
+                  <p className="text-xs text-muted shrink-0">
                     {new Date(p.paidAt).toLocaleDateString("en-IN")}
                   </p>
                 </div>
@@ -724,8 +724,8 @@ function AdvancesTab({ employeeId }: { employeeId: string }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-muted-foreground">
-          Outstanding: <span className="font-semibold text-destructive">₹{outstanding.toLocaleString()}</span>
+        <p className="text-xs text-muted">
+          Outstanding: <span className="font-semibold text-danger">₹{outstanding.toLocaleString()}</span>
         </p>
         <Button size="sm" onClick={() => setShowForm(!showForm)}>
           {showForm ? "Cancel" : "+ Issue Advance"}
@@ -733,7 +733,7 @@ function AdvancesTab({ employeeId }: { employeeId: string }) {
       </div>
 
       {showForm && (
-        <Card className="border-primary/40">
+        <Card className="border-accent/40">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm">Issue Advance</CardTitle>
           </CardHeader>
@@ -772,15 +772,15 @@ function AdvancesTab({ employeeId }: { employeeId: string }) {
           </CardContent>
         </Card>
       )}
-      {issueMutation.isError && <p className="text-xs text-destructive" role="alert">{issueMutation.error.message}</p>}
-      {recoverMutation.isError && <p className="text-xs text-destructive" role="alert">{recoverMutation.error.message}</p>}
+      {issueMutation.isError && <p className="text-xs text-danger" role="alert">{issueMutation.error.message}</p>}
+      {recoverMutation.isError && <p className="text-xs text-danger" role="alert">{recoverMutation.error.message}</p>}
 
       {isLoading ? (
         <div className="space-y-2">
           {[1, 2].map((i) => <Card key={i} className="animate-pulse"><CardContent className="h-14 pt-4" /></Card>)}
         </div>
       ) : advances.length === 0 ? (
-        <Card><CardContent className="py-8 text-center text-muted-foreground">No advances recorded yet.</CardContent></Card>
+        <Card><CardContent className="py-8 text-center text-muted">No advances recorded yet.</CardContent></Card>
       ) : (
         <div className="space-y-2">
           {advances.map((a: any) => (
@@ -835,12 +835,12 @@ function AdvanceCard({
             {advance.status.replace(/_/g, " ")}
           </Badge>
           {advance.reason && (
-            <span className="text-xs text-muted-foreground hidden sm:inline">
+            <span className="text-xs text-muted hidden sm:inline">
               · {advance.reason}
             </span>
           )}
         </div>
-        <span className="text-xs text-muted-foreground shrink-0">
+        <span className="text-xs text-muted shrink-0">
           {new Date(advance.issuedAt).toLocaleDateString("en-IN")}
           <span className={`ml-2 transition-transform duration-200 inline-block ${open ? "rotate-180" : ""}`}>
             ▾
@@ -853,16 +853,16 @@ function AdvanceCard({
         <CardContent className="pt-0 pb-3 space-y-3 border-t">
           <div className="pt-3 space-y-1 text-sm">
             {advance.reason && (
-              <p className="text-xs text-muted-foreground">Reason: {advance.reason}</p>
+              <p className="text-xs text-muted">Reason: {advance.reason}</p>
             )}
             {advance.notes && (
-              <p className="text-xs text-muted-foreground">Notes: {advance.notes}</p>
+              <p className="text-xs text-muted">Notes: {advance.notes}</p>
             )}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-xs text-muted">
               Issued: {new Date(advance.issuedAt).toLocaleDateString("en-IN")}
             </p>
             {Number(advance.recoveredAmount) > 0 && (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 Recovered: ₹{Number(advance.recoveredAmount).toLocaleString()}
                 {" · "}Balance: ₹{balance.toLocaleString()}
               </p>

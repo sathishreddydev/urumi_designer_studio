@@ -115,7 +115,7 @@ export function StudioAdminDialog({ studio, onClose }: StudioAdminDialogProps) {
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-muted-foreground" />
+            <KeyRound className="h-4 w-4 text-muted" />
             Admin credentials — {studio?.name}
           </DialogTitle>
           <DialogDescription>
@@ -128,9 +128,9 @@ export function StudioAdminDialog({ studio, onClose }: StudioAdminDialogProps) {
           <div className="space-y-1.5">
             <Label
               htmlFor="admin-email"
-              className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              className="text-xs font-medium uppercase tracking-wide text-muted"
             >
-              Email <span className="text-destructive">*</span>
+              Email <span className="text-danger">*</span>
             </Label>
             <Input
               id="admin-email"
@@ -148,9 +148,9 @@ export function StudioAdminDialog({ studio, onClose }: StudioAdminDialogProps) {
           <div className="space-y-1.5">
             <Label
               htmlFor="admin-name"
-              className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              className="text-xs font-medium uppercase tracking-wide text-muted"
             >
-              Display name <span className="text-destructive">*</span>
+              Display name <span className="text-danger">*</span>
             </Label>
             <Input
               id="admin-name"
@@ -166,9 +166,9 @@ export function StudioAdminDialog({ studio, onClose }: StudioAdminDialogProps) {
           <div className="space-y-1.5">
             <Label
               htmlFor="admin-password"
-              className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+              className="text-xs font-medium uppercase tracking-wide text-muted"
             >
-              Password <span className="text-destructive">*</span>
+              Password <span className="text-danger">*</span>
             </Label>
             <Input
               id="admin-password"
@@ -187,9 +187,9 @@ export function StudioAdminDialog({ studio, onClose }: StudioAdminDialogProps) {
             <div className="space-y-1.5">
               <Label
                 htmlFor="admin-confirm-password"
-                className="text-xs font-medium uppercase tracking-wide text-muted-foreground"
+                className="text-xs font-medium uppercase tracking-wide text-muted"
               >
-                Confirm password <span className="text-destructive">*</span>
+                Confirm password <span className="text-danger">*</span>
               </Label>
               <Input
                 id="admin-confirm-password"
@@ -207,7 +207,7 @@ export function StudioAdminDialog({ studio, onClose }: StudioAdminDialogProps) {
           )}
 
           {adminError && (
-            <div className="flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm text-destructive">
+            <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2.5 text-sm text-danger">
               <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{adminError}</span>
             </div>

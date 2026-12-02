@@ -715,7 +715,7 @@ export default function OrderForm({
   if (isEditMode && isLoadingOrder) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2 className="h-8 w-8 animate-spin text-muted" />
       </div>
     );
   }
@@ -723,13 +723,13 @@ export default function OrderForm({
   if (!isConsultationMode && consultationId && isLoadingConsultation) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        <Loader2 className="h-8 w-8 animate-spin text-muted" />
       </div>
     );
   }
 
   if (!isConsultationMode && consultationId && consultationError) {
-    return <p className="text-sm text-destructive">Failed to load consultation. Please go back and try again.</p>;
+    return <p className="text-sm text-danger">Failed to load consultation. Please go back and try again.</p>;
   }
 
   if (!isConsultationMode && consultationId && !consultation) return <p>Consultation not found</p>;
@@ -757,7 +757,7 @@ export default function OrderForm({
             <h1 className="text-lg font-bold tracking-tight sm:text-2xl truncate">
               {isEditMode ? "Edit Order" : isConsultationMode ? "New Consultation" : "Create New Order"}
             </h1>
-            <p className="text-xs text-muted-foreground truncate">
+            <p className="text-xs text-muted truncate">
               {isEditMode
                 ? `${order.orderNumber} · ${order.customer?.name}`
                 : isConsultationMode
@@ -806,10 +806,10 @@ export default function OrderForm({
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold flex items-center gap-2">
-                <Shirt className="h-5 w-5 text-primary" />
+                <Shirt className="h-5 w-5 text-accent" />
                 {isConsultationMode ? "Outfit Ideas" : "Outfit Items"} ({activeOutfits.length})
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-muted">
                 {isEditMode
                   ? "Edit existing items or add new ones to this order."
                   : isConsultationMode
@@ -857,7 +857,7 @@ export default function OrderForm({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                        className="h-8 w-8 text-muted hover:text-danger"
                         onClick={() => removeOutfit(index)}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -888,26 +888,26 @@ export default function OrderForm({
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <UserCheck className="h-4 w-4 text-primary" />
+                <UserCheck className="h-4 w-4 text-accent" />
                 {isEditMode || isConsultationMode ? "Customer" : "Customer Assignment"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {isEditMode ? (
-                <div className="rounded-md border p-3 bg-muted/40 flex items-center justify-between">
+                <div className="rounded-md border p-3 bg-surface-secondary/40 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium">{order.customer?.name}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted">
                       {customerContact(order.customer)}
                     </p>
                   </div>
                   <Badge variant="secondary">{order.orderNumber}</Badge>
                 </div>
               ) : (preselectedCustomerId || consultationId) && selectedCustomer ? (
-                <div className="rounded-md border p-3 bg-muted/40 flex items-center justify-between">
+                <div className="rounded-md border p-3 bg-surface-secondary/40 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium">{selectedCustomer.name}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted">
                       {customerContact(selectedCustomer)}
                     </p>
                   </div>
@@ -922,7 +922,7 @@ export default function OrderForm({
                     </SelectTrigger>
                     <SelectContent>
                       {isLoadingCustomers ? (
-                        <div className="flex items-center justify-center p-2 text-xs text-muted-foreground">
+                        <div className="flex items-center justify-center p-2 text-xs text-muted">
                           <Loader2 className="h-4 w-4 animate-spin mr-2" />
                           Loading...
                         </div>
@@ -940,7 +940,7 @@ export default function OrderForm({
               {isConsultationMode && (
                 <Link
                   href="/dashboard/customers/new?from=consultation"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add new customer
@@ -953,7 +953,7 @@ export default function OrderForm({
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-primary" />
+                <Calendar className="h-4 w-4 text-accent" />
                 {isConsultationMode ? "Schedule & Estimate" : "Schedule & Payment"}
               </CardTitle>
             </CardHeader>
@@ -966,7 +966,7 @@ export default function OrderForm({
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={`inline-flex h-9 w-full flex-row items-center justify-start gap-2 overflow-hidden whitespace-nowrap text-left text-xs font-normal ${!trialDate && "text-muted-foreground"}`}
+                        className={`inline-flex h-9 w-full flex-row items-center justify-start gap-2 overflow-hidden whitespace-nowrap text-left text-xs font-normal ${!trialDate && "text-muted"}`}
                       >
                         <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
                         <span className="min-w-0 flex-1 truncate whitespace-nowrap">
@@ -1001,7 +1001,7 @@ export default function OrderForm({
                     <PopoverTrigger asChild>
                       <Button
                         variant="outline"
-                        className={`inline-flex h-9 w-full flex-row items-center justify-start gap-2 overflow-hidden whitespace-nowrap text-left text-xs font-normal ${!deliveryDate && "text-muted-foreground"}`}
+                        className={`inline-flex h-9 w-full flex-row items-center justify-start gap-2 overflow-hidden whitespace-nowrap text-left text-xs font-normal ${!deliveryDate && "text-muted"}`}
                       >
                         <CalendarIcon className="h-3.5 w-3.5 shrink-0" />
                         <span className="min-w-0 flex-1 truncate whitespace-nowrap">
@@ -1034,9 +1034,9 @@ export default function OrderForm({
 
 
               {/* Financial Summary */}
-              <div className="space-y-3 bg-muted/30 p-3 rounded-lg border">
+              <div className="space-y-3 bg-surface-secondary/30 p-3 rounded-lg border">
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-muted-foreground">Estimated Total</span>
+                  <span className="text-muted">Estimated Total</span>
                   <span className="font-semibold text-sm">₹{estimatedTotal.toLocaleString()}</span>
                 </div>
 
@@ -1044,7 +1044,7 @@ export default function OrderForm({
                   <>
                     {isEditMode && (
                       <div className="flex justify-between items-center text-xs">
-                        <span className="text-muted-foreground">Already Paid</span>
+                        <span className="text-muted">Already Paid</span>
                         <span className="font-semibold text-sm text-green-600">
                           ₹{alreadyPaid.toLocaleString()}
                         </span>
@@ -1060,10 +1060,10 @@ export default function OrderForm({
                       <div className="space-y-1">
                         <Label className="text-xs font-semibold flex items-center justify-between">
                           <span>{isEditMode ? "Add Payment (₹)" : "Advance Payment (₹)"}</span>
-                          <CreditCard className="h-3 w-3 text-muted-foreground" />
+                          <CreditCard className="h-3 w-3 text-muted" />
                         </Label>
                         {isEditMode && (
-                          <p className="text-[10px] text-muted-foreground">
+                          <p className="text-[10px] text-muted">
                             Enter an amount to record a new payment. Leave blank to keep the balance unchanged.
                           </p>
                         )}
@@ -1096,7 +1096,7 @@ export default function OrderForm({
                     <Separator />
 
                     <div className="flex justify-between items-center text-xs pt-1">
-                      <span className="font-medium text-muted-foreground">Balance Due</span>
+                      <span className="font-medium text-muted">Balance Due</span>
                       <span className={`font-bold text-sm ${balanceDue > 0 ? "text-red-600" : "text-emerald-600"}`}>
                         ₹{Math.max(0, balanceDue).toLocaleString()}
                       </span>
@@ -1106,7 +1106,7 @@ export default function OrderForm({
               </div>
 
               {/* Notes */}
-              <div className="space-y-1.5 rounded-lg border bg-muted/30 p-2.5">
+              <div className="space-y-1.5 rounded-lg border bg-surface-secondary/30 p-2.5">
                 <Label className="text-xs font-semibold">
                   {isConsultationMode ? "Consultation Notes" : "Order Notes"}
                 </Label>
@@ -1148,7 +1148,7 @@ export default function OrderForm({
               </Button>
 
               {mutationError && (
-                <p className="text-xs font-medium text-destructive text-center">
+                <p className="text-xs font-medium text-danger text-center">
                   {(mutationError as Error).message}
                 </p>
               )}
@@ -1170,7 +1170,7 @@ export default function OrderForm({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
               onClick={confirmDeleteOutfit}
             >
               Remove Outfit

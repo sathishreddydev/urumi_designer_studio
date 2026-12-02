@@ -24,7 +24,7 @@ function dateLabel(date: string | Date | null | undefined): string {
 }
 
 function dateColor(date: string | Date | null | undefined): string {
-  if (!date) return "text-muted-foreground";
+  if (!date) return "text-muted";
   const d = new Date(date);
   if (isPast(d) && !isToday(d)) return "text-red-600 font-semibold";
   if (isToday(d)) return "text-amber-600 font-semibold";
@@ -104,7 +104,7 @@ function SetDateButton({
             <Button
               size="sm"
               variant="ghost"
-              className="text-xs text-muted-foreground"
+              className="text-xs text-muted"
               onClick={() => { setDate(undefined); mutation.mutate(undefined); }}
             >
               Clear
@@ -134,10 +134,10 @@ function AppointmentCard({
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <Shirt className="h-3.5 w-3.5 text-primary shrink-0" />
+              <Shirt className="h-3.5 w-3.5 text-accent shrink-0" />
               <p className="font-semibold text-sm truncate">{outfit.name}</p>
             </div>
-            <p className="text-xs text-muted-foreground ml-5 truncate">
+            <p className="text-xs text-muted ml-5 truncate">
               {outfit.customerName}
               {outfit.orderNumber && ` · ${outfit.orderNumber}`}
             </p>
@@ -148,10 +148,10 @@ function AppointmentCard({
         {/* Date row */}
         <div className="flex items-center justify-between gap-2 ml-5">
           <div className="flex items-center gap-1.5">
-            <Clock className="h-3 w-3 text-muted-foreground shrink-0" />
+            <Clock className="h-3 w-3 text-muted shrink-0" />
             <span className={`text-xs ${dateColor(date)}`}>
               {date ? dateLabel(date) : (
-                <span className="text-muted-foreground italic text-[11px]">No {dateLabelText} set</span>
+                <span className="text-muted italic text-[11px]">No {dateLabelText} set</span>
               )}
             </span>
             {date && isPast(new Date(date)) && !isToday(new Date(date)) && (
@@ -216,7 +216,7 @@ export default function AppointmentsPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Appointments</h1>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           Schedule trials and deliveries · {trialsCount + deliveriesCount} pending
         </p>
       </div>
@@ -240,11 +240,11 @@ export default function AppointmentsPage() {
             ),
             content: trialsLoading ? (
               <div className="space-y-2">
-                {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}
+                {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />)}
               </div>
             ) : trialsCount === 0 ? (
               <Card>
-                <CardContent className="py-12 text-center text-sm text-muted-foreground">
+                <CardContent className="py-12 text-center text-sm text-muted">
                   No outfits in trial stage
                 </CardContent>
               </Card>
@@ -280,11 +280,11 @@ export default function AppointmentsPage() {
             ),
             content: deliveriesLoading ? (
               <div className="space-y-2">
-                {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-muted" />)}
+                {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />)}
               </div>
             ) : deliveriesCount === 0 ? (
               <Card>
-                <CardContent className="py-12 text-center text-sm text-muted-foreground">
+                <CardContent className="py-12 text-center text-sm text-muted">
                   No outfits ready for delivery
                 </CardContent>
               </Card>

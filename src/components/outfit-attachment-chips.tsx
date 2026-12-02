@@ -56,7 +56,7 @@ export function OutfitAttachmentChips({
   if (groups.length === 0) {
     if (compact) return null;
     return (
-      <div className="bg-muted/40 p-2.5 rounded-md text-xs text-muted-foreground">
+      <div className="bg-surface-secondary/40 p-2.5 rounded-md text-xs text-muted">
         No attachments uploaded yet.
       </div>
     );
@@ -104,8 +104,8 @@ export function OutfitAttachmentChips({
   if (compact) return <div className="mt-1">{chips}</div>;
 
   return (
-    <div className="bg-muted/40 p-2.5 rounded-md text-xs space-y-1.5">
-      <p className="font-medium text-muted-foreground">Attachments</p>
+    <div className="bg-surface-secondary/40 p-2.5 rounded-md text-xs space-y-1.5">
+      <p className="font-medium text-muted">Attachments</p>
       {chips}
     </div>
   );

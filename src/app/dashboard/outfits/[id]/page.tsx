@@ -479,16 +479,16 @@ export default function OutfitDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-64 animate-pulse rounded bg-muted" />
+        <div className="h-8 w-64 animate-pulse rounded bg-surface-secondary" />
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="h-96 animate-pulse rounded bg-muted lg:col-span-7" />
-          <div className="h-96 animate-pulse rounded bg-muted lg:col-span-5" />
+          <div className="h-96 animate-pulse rounded bg-surface-secondary lg:col-span-7" />
+          <div className="h-96 animate-pulse rounded bg-surface-secondary lg:col-span-5" />
         </div>
       </div>
     );
   }
 
-  if (!outfit) return <p className="text-muted-foreground">Outfit not found</p>;
+  if (!outfit) return <p className="text-muted">Outfit not found</p>;
 
   const availableTransitions = transitions?.availableTransitions || [];
   const patternRefs = (outfit.references || []).filter(
@@ -536,7 +536,7 @@ export default function OutfitDetailPage() {
             </h1>
             <OutfitStatusBadge status={outfit.status} className="shrink-0 text-[10px] sm:text-xs" />
           </div>
-          <p className="text-[11px] sm:text-xs text-muted-foreground truncate">
+          <p className="text-[11px] sm:text-xs text-muted truncate">
             {outfit.customer?.name && (
               <span className="font-medium text-foreground">
                 {outfit.customer.name}
@@ -564,7 +564,7 @@ export default function OutfitDetailPage() {
             <Button
               variant="outline"
               size="icon"
-              className="text-destructive border-destructive/30 hover:bg-destructive/10 h-8 w-8 shrink-0"
+              className="text-danger border-danger/30 hover:bg-danger/10 h-8 w-8 shrink-0"
               onClick={() => setShowDeleteConfirm(true)}
             >
               <Trash2 className="h-4 w-4" />
@@ -601,11 +601,11 @@ export default function OutfitDetailPage() {
             {/* References Section */}
             <AccordionItem
               value="references"
-              className="border rounded-lg bg-card px-3 sm:px-4"
+              className="border rounded-lg bg-surface px-3 sm:px-4"
             >
               <AccordionTrigger className="hover:no-underline py-2">
                 <div className="flex items-center gap-2 text-sm font-semibold">
-                  <ImageIcon className="h-4 w-4 text-primary shrink-0" />
+                  <ImageIcon className="h-4 w-4 text-accent shrink-0" />
                   {role === "MASTER"
                     ? "Approved References"
                     : "Visual References"}
@@ -624,7 +624,7 @@ export default function OutfitDetailPage() {
                   // MASTER view — read-only, shows only LOCKED references (already filtered by API)
                   <>
                     {patternRefs.length === 0 && maggamRefs.length === 0 ? (
-                      <p className="text-sm text-muted-foreground text-center py-4 border border-dashed rounded-lg">
+                      <p className="text-sm text-muted text-center py-4 border border-dashed rounded-lg">
                         No approved references yet. The designer will lock
                         references before production starts.
                       </p>
@@ -734,11 +734,11 @@ export default function OutfitDetailPage() {
             {can("read", "dependency") && (
               <AccordionItem
                 value="dependencies"
-                className="border rounded-lg bg-card px-3 sm:px-4"
+                className="border rounded-lg bg-surface px-3 sm:px-4"
               >
                 <AccordionTrigger className="hover:no-underline py-2">
                   <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Layers className="h-4 w-4 text-primary shrink-0" />
+                    <Layers className="h-4 w-4 text-accent shrink-0" />
                     Material Dependencies
                     <Badge variant="outline" className="ml-1 text-[10px]">
                       {(outfit.dependencies || []).length}
@@ -784,7 +784,7 @@ export default function OutfitDetailPage() {
                   )}
 
                   {(outfit.dependencies || []).length === 0 ? (
-                    <div className="py-6 text-center text-sm text-muted-foreground border rounded-lg">
+                    <div className="py-6 text-center text-sm text-muted border rounded-lg">
                       <CheckCircle className="h-5 w-5 mx-auto mb-1 text-green-500" />
                       No dependencies raised
                     </div>
@@ -806,7 +806,7 @@ export default function OutfitDetailPage() {
                                   {dep.type.replace(/_/g, " ")}
                                 </p>
                                 {dep.notes && (
-                                  <p className="text-xs text-muted-foreground">
+                                  <p className="text-xs text-muted">
                                     {dep.notes}
                                   </p>
                                 )}
@@ -871,11 +871,11 @@ export default function OutfitDetailPage() {
             {(can("update", "outfit") || role === "MASTER") && (
               <AccordionItem
                 value="design"
-                className="border rounded-lg bg-card px-3 sm:px-4"
+                className="border rounded-lg bg-surface px-3 sm:px-4"
               >
                 <AccordionTrigger className="hover:no-underline py-3">
                   <div className="flex items-center gap-2 text-sm font-semibold">
-                    <FileText className="h-4 w-4 text-primary shrink-0" />
+                    <FileText className="h-4 w-4 text-accent shrink-0" />
                     Design & Fitting Instructions
                   </div>
                 </AccordionTrigger>
@@ -895,17 +895,17 @@ export default function OutfitDetailPage() {
             {/* Timeline & Production History */}
             <AccordionItem
               value="timeline"
-              className="border rounded-lg bg-card px-3 sm:px-4"
+              className="border rounded-lg bg-surface px-3 sm:px-4"
             >
               <AccordionTrigger className="hover:no-underline py-3">
                 <div className="flex items-center gap-2 text-sm font-semibold">
-                  <History className="h-4 w-4 text-primary shrink-0" />
+                  <History className="h-4 w-4 text-accent shrink-0" />
                   Production Timeline
                 </div>
               </AccordionTrigger>
               <AccordionContent className="pt-2 pb-4">
                 {(outfit.productionLogs || []).length === 0 ? (
-                  <div className="py-6 text-center text-sm text-muted-foreground border rounded-lg">
+                  <div className="py-6 text-center text-sm text-muted border rounded-lg">
                     No activity recorded yet
                   </div>
                 ) : (
@@ -915,15 +915,15 @@ export default function OutfitDetailPage() {
                         key={log.id}
                         className="flex gap-3 items-start text-sm"
                       >
-                        <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                        <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
                         <div>
                           <OutfitStatusBadge status={log.status} responsive={false} />
                           {log.notes && (
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-xs text-muted mt-1">
                               {log.notes}
                             </p>
                           )}
-                          <p className="text-[10px] text-muted-foreground mt-0.5">
+                          <p className="text-[10px] text-muted mt-0.5">
                             {formatDate(log.createdAt)}
                           </p>
                         </div>
@@ -938,11 +938,11 @@ export default function OutfitDetailPage() {
             {(completionRefs.length > 0 || canUploadCompletion) && (
               <AccordionItem
                 value="completion"
-                className={`border rounded-lg bg-card px-3 sm:px-4 ${outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0 ? "border-amber-400" : ""}`}
+                className={`border rounded-lg bg-surface px-3 sm:px-4 ${outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0 ? "border-amber-400" : ""}`}
               >
                 <AccordionTrigger className="hover:no-underline py-3">
                   <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Camera className="h-4 w-4 text-primary shrink-0" />
+                    <Camera className="h-4 w-4 text-accent shrink-0" />
                     Completion Photos
                     <Badge variant="outline" className="ml-2 text-xs">
                       {completionRefs.length}
@@ -975,14 +975,14 @@ export default function OutfitDetailPage() {
         {/* RIGHT COLUMN: Accordion Workflow Sections */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-4 order-1 lg:order-2">
           {/* Key Outfit Details */}
-          <div className="space-y-4 rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
+          <div className="space-y-4 rounded-lg border bg-surface p-4 text-surface-foreground shadow-sm">
             <h2 className="text-sm font-semibold flex items-center gap-2 border-b pb-2">
               <Scissors className="h-4 w-4" /> Outfit Summary
             </h2>
 
             <div className="space-y-3 text-xs">
               <div className="flex justify-between items-center">
-                <span className="text-muted-foreground flex items-center gap-1.5">
+                <span className="text-muted flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5" /> Trial Date
                 </span>
                 <div className="text-right">
@@ -997,7 +997,7 @@ export default function OutfitDetailPage() {
               <Separator />
 
               <div className="flex justify-between items-center">
-                <span className="text-muted-foreground flex items-center gap-1.5">
+                <span className="text-muted flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5" /> Delivery Date
                 </span>
                 <div className="text-right">
@@ -1012,7 +1012,7 @@ export default function OutfitDetailPage() {
               <Separator />
 
               <div className="flex justify-between items-center">
-                <span className="text-muted-foreground flex items-center gap-1.5">
+                <span className="text-muted flex items-center gap-1.5">
                   <UserCheck className="h-3.5 w-3.5" /> Designer
                 </span>
                 <span className="font-medium">
@@ -1022,7 +1022,7 @@ export default function OutfitDetailPage() {
               <Separator />
 
               <div className="flex justify-between items-center">
-                <span className="text-muted-foreground flex items-center gap-1.5">
+                <span className="text-muted flex items-center gap-1.5">
                   <UserCheck className="h-3.5 w-3.5" /> Master
                 </span>
                 <div className="w-1/2">
@@ -1045,7 +1045,7 @@ export default function OutfitDetailPage() {
 
               {/* Priority */}
               {/* <div className="flex justify-between items-center">
-                <span className="text-muted-foreground flex items-center gap-1.5">
+                <span className="text-muted flex items-center gap-1.5">
                   <Clock className="h-3.5 w-3.5" /> Priority
                 </span>
                 {can("update", "outfit") && role !== "MASTER" ? (
@@ -1058,7 +1058,7 @@ export default function OutfitDetailPage() {
                         className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors
                           ${outfit.priority === opt.value
                             ? opt.className + " outline outline-1 outline-current outline-offset-1"
-                            : "border-border text-muted-foreground bg-background hover:bg-muted"
+                            : "border-border text-muted bg-background hover:bg-surface-secondary"
                           }`}
                       >
                         {opt.label}
@@ -1076,14 +1076,14 @@ export default function OutfitDetailPage() {
 
           {/* Price Summary — item price + add-ons */}
           {(outfit.price || (outfit.addOns && outfit.addOns.length > 0)) && (
-            <div className="rounded-lg border bg-card p-4 shadow-sm space-y-2 text-xs">
+            <div className="rounded-lg border bg-surface p-4 shadow-sm space-y-2 text-xs">
               <h2 className="text-sm font-semibold flex items-center gap-2 border-b pb-2">
                 <IndianRupee className="h-4 w-4" /> Price Summary
               </h2>
 
               {/* Item price row */}
               <div className="flex justify-between items-center py-0.5">
-                <span className="text-muted-foreground">{outfit.name}</span>
+                <span className="text-muted">{outfit.name}</span>
                 <span className="font-medium">
                   {outfit.price
                     ? `₹${Number(outfit.price).toLocaleString()}`
@@ -1094,9 +1094,9 @@ export default function OutfitDetailPage() {
               {/* Add-on rows */}
               {(outfit.addOns as any[] || []).map((a: any) => (
                 <div key={a.id} className="flex justify-between items-start py-0.5 pl-3 border-l-2 border-blue-200 dark:border-blue-800">
-                  <div className="text-muted-foreground">
+                  <div className="text-muted">
                     <span className="font-medium text-foreground">{a.name}</span>
-                    {a.notes && <span className="ml-1 text-muted-foreground">— {a.notes}</span>}
+                    {a.notes && <span className="ml-1 text-muted">— {a.notes}</span>}
                     <span className="ml-1 text-[10px] bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-1 rounded">add-on</span>
                   </div>
                   <span className="font-medium whitespace-nowrap ml-2">₹{Number(a.price).toLocaleString()}</span>
@@ -1122,7 +1122,7 @@ export default function OutfitDetailPage() {
           )}
 
           {/* Measurements */}
-          <div className="space-y-4 rounded-lg border bg-card p-4 text-card-foreground shadow-sm">
+          <div className="space-y-4 rounded-lg border bg-surface p-4 text-surface-foreground shadow-sm">
             <h2 className="text-sm font-semibold flex items-center gap-2 border-b pb-2">
               <Ruler className="h-4 w-4" /> Measurements
               {outfit.customerMeasurements && (
@@ -1187,11 +1187,11 @@ export default function OutfitDetailPage() {
           >
             <AccordionItem
               value="material"
-              className="rounded-lg border bg-card px-4"
+              className="rounded-lg border bg-surface px-4"
             >
               <AccordionTrigger className="hover:no-underline py-3">
                 <div className="flex items-center gap-2 text-sm font-semibold">
-                  <ImageIcon className="h-4 w-4 text-primary shrink-0" />
+                  <ImageIcon className="h-4 w-4 text-accent shrink-0" />
                   Customer Material
                   {fabricRefs.length > 0 && (
                     <Badge variant="outline" className="ml-1 text-xs">
@@ -1235,7 +1235,7 @@ export default function OutfitDetailPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
               onClick={() => deleteOutfitMutation.mutate()}
             >
               Delete Outfit
@@ -1464,7 +1464,7 @@ function ReferenceSection({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h3 className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+        <h3 className="text-xs font-semibold text-muted flex items-center gap-1.5">
           {title}
         </h3>
         {canUpload && (
@@ -1519,7 +1519,7 @@ function ReferenceSection({
       </div>
 
       {references.length === 0 ? (
-        <div className="py-4 text-center text-xs text-muted-foreground border border-dashed rounded-lg">
+        <div className="py-4 text-center text-xs text-muted border border-dashed rounded-lg">
           No references uploaded
         </div>
       ) : (
@@ -1536,7 +1536,7 @@ function ReferenceSection({
                     ? "border-green-500"
                     : ref.isCustomerUpload
                       ? "border-dashed border-blue-300"
-                      : "border-transparent hover:border-muted-foreground/30"
+                      : "border-transparent hover:border-surface-secondary/30"
                 }`}
               >
                 <img
@@ -1635,7 +1635,7 @@ function ReferenceSection({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
               onClick={() => {
                 if (deleteRefId) {
                   handleDelete(deleteRefId);
@@ -1732,7 +1732,7 @@ function CustomerMaterialSection({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        {/* <h3 className="text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
+        {/* <h3 className="text-xs font-semibold text-muted flex items-center gap-1.5">
           Customer Material
         </h3> */}
 
@@ -1788,7 +1788,7 @@ function CustomerMaterialSection({
       </div>
 
       {references.length === 0 ? (
-        <div className="py-3 text-center text-xs text-muted-foreground border border-dashed rounded-lg">
+        <div className="py-3 text-center text-xs text-muted border border-dashed rounded-lg">
           No material images
         </div>
       ) : (
@@ -1857,7 +1857,7 @@ function CustomerMaterialSection({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
               onClick={() => {
                 if (deleteRefId) {
                   handleDelete(deleteRefId);
@@ -1905,7 +1905,7 @@ function CompletionPhotosSection({
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
-          <h3 className="text-xs font-semibold text-muted-foreground">
+          <h3 className="text-xs font-semibold text-muted">
             Completion Photos
           </h3>
           <span className="text-[10px] bg-emerald-100 text-emerald-700 rounded-full px-1.5 py-0.5 font-medium">
@@ -1964,12 +1964,12 @@ function CompletionPhotosSection({
         )}
       </div>
 
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-[11px] text-muted">
         Photos of the finished outfit — after stitching is complete.
       </p>
 
       {references.length === 0 ? (
-        <div className="py-4 text-center text-xs text-muted-foreground border border-dashed border-emerald-200 rounded-lg bg-emerald-50/40">
+        <div className="py-4 text-center text-xs text-muted border border-dashed border-emerald-200 rounded-lg bg-emerald-50/40">
           No completion photos yet
           {canUpload && " — upload finished outfit photos above"}
         </div>
@@ -2044,7 +2044,7 @@ function CompletionPhotosSection({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
               onClick={() => {
                 if (deleteRefId) handleDelete(deleteRefId);
               }}
@@ -2102,7 +2102,7 @@ function NoteField({
               <button
                 type="button"
                 onClick={onClose}
-                className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+                className="text-[11px] text-muted hover:text-foreground transition-colors"
               >
                 Cancel
               </button>
@@ -2111,7 +2111,7 @@ function NoteField({
             <button
               type="button"
               onClick={onOpen}
-              className="flex items-center gap-1 text-[11px] text-primary hover:text-primary/80 transition-colors"
+              className="flex items-center gap-1 text-[11px] text-accent hover:text-accent/80 transition-colors"
             >
               <span>✎</span> Edit
             </button>
@@ -2119,7 +2119,7 @@ function NoteField({
             <button
               type="button"
               onClick={onOpen}
-              className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-primary transition-colors"
+              className="flex items-center gap-1 text-[11px] text-muted hover:text-accent transition-colors"
             >
               <span>＋</span> Add
             </button>
@@ -2145,14 +2145,14 @@ function NoteField({
       ) : hasContent ? (
         // editable with content: show preview, click to edit
         <p
-          className="text-sm text-foreground whitespace-pre-wrap cursor-pointer hover:bg-muted/40 rounded px-1 -mx-1 py-0.5 transition-colors"
+          className="text-sm text-foreground whitespace-pre-wrap cursor-pointer hover:bg-surface-secondary/40 rounded px-1 -mx-1 py-0.5 transition-colors"
           onClick={onOpen}
         >
           {value}
         </p>
       ) : (
         // editable, empty: subtle hint
-        <p className="text-[11px] text-muted-foreground italic">No notes yet</p>
+        <p className="text-[11px] text-muted italic">No notes yet</p>
       )}
     </div>
   );
@@ -2263,10 +2263,10 @@ function DesignNotesSection({
 
       {/* ── Voice Notes — first ─────────────────────────────────── */}
       <div className="space-y-2">
-        <p className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground">
+        <p className="text-[10px] font-semibold tracking-widest uppercase text-muted">
           Voice Notes
         </p>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[11px] text-muted">
           Record verbal instructions — plays back for the tailor in the workshop.
         </p>
         <VoiceNoteRecorder
@@ -2288,7 +2288,7 @@ function DesignNotesSection({
 
       {/* ── Designer Instructions ────────────────────────────────── */}
       <div className="space-y-3">
-        <p className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground">
+        <p className="text-[10px] font-semibold tracking-widest uppercase text-muted">
           Design
         </p>
 
@@ -2321,7 +2321,7 @@ function DesignNotesSection({
 
       {/* ── Trial & Alterations ──────────────────────────────────── */}
       <div className="space-y-3">
-        <p className="text-[10px] font-semibold tracking-widest uppercase text-muted-foreground">
+        <p className="text-[10px] font-semibold tracking-widest uppercase text-muted">
           Trial &amp; Alterations
         </p>
 
@@ -2463,7 +2463,7 @@ function AddOnsEditor({
             <li key={r.id} className="flex justify-between items-start gap-2">
               <div>
                 <span className="font-medium">{r.name}</span>
-                {r.notes && <span className="text-muted-foreground"> — {r.notes}</span>}
+                {r.notes && <span className="text-muted"> — {r.notes}</span>}
               </div>
               <span className="font-semibold whitespace-nowrap">₹{Number(r.price).toLocaleString()}</span>
             </li>
@@ -2498,7 +2498,7 @@ function AddOnsEditor({
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-xs text-muted-foreground text-center py-2">
+        <p className="text-xs text-muted text-center py-2">
           No add-ons yet. Click <strong>Add Item</strong> to add sourced items like dupattas.
         </p>
       ) : (
@@ -2513,7 +2513,7 @@ function AddOnsEditor({
                   className="h-8 text-xs"
                 />
                 <div className="relative">
-                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">₹</span>
+                  <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted">₹</span>
                   <Input
                     placeholder="Price"
                     type="number"
@@ -2534,7 +2534,7 @@ function AddOnsEditor({
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-8 w-8 p-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                className="h-8 w-8 p-0 text-danger hover:text-danger hover:bg-danger/10"
                 onClick={() => removeRow(idx)}
               >
                 <Trash2 className="h-3.5 w-3.5" />

@@ -48,13 +48,13 @@ export function MobileOutfitList({
                 return (
                     <article
                         key={outfit.id}
-                        className="overflow-hidden rounded-xl border bg-card transition-colors hover:border-primary/20"
+                        className="overflow-hidden rounded-xl border bg-surface transition-colors hover:border-accent/20"
                     >
                         {/* Outfit Header */}
                         <div className="flex items-start gap-2.5 p-3.5">
                             <Link
                                 href={getOutfitHref(outfit)}
-                                className="flex min-w-0 flex-1 items-start gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className="flex min-w-0 flex-1 items-start gap-2.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                             >
                                 <div
                                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${outfit.maggamRequired
@@ -80,11 +80,11 @@ export function MobileOutfitList({
                                         )}
                                     </div>
 
-                                    <p className="truncate text-xs text-muted-foreground">
+                                    <p className="truncate text-xs text-muted">
                                         {outfit.customerName}
                                     </p>
 
-                                    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[10px] text-muted-foreground">
+                                    <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 text-[10px] text-muted">
                                         {outfit.orderNumber && (
                                             <span>#{outfit.orderNumber}</span>
                                         )}
@@ -132,7 +132,7 @@ export function MobileOutfitList({
                                         onClick={() =>
                                             onOpenMaterial(outfit.customerMaterialImages)
                                         }
-                                        className="relative block h-12 w-12 overflow-hidden rounded-lg border bg-muted transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="relative block h-12 w-12 overflow-hidden rounded-lg border bg-surface-secondary transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                                     >
                                         <Image
                                             src={outfit.customerMaterialImageUrl}
@@ -149,8 +149,8 @@ export function MobileOutfitList({
                                         )}
                                     </button>
                                 ) : (
-                                    <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed bg-muted/40">
-                                        <ImageOff className="h-4 w-4 text-muted-foreground/50" />
+                                    <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-dashed bg-surface-secondary/40">
+                                        <ImageOff className="h-4 w-4 text-muted/50" />
                                     </div>
                                 )}
                             </div>
@@ -161,7 +161,7 @@ export function MobileOutfitList({
                                     <div
                                         className={`flex min-w-0 items-center gap-1.5 text-xs font-medium ${urgent
                                             ? "text-red-600 dark:text-red-400"
-                                            : "text-muted-foreground"
+                                            : "text-muted"
                                             }`}
                                     >
                                         {urgent ? (
@@ -181,14 +181,14 @@ export function MobileOutfitList({
                                         )}
                                     </div>
                                 ) : (
-                                    <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                    <p className="flex items-center gap-1.5 text-xs text-muted">
                                         <CalendarDays className="h-3.5 w-3.5 shrink-0" />
                                         No delivery date
                                     </p>
                                 )}
 
                                 {(outfit.masterName || outfit.designerName) && (
-                                    <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+                                    <div className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted">
                                         {outfit.masterName ? (
                                             <>
                                                 <Scissors className="h-3 w-3 shrink-0" />
@@ -215,7 +215,7 @@ export function MobileOutfitList({
                                 <div className="mx-3.5 border-t" />
 
                                 <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-                                    <span className="shrink-0 text-xs font-medium text-muted-foreground">
+                                    <span className="shrink-0 text-xs font-medium text-muted">
                                         Update Status
                                     </span>
 

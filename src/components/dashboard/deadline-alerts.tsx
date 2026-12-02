@@ -127,12 +127,12 @@ export function DeadlineAlerts() {
     date?: string | null
   ) => (
     <div className="min-w-0 space-y-0.5">
-      <p className="text-[9px] font-medium uppercase tracking-wide text-muted-foreground">
+      <p className="text-[9px] font-medium uppercase tracking-wide text-muted">
         {label}
       </p>
 
       <p
-        className={`truncate text-[10px] font-semibold ${date ? dateCellColor(date) : "text-muted-foreground"
+        className={`truncate text-[10px] font-semibold ${date ? dateCellColor(date) : "text-muted"
           }`}
       >
         {date ? dateLabel(date) : "—"}
@@ -144,9 +144,9 @@ export function DeadlineAlerts() {
     <section className="space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-muted" />
 
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
             Deadlines &amp; Trials
           </p>
 
@@ -166,9 +166,9 @@ export function DeadlineAlerts() {
             <div className="
             grid grid-cols-[1rem_minmax(0,1fr)_7rem_4.5rem_4.5rem]
             items-center gap-x-3
-            border-y bg-muted/30
+            border-y bg-surface-secondary/30
             px-4 py-2
-            text-[10px] font-semibold uppercase tracking-wide text-muted-foreground
+            text-[10px] font-semibold uppercase tracking-wide text-muted
           ">
               <span />
               <span>Outfit / Customer</span>
@@ -187,8 +187,8 @@ export function DeadlineAlerts() {
                   grid grid-cols-[1rem_minmax(0,1fr)_7rem_4.5rem_4.5rem]
                   items-center gap-x-3
                   px-4 py-2.5
-                  transition-colors hover:bg-muted/40
-                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring
+                  transition-colors hover:bg-surface-secondary/40
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus
                 "
                 >
                   {/* Severity */}
@@ -202,7 +202,7 @@ export function DeadlineAlerts() {
                       {row.name}
                     </p>
 
-                    <p className="truncate text-[10px] text-muted-foreground">
+                    <p className="truncate text-[10px] text-muted">
                       {row.customerName} · {row.orderNumber}
                     </p>
                   </div>
@@ -219,7 +219,7 @@ export function DeadlineAlerts() {
                   <span
                     className={`truncate text-right text-[10px] font-medium ${row.trialDate
                       ? dateCellColor(row.trialDate)
-                      : "text-muted-foreground"
+                      : "text-muted"
                       }`}
                   >
                     {row.trialDate ? dateLabel(row.trialDate) : "—"}
@@ -229,7 +229,7 @@ export function DeadlineAlerts() {
                   <span
                     className={`truncate text-right text-[10px] font-medium ${row.deliveryDate
                       ? dateCellColor(row.deliveryDate)
-                      : "text-muted-foreground"
+                      : "text-muted"
                       }`}
                   >
                     {row.deliveryDate ? dateLabel(row.deliveryDate) : "—"}
@@ -247,9 +247,9 @@ export function DeadlineAlerts() {
                 href={`/dashboard/outfits/${row.id}?from=outfits`}
                 className="
                 block space-y-2.5 px-3 py-3
-                transition-colors hover:bg-muted/40
-                active:bg-muted/60
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring
+                transition-colors hover:bg-surface-secondary/40
+                active:bg-surface-secondary/60
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus
               "
               >
                 {/* Outfit Details */}
@@ -264,7 +264,7 @@ export function DeadlineAlerts() {
                       {row.name}
                     </p>
 
-                    <p className="truncate text-[10px] text-muted-foreground">
+                    <p className="truncate text-[10px] text-muted">
                       {row.customerName} · {row.orderNumber}
                     </p>
                   </div>
@@ -278,11 +278,11 @@ export function DeadlineAlerts() {
                 {/* Trial & Delivery */}
                 <div className="grid grid-cols-2 gap-2 pl-6">
 
-                  <div className="rounded-md bg-muted/50 px-2.5 py-2">
+                  <div className="rounded-md bg-surface-secondary/50 px-2.5 py-2">
                     {renderDate("Trial Date", row.trialDate)}
                   </div>
 
-                  <div className="rounded-md bg-muted/50 px-2.5 py-2">
+                  <div className="rounded-md bg-surface-secondary/50 px-2.5 py-2">
                     {renderDate("Delivery Date", row.deliveryDate)}
                   </div>
 

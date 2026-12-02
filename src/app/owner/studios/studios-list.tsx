@@ -247,11 +247,11 @@ export function StudiosList() {
       <header className="flex items-center justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-bold leading-tight sm:text-2xl">Studios</h1>
-          <p className="text-xs text-muted-foreground">{total} total</p>
+          <p className="text-xs text-muted">{total} total</p>
         </div>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:flex-none">
           <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <Input
               value={search}
               onChange={(event) => {
@@ -273,7 +273,7 @@ export function StudiosList() {
       </header>
 
       {statusError && (
-        <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-2 text-sm text-destructive">
+        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-4 py-2 text-sm text-danger">
           {statusError}
         </p>
       )}
@@ -298,19 +298,19 @@ export function StudiosList() {
       />
       <div>
         {loading ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <div className="flex items-center gap-2 text-sm text-muted">
             <Loader2 className="h-4 w-4 animate-spin" />
             Loading studios…
           </div>
         ) : error ? (
-          <p role="alert" className="text-sm text-destructive">{error}</p>
+          <p role="alert" className="text-sm text-danger">{error}</p>
         ) : studios.length === 0 && hasActiveFilters ? (
           <div className="py-10 text-center">
-            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-              <Search className="h-5 w-5 text-muted-foreground" />
+            <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-surface-secondary">
+              <Search className="h-5 w-5 text-muted" />
             </div>
             <p className="font-medium">No studios found</p>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-sm text-muted">
               Try another search or clear the filters.
             </p>
             <Button
@@ -330,14 +330,14 @@ export function StudiosList() {
           </div>
         ) : studios.length === 0 ? (
           <div className="space-y-3">
-            <p className="text-sm text-muted-foreground">No studios have been registered yet.</p>
+            <p className="text-sm text-muted">No studios have been registered yet.</p>
             <Button asChild size="sm">
               <Link href="/owner/newStudio">Register your first studio</Link>
             </Button>
           </div>
         ) : filteredStudios.length === 0 ? (
           <div className="py-8 text-center">
-            <p className="text-sm text-muted-foreground">No studios match the current search and filters.</p>
+            <p className="text-sm text-muted">No studios match the current search and filters.</p>
             <Button
               type="button"
               variant="outline"

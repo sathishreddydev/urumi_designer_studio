@@ -54,7 +54,7 @@ export function OutfitStatusUpdater({ outfitId, listQueryKey }: OutfitStatusUpda
       onTransition={(status) => transitionMutation.mutate(status)}
       pendingStatus={transitionMutation.isPending ? transitionMutation.variables ?? null : null}
       responsive
-      emptyPlaceholder={<span className="text-[11px] text-muted-foreground">—</span>}
+      emptyPlaceholder={<span className="text-[11px] text-muted">—</span>}
     />
   );
 }

@@ -49,7 +49,7 @@ export function MobileStatCard({
     <div className="flex flex-col items-center gap-1 py-2">
       {icon}
       <p className="text-lg font-bold tabular-nums leading-none">{value}</p>
-      <p className="text-[10px] text-muted-foreground text-center leading-tight">{label}</p>
+      <p className="text-[10px] text-muted text-center leading-tight">{label}</p>
     </div>
   );
 }
@@ -71,10 +71,10 @@ export function MobileSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border bg-card shadow-sm overflow-hidden">
+    <div className="rounded-2xl border bg-surface shadow-sm overflow-hidden">
       <div className="flex items-center justify-between px-4 py-3 border-b">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="h-7 w-7 rounded-lg bg-muted flex items-center justify-center shrink-0">
+          <div className="h-7 w-7 rounded-lg bg-surface-secondary flex items-center justify-center shrink-0">
             {icon}
           </div>
           <div className="min-w-0">
@@ -82,12 +82,12 @@ export function MobileSection({
               <p className="text-sm font-semibold">{title}</p>
               {badge}
             </div>
-            {subtitle && <p className="text-[10px] text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="text-[10px] text-muted">{subtitle}</p>}
           </div>
         </div>
         {onChevron && (
           <button onClick={onChevron} className="shrink-0 p-0.5">
-            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+            <ChevronRight className="h-4 w-4 text-muted" />
           </button>
         )}
       </div>
@@ -143,7 +143,7 @@ export function ApproveAllButton({
         disabled={loading}
         className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 ${action === "approved"
           ? "bg-green-600 hover:bg-green-700 text-white"
-          : "border border-destructive text-destructive hover:bg-destructive/5"
+          : "border border-danger text-danger hover:bg-danger/5"
           }`}
       >
         {action === "approved" ? (
@@ -153,7 +153,7 @@ export function ApproveAllButton({
         )}
         {loading ? "..." : action === "approved" ? "Approve" : "Request Changes"}
       </button>
-      {error && <p role="alert" className="text-[10px] text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-[10px] text-danger">{error}</p>}
     </div>
   );
 }
@@ -165,7 +165,7 @@ export function MobileOutfitProgress({ status }: { status: string }) {
 
   return (
     <div className="px-4 py-4 space-y-3">
-      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+      <p className="text-xs font-semibold text-muted uppercase tracking-wide">
         Outfit Journey
       </p>
       <div className="space-y-2">
@@ -177,7 +177,7 @@ export function MobileOutfitProgress({ status }: { status: string }) {
             <div
               key={step}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 ${isCurrent
-                ? "bg-primary/10 border border-primary/20"
+                ? "bg-accent/10 border border-accent/20"
                 : isPending
                   ? "opacity-40"
                   : ""
@@ -187,22 +187,22 @@ export function MobileOutfitProgress({ status }: { status: string }) {
                 className={`h-6 w-6 rounded-full flex items-center justify-center shrink-0 text-[10px] font-bold ${isDone
                   ? "bg-green-100 text-green-700"
                   : isCurrent
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
+                    ? "bg-accent text-accent-foreground"
+                    : "bg-surface-secondary text-muted"
                   }`}
               >
                 {isDone ? <Check className="h-3 w-3" /> : idx + 1}
               </div>
               <span
                 className={`text-xs ${isCurrent
-                  ? "font-semibold text-primary"
-                  : "text-muted-foreground"
+                  ? "font-semibold text-accent"
+                  : "text-muted"
                   }`}
               >
                 {formatStatus(step)}
               </span>
               {isCurrent && (
-                <span className="ml-auto text-[9px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-full">
+                <span className="ml-auto text-[9px] font-semibold text-accent bg-accent/10 px-1.5 py-0.5 rounded-full">
                   Current
                 </span>
               )}
@@ -234,7 +234,7 @@ export function MobileOrderDetail({
     <div className="pb-8">
       {/* Top bar */}
       <div className="sticky top-0 z-40 bg-background border-b px-4 py-2.5 flex items-start gap-3">
-        <button onClick={onBack} className="p-1 -ml-1 rounded-lg hover:bg-muted">
+        <button onClick={onBack} className="p-1 -ml-1 rounded-lg hover:bg-surface-secondary">
           <ChevronLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1">
@@ -242,22 +242,22 @@ export function MobileOrderDetail({
             <p className="text-sm font-bold">Order #{order.orderNumber}</p>
             <PaymentHistoryDialog order={order} />
           </div>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-[11px] text-muted">
             Placed on {formatDate(order.orderDate ?? order.createdAt)}
           </p>
           <div className="mt-2 flex items-end justify-end gap-4 text-right">
             <div className="text-right">
-              <p className="text-[9px] text-muted-foreground">Total</p>
+              <p className="text-[9px] text-muted">Total</p>
               <p className="text-[11px] font-semibold tabular-nums">{fmtPrice(displayTotal)}</p>
             </div>
             <div className="text-right">
-              <p className="text-[9px] text-muted-foreground">Paid</p>
+              <p className="text-[9px] text-muted">Paid</p>
               <p className="text-[11px] font-semibold tabular-nums text-green-600">{fmtPrice(paid)}</p>
             </div>
             {balance > 0 && (
               <div className="text-right">
-                <p className="text-[9px] text-muted-foreground">Balance</p>
-                <p className="text-[11px] font-semibold tabular-nums text-destructive">{fmtPrice(balance)}</p>
+                <p className="text-[9px] text-muted">Balance</p>
+                <p className="text-[11px] font-semibold tabular-nums text-danger">{fmtPrice(balance)}</p>
               </div>
             )}
           </div>
@@ -274,7 +274,7 @@ export function MobileOrderDetail({
               onClick={() => onOutfitTap(outfit.id)}
               className="flex flex-col items-center gap-1.5 shrink-0 group"
             >
-              <div className="h-20 w-20 rounded-xl overflow-hidden border-2 border-transparent group-hover:border-primary bg-muted flex items-center justify-center transition-all">
+              <div className="h-20 w-20 rounded-xl overflow-hidden border-2 border-transparent group-hover:border-accent bg-surface-secondary flex items-center justify-center transition-all">
                 {coverRef ? (
                   <img
                     src={coverRef.url}
@@ -282,10 +282,10 @@ export function MobileOrderDetail({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <Shirt className="h-7 w-7 text-muted-foreground/40" />
+                  <Shirt className="h-7 w-7 text-muted/40" />
                 )}
               </div>
-              <p className="text-[10px] text-muted-foreground text-center leading-tight max-w-[80px] line-clamp-1">
+              <p className="text-[10px] text-muted text-center leading-tight max-w-[80px] line-clamp-1">
                 {idx + 1}. {outfit.name}
               </p>
             </button>
@@ -301,10 +301,10 @@ export function MobileOrderDetail({
           return (
             <div
               key={outfit.id}
-              className="flex items-center gap-3 rounded-xl border bg-card px-3 py-3 cursor-pointer active:bg-muted/50"
+              className="flex items-center gap-3 rounded-xl border bg-surface px-3 py-3 cursor-pointer active:bg-surface-secondary/50"
               onClick={() => onOutfitTap(outfit.id)}
             >
-              <div className="h-16 w-16 rounded-xl overflow-hidden bg-muted shrink-0 flex items-center justify-center">
+              <div className="h-16 w-16 rounded-xl overflow-hidden bg-surface-secondary shrink-0 flex items-center justify-center">
                 {coverRef ? (
                   <img
                     src={coverRef.url}
@@ -312,13 +312,13 @@ export function MobileOrderDetail({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <Shirt className="h-6 w-6 text-muted-foreground/30" />
+                  <Shirt className="h-6 w-6 text-muted/30" />
                 )}
               </div>
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="text-sm font-semibold truncate">{outfit.name}</p>
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs text-muted-foreground">{outfit.type}</span>
+                  <span className="text-xs text-muted">{outfit.type}</span>
                   {outfit.maggamRequired && (
                     <Badge
                       variant="secondary"
@@ -330,13 +330,13 @@ export function MobileOrderDetail({
                 </div>
                 <OutfitStatusBadge status={outfit.status} responsive={true} />
                 {total > 0 && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted">
                     Total Amount{" "}
                     <span className="font-semibold text-foreground">{fmtPrice(total)}</span>
                   </p>
                 )}
               </div>
-              <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+              <ChevronRight className="h-4 w-4 text-muted shrink-0" />
             </div>
           );
         })}
@@ -387,7 +387,7 @@ export function MobileOutfitDetail({
       {/* Top bar */}
       <div className="sticky top-0 z-40 bg-background border-b">
         <div className="px-4 py-2.5 flex items-start gap-3">
-          <button onClick={onBack} className="p-1 -ml-1 rounded-lg hover:bg-muted">
+          <button onClick={onBack} className="p-1 -ml-1 rounded-lg hover:bg-surface-secondary">
             <ChevronLeft className="h-5 w-5" />
           </button>
           <div className="min-w-0 flex-1">
@@ -395,26 +395,26 @@ export function MobileOutfitDetail({
               <p className="text-sm font-bold">Order #{order.orderNumber}</p>
               <PaymentHistoryDialog order={order} />
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[11px] text-muted">
               Placed on {formatDate(order.orderDate ?? order.createdAt)}
             </p>
             <div className="flex items-end justify-end gap-4 text-right">
               {displayTotal > 0 && (
                 <div className="text-right">
-                  <p className="text-[9px] text-muted-foreground">Total</p>
+                  <p className="text-[9px] text-muted">Total</p>
                   <p className="text-[11px] font-semibold tabular-nums">{fmtPrice(displayTotal)}</p>
                 </div>
               )}
               {paid > 0 && (
                 <div className="text-right">
-                  <p className="text-[9px] text-muted-foreground">Paid</p>
+                  <p className="text-[9px] text-muted">Paid</p>
                   <p className="text-[11px] font-semibold tabular-nums text-green-600">{fmtPrice(paid)}</p>
                 </div>
               )}
               {balance > 0 && (
                 <div className="text-right">
-                  <p className="text-[9px] text-muted-foreground">Balance</p>
-                  <p className="text-[11px] font-semibold tabular-nums text-destructive">{fmtPrice(balance)}</p>
+                  <p className="text-[9px] text-muted">Balance</p>
+                  <p className="text-[11px] font-semibold tabular-nums text-danger">{fmtPrice(balance)}</p>
                 </div>
               )}
             </div>
@@ -434,17 +434,17 @@ export function MobileOutfitDetail({
               className="flex flex-col items-center gap-1 shrink-0"
             >
               <div
-                className={`h-20 w-20 rounded-xl overflow-hidden border-2 transition-all bg-muted flex items-center justify-center ${isActive ? "border-primary" : "border-transparent"
+                className={`h-20 w-20 rounded-xl overflow-hidden border-2 transition-all bg-surface-secondary flex items-center justify-center ${isActive ? "border-accent" : "border-transparent"
                   }`}
               >
                 {cRef ? (
                   <img src={cRef.url} alt={o.name} className="h-full w-full object-cover" />
                 ) : (
-                  <Shirt className="h-6 w-6 text-muted-foreground/30" />
+                  <Shirt className="h-6 w-6 text-muted/30" />
                 )}
               </div>
               <p
-                className={`text-[10px] text-center leading-tight max-w-[80px] line-clamp-1 ${isActive ? "text-primary font-semibold" : "text-muted-foreground"
+                className={`text-[10px] text-center leading-tight max-w-[80px] line-clamp-1 ${isActive ? "text-accent font-semibold" : "text-muted"
                   }`}
               >
                 {idx + 1}. {o.name}
@@ -456,17 +456,17 @@ export function MobileOutfitDetail({
 
       {/* Current outfit header */}
       <div className="px-4 py-4 flex items-start gap-3 border-b">
-        <div className="h-16 w-16 rounded-xl overflow-hidden bg-muted shrink-0 flex items-center justify-center">
+        <div className="h-16 w-16 rounded-xl overflow-hidden bg-surface-secondary shrink-0 flex items-center justify-center">
           {coverRef ? (
             <img src={coverRef.url} alt={outfit.name} className="h-full w-full object-cover" />
           ) : (
-            <Shirt className="h-6 w-6 text-muted-foreground/30" />
+            <Shirt className="h-6 w-6 text-muted/30" />
           )}
         </div>
         <div className="min-w-0 flex-1 space-y-1">
           <p className="text-base font-bold">{outfit.name}</p>
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs text-muted-foreground">{outfit.type}</span>
+            <span className="text-xs text-muted">{outfit.type}</span>
             {outfit.maggamRequired && (
               <Badge
                 variant="secondary"
@@ -487,8 +487,8 @@ export function MobileOutfitDetail({
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`flex-1 py-2.5 text-xs font-semibold border-b-2 transition-colors ${tab === t.key
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground"
+              ? "border-accent text-accent"
+              : "border-transparent text-muted"
               }`}
           >
             {t.label}
@@ -500,11 +500,11 @@ export function MobileOutfitDetail({
       {tab === "overview" && (
         <div className="px-4 py-4 space-y-4">
           {/* Price Summary */}
-          <div className="rounded-2xl border bg-card shadow-sm overflow-hidden">
+          <div className="rounded-2xl border bg-surface shadow-sm overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b">
               <div className="flex items-center gap-2">
-                <div className="h-7 w-7 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <span className="text-primary text-xs font-bold">₹</span>
+                <div className="h-7 w-7 rounded-lg bg-accent/10 flex items-center justify-center">
+                  <span className="text-accent text-xs font-bold">₹</span>
                 </div>
                 <p className="text-sm font-semibold">Price Summary</p>
               </div>
@@ -515,25 +515,25 @@ export function MobileOutfitDetail({
             <div className="px-4 py-3 space-y-2 text-sm">
               {price > 0 && (
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Outfit / Design</span>
+                  <span className="text-muted">Outfit / Design</span>
                   <span className="font-medium tabular-nums">{fmtPrice(price)}</span>
                 </div>
               )}
               {(outfit.addOns || []).map((a: any) => (
                 <div key={a.id} className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{a.name}</span>
+                  <span className="text-muted">{a.name}</span>
                   <span className="font-medium tabular-nums">{fmtPrice(Number(a.price) || 0)}</span>
                 </div>
               ))}
               {!price && !(outfit.addOns?.length) && (
-                <p className="text-xs text-muted-foreground italic">Quotation pending</p>
+                <p className="text-xs text-muted italic">Quotation pending</p>
               )}
             </div>
             {total > 0 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t bg-primary/[0.04]">
+              <div className="flex items-center justify-between px-4 py-3 border-t bg-accent/[0.04]">
                 <div>
                   <p className="text-sm font-bold">Total Amount</p>
-                  <p className="text-[10px] text-muted-foreground">Including add-ons</p>
+                  <p className="text-[10px] text-muted">Including add-ons</p>
                 </div>
                 <span className="text-base font-bold tabular-nums">{fmtPrice(total)}</span>
               </div>
@@ -591,7 +591,7 @@ export function MobileOutfitDetail({
                 canApprove={false}
               />
             ) : (
-              <p className="text-xs text-muted-foreground">No customer fabric photos available.</p>
+              <p className="text-xs text-muted">No customer fabric photos available.</p>
             )}
           </MobileSection>
 
@@ -638,7 +638,7 @@ export function MobileOutfitDetail({
         <div className="px-4 py-4 space-y-5">
           {designRefs.length > 0 && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted uppercase tracking-wide">
                 Design References{" "}
                 {canApprove && (
                   <span className="text-amber-600 normal-case">(Requires Approval)</span>
@@ -653,7 +653,7 @@ export function MobileOutfitDetail({
             </div>
           )}
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+            <p className="text-xs font-semibold text-muted uppercase tracking-wide">
               Customer Fabric
             </p>
             {fabricRefs.length > 0 ? (
@@ -664,12 +664,12 @@ export function MobileOutfitDetail({
                 canApprove={false}
               />
             ) : (
-              <p className="text-xs text-muted-foreground">No customer fabric photos available.</p>
+              <p className="text-xs text-muted">No customer fabric photos available.</p>
             )}
           </div>
           {showCompletion && (
             <div className="space-y-2">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
+              <p className="text-xs font-semibold text-muted uppercase tracking-wide flex items-center gap-1.5">
                 Finished Outfit
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700 normal-case">
                   <Check className="h-2.5 w-2.5" /> READY
@@ -684,7 +684,7 @@ export function MobileOutfitDetail({
             </div>
           )}
           {designRefs.length === 0 && fabricRefs.length === 0 && completionRefs.length === 0 && (
-            <div className="text-center py-10 text-sm text-muted-foreground">
+            <div className="text-center py-10 text-sm text-muted">
               <p>No references uploaded yet.</p>
             </div>
           )}
@@ -701,8 +701,8 @@ export function MobileOutfitDetail({
               maggamRequired={outfit.maggamRequired}
             />
           ) : (
-            <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted-foreground">
-              <Lock className="h-7 w-7 text-muted-foreground/30" />
+            <div className="flex flex-col items-center gap-3 py-10 text-center text-sm text-muted">
+              <Lock className="h-7 w-7 text-muted/30" />
               <p>Uploads are locked once the outfit enters production.</p>
             </div>
           )}
@@ -752,19 +752,19 @@ export function MobilePortal({
     return (
       <div className="pb-8">
         {/* Hero */}
-        <div className="bg-gradient-to-br from-primary/10 via-card to-card px-4 pt-5 pb-4">
+        <div className="bg-gradient-to-br from-accent/10 via-surface to-surface px-4 pt-5 pb-4">
           <h1 className="text-xl font-bold">Welcome{data.customer?.name ? `, ${data.customer.name}` : ""}!</h1>
           <p className="text-sm text-foreground/80 mt-0.5">
             Here&apos;s your custom outfit journey with us.
           </p>
-          <p className="text-xs text-muted-foreground mt-0.5 italic">
+          <p className="text-xs text-muted mt-0.5 italic">
             &ldquo;Custom outfits, crafted with care&rdquo;
           </p>
-          <p className="text-[10px] font-semibold text-primary mt-0.5">— {data.studio?.name ?? "the studio"}</p>
+          <p className="text-[10px] font-semibold text-accent mt-0.5">— {data.studio?.name ?? "the studio"}</p>
 
           <div className="mt-4 grid grid-cols-4 gap-2">
             <MobileStatCard
-              icon={<ShoppingBag className="h-4 w-4 text-primary" />}
+              icon={<ShoppingBag className="h-4 w-4 text-accent" />}
               value={data.orders.length}
               label="Orders"
             />
@@ -791,8 +791,8 @@ export function MobilePortal({
           <button
             onClick={() => setScreen({ view: "orders" })}
             className={`flex items-center justify-center gap-2 py-3 text-sm font-semibold border-b-2 transition-colors ${screen.view !== "measurements"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground"
+              ? "border-accent text-accent"
+              : "border-transparent text-muted"
               }`}
           >
             <ShoppingBag className="h-4 w-4" /> Orders
@@ -800,8 +800,8 @@ export function MobilePortal({
           <button
             onClick={() => setScreen({ view: "measurements" })}
             className={`flex items-center justify-center gap-2 py-3 text-sm font-semibold border-b-2 transition-colors ${screen.view === "measurements"
-              ? "border-primary text-primary"
-              : "border-transparent text-muted-foreground"
+              ? "border-accent text-accent"
+              : "border-transparent text-muted"
               }`}
           >
             <Ruler className="h-4 w-4" /> My Measurements
@@ -820,7 +820,7 @@ export function MobilePortal({
           <div className="px-4 pt-4 space-y-4">
             <div className="flex gap-2 items-center">
               <div className="relative flex-1 min-w-0">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
                 <Input
                   placeholder="Search outfits..."
                   value={searchQuery}
@@ -831,7 +831,7 @@ export function MobilePortal({
               <div className="shrink-0">
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
                   <SelectTrigger className="h-9 bg-background rounded-xl text-xs w-[120px]">
-                    <Filter className="h-3.5 w-3.5 mr-1 text-muted-foreground shrink-0" />
+                    <Filter className="h-3.5 w-3.5 mr-1 text-muted shrink-0" />
                     <SelectValue placeholder="All Statuses" />
                   </SelectTrigger>
                   <SelectContent align="end">
@@ -847,8 +847,8 @@ export function MobilePortal({
             </div>
 
             {filteredOrders.length === 0 && (
-              <div className="rounded-2xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-                <Shirt className="h-7 w-7 mx-auto mb-2 text-muted-foreground/40" />
+              <div className="rounded-2xl border border-dashed bg-surface px-4 py-10 text-center text-sm text-muted">
+                <Shirt className="h-7 w-7 mx-auto mb-2 text-muted/40" />
                 <p className="font-medium">No matching outfits</p>
               </div>
             )}
@@ -858,7 +858,7 @@ export function MobilePortal({
               return (
                 <div
                   key={order.id}
-                  className="rounded-2xl border bg-card shadow-sm overflow-hidden cursor-pointer active:bg-muted/50"
+                  className="rounded-2xl border bg-surface shadow-sm overflow-hidden cursor-pointer active:bg-surface-secondary/50"
                   onClick={() =>
                     order.outfits.length > 0
                       ? setScreen({
@@ -871,39 +871,39 @@ export function MobilePortal({
                 >
                   <div className="flex items-center justify-between px-4 py-3">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                        <Calendar className="h-3.5 w-3.5 text-primary" />
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/10">
+                        <Calendar className="h-3.5 w-3.5 text-accent" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <p className="text-sm font-bold">Order #{order.orderNumber}</p>
-                          <Badge className="bg-primary/10 text-primary border-primary/20 text-[9px] font-semibold px-1.5">
+                          <Badge className="bg-accent/10 text-accent border-accent/20 text-[9px] font-semibold px-1.5">
                             {order.outfits.length} Outfit{order.outfits.length !== 1 ? "s" : ""}
                           </Badge>
                         </div>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-[11px] text-muted">
                           Placed on {formatDate(order.orderDate ?? order.createdAt)}
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                    <ChevronRight className="h-4 w-4 text-muted shrink-0" />
                   </div>
                   {displayTotal > 0 && (
                     <div className="px-4 pb-3 flex items-center justify-end gap-5 text-xs">
                       <div className="text-right">
-                        <p className="text-[10px] text-muted-foreground">Total Amount</p>
+                        <p className="text-[10px] text-muted">Total Amount</p>
                         <p className="font-semibold tabular-nums">{fmtPrice(displayTotal)}</p>
                       </div>
                       {paid > 0 && (
                         <div className="text-right">
-                          <p className="text-[10px] text-muted-foreground">Paid Amount</p>
+                          <p className="text-[10px] text-muted">Paid Amount</p>
                           <p className="font-semibold tabular-nums text-green-600">{fmtPrice(paid)}</p>
                         </div>
                       )}
                       {balance > 0 && (
                         <div className="text-right">
-                          <p className="text-[10px] text-muted-foreground">Balance</p>
-                          <p className="font-semibold tabular-nums text-destructive">
+                          <p className="text-[10px] text-muted">Balance</p>
+                          <p className="font-semibold tabular-nums text-danger">
                             {fmtPrice(balance)}
                           </p>
                         </div>
@@ -916,7 +916,7 @@ export function MobilePortal({
           </div>
         )}
 
-        <p className="mt-8 text-center text-xs text-muted-foreground px-4">
+        <p className="mt-8 text-center text-xs text-muted px-4">
           Thank you for choosing {data.studio?.name ?? "the studio"} ❤️
         </p>
       </div>

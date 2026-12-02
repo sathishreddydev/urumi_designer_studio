@@ -61,18 +61,18 @@ function Field({
       <Label className="text-sm font-medium text-foreground">
         {label}
         {required && (
-          <span className="ml-1 text-destructive">*</span>
+          <span className="ml-1 text-danger">*</span>
         )}
       </Label>
 
       {children}
 
       {hint && !error && (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-xs text-muted">{hint}</p>
       )}
 
       {error && (
-        <p className="text-xs font-medium text-destructive">
+        <p className="text-xs font-medium text-danger">
           {error}
         </p>
       )}
@@ -226,7 +226,7 @@ export function CustomerForm({
     <div className="mx-auto w-full max-w-md">
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="overflow-visible rounded-2xl border border-border bg-card shadow-sm"
+        className="overflow-visible rounded-2xl border border-border bg-surface shadow-sm"
       >
 
 
@@ -242,7 +242,7 @@ export function CustomerForm({
               placeholder="Enter customer name"
               autoComplete="name"
               className={`h-11 rounded-lg ${errors.name
-                ? "border-destructive focus-visible:ring-destructive"
+                ? "border-danger focus-visible:ring-danger"
                 : ""
                 }`}
             />
@@ -297,7 +297,7 @@ export function CustomerForm({
                 <button
                   type="button"
                   onClick={handleSwitchToLinked}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-foreground"
                 >
                   <Link2 className="h-3.5 w-3.5" />
                   No phone? Link a family member
@@ -313,8 +313,8 @@ export function CustomerForm({
                 }
               >
                 {linkedCustomerId ? (
-                  <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/40 p-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <div className="flex items-center gap-3 rounded-xl border border-border bg-surface-secondary/40 p-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
                       <Link2 className="h-4 w-4" />
                     </div>
 
@@ -322,7 +322,7 @@ export function CustomerForm({
                       <p className="truncate text-sm font-medium">
                         {linkedLabel?.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
+                      <p className="mt-0.5 text-xs text-muted">
                         {linkedLabel?.phone}
                       </p>
                     </div>
@@ -337,14 +337,14 @@ export function CustomerForm({
                         setLinkedSearch("");
                         setLinkedLabel(null);
                       }}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger/10 hover:text-danger"
                     >
                       <X className="h-4 w-4" />
                     </button>
                   </div>
                 ) : (
                   <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
 
                     <Input
                       value={linkedSearch}
@@ -366,7 +366,7 @@ export function CustomerForm({
                     {showLinkedDropdown &&
                       linkedSearch.trim() &&
                       linkedSearchResults?.customers && (
-                        <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-border bg-popover shadow-lg">
+                        <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-border bg-overlay shadow-lg">
                           {linkedSearchResults.customers.filter(
                             (customer: { id: string }) =>
                               customer.id !== editingCustomerId
@@ -404,7 +404,7 @@ export function CustomerForm({
                                       <span className="text-sm font-medium">
                                         {customer.name}
                                       </span>
-                                      <span className="text-xs text-muted-foreground">
+                                      <span className="text-xs text-muted">
                                         {phone}
                                       </span>
                                     </button>
@@ -412,7 +412,7 @@ export function CustomerForm({
                                 }
                               )
                           ) : (
-                            <p className="px-4 py-3 text-sm text-muted-foreground">
+                            <p className="px-4 py-3 text-sm text-muted">
                               {isFetching
                                 ? "Searching customers..."
                                 : "No matching customers found"}
@@ -422,7 +422,7 @@ export function CustomerForm({
                       )}
 
                     {isFetching && (
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-xs text-muted">
                         Searching...
                       </p>
                     )}
@@ -432,7 +432,7 @@ export function CustomerForm({
                 <button
                   type="button"
                   onClick={handleSwitchToMobile}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-foreground"
                 >
                   <Phone className="h-3.5 w-3.5" />
                   Enter a mobile number instead
@@ -451,7 +451,7 @@ export function CustomerForm({
               placeholder="e.g. priya@example.com"
               autoComplete="email"
               className={`h-11 rounded-lg ${errors.email
-                ? "border-destructive focus-visible:ring-destructive"
+                ? "border-danger focus-visible:ring-danger"
                 : ""
                 }`}
             />
@@ -470,13 +470,13 @@ export function CustomerForm({
 
         {/* Form error */}
         {error && (
-          <div className="mx-5 mb-4 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 sm:mx-6">
-            <p className="text-sm text-destructive">{error}</p>
+          <div className="mx-5 mb-4 rounded-lg border border-danger/20 bg-danger/5 px-3 py-2.5 sm:mx-6">
+            <p className="text-sm text-danger">{error}</p>
           </div>
         )}
 
         {/* Actions: aligned to the bottom-right */}
-        <div className="flex items-center justify-end gap-3 border-t border-border bg-muted/20 px-5 py-4 sm:px-6">
+        <div className="flex items-center justify-end gap-3 border-t border-border bg-surface-secondary/20 px-5 py-4 sm:px-6">
           <Button
             variant="outline"
             type="button"

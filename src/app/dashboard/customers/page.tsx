@@ -55,7 +55,7 @@ export default function CustomersPage() {
           <h1 className="text-xl font-bold leading-tight sm:text-2xl">
             Customers
           </h1>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted">
             {data?.total || 0} total
           </p>
         </div>
@@ -94,11 +94,11 @@ export default function CustomersPage() {
       ) : data?.customers?.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-muted-foreground">
+            <p className="text-muted">
               {search ? "No customers match your search" : "No customers found"}
             </p>
             {!search && (
-              <p className="text-sm text-muted-foreground">Create your first customer to get started</p>
+              <p className="text-sm text-muted">Create your first customer to get started</p>
             )}
           </CardContent>
         </Card>
@@ -122,7 +122,7 @@ export default function CustomersPage() {
                           {/* {customer.linkedCustomer && (
                             <span
                               title={`Linked to ${customer.linkedCustomer.name}`}
-                              className="inline-flex items-center gap-1 text-[10px] text-muted-foreground bg-muted rounded-full px-1.5 py-0.5"
+                              className="inline-flex items-center gap-1 text-[10px] text-muted bg-surface-secondary rounded-full px-1.5 py-0.5"
                             >
                               <Link2 className="h-2.5 w-2.5" />
                               {customer.linkedCustomer.name.split(" ")[0]}
@@ -134,7 +134,7 @@ export default function CustomersPage() {
                         </div>
                       </div>
                     </CardHeader>
-                    <CardContent className="space-y-1 text-xs text-muted-foreground">
+                    <CardContent className="space-y-1 text-xs text-muted">
                       <div className="flex items-center gap-2">
                         <Phone className="h-3 w-3 shrink-0" />
                         {displayPhone ? (

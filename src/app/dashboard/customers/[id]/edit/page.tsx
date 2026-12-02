@@ -48,7 +48,7 @@ export default function EditCustomerPage() {
   });
 
   if (!customer) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-muted" />;
+    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
   }
 
   // Build defaultValues from the fetched customer
@@ -86,7 +86,7 @@ export default function EditCustomerPage() {
 
         <div className="flex flex-col">
           <h1 className="text-2xl font-bold">Edit Customer</h1>
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-muted">
             {customer.name}
           </span>
         </div>

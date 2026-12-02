@@ -91,7 +91,7 @@ export default function NewEmployeePage() {
               <div className="space-y-2">
                 <Label>Name *</Label>
                 <Input {...register("name", { required: "Name is required" })} placeholder="Full name" />
-                {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+                {errors.name && <p className="text-xs text-danger">{errors.name.message}</p>}
               </div>
 
               {/* Phone */}
@@ -113,7 +113,7 @@ export default function NewEmployeePage() {
                     />
                   )}
                 />
-                {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+                {errors.phone && <p className="text-xs text-danger">{errors.phone.message}</p>}
               </div>
 
               {/* Job Role */}
@@ -132,7 +132,7 @@ export default function NewEmployeePage() {
                   placeholder="Or type a custom role"
                   className="mt-1"
                 />
-                {errors.jobRole && <p className="text-xs text-destructive">{errors.jobRole.message}</p>}
+                {errors.jobRole && <p className="text-xs text-danger">{errors.jobRole.message}</p>}
               </div>
 
               {/* Pay Cycle */}
@@ -160,7 +160,7 @@ export default function NewEmployeePage() {
                   {...register("salaryAmount", { required: "Salary is required" })}
                   placeholder="e.g. 15000"
                 />
-                {errors.salaryAmount && <p className="text-xs text-destructive">{errors.salaryAmount.message}</p>}
+                {errors.salaryAmount && <p className="text-xs text-danger">{errors.salaryAmount.message}</p>}
               </div>
 
             </div>
@@ -172,7 +172,7 @@ export default function NewEmployeePage() {
             </div>
 
             {createMutation.error && (
-              <p className="text-sm text-destructive">{createMutation.error.message}</p>
+              <p className="text-sm text-danger">{createMutation.error.message}</p>
             )}
 
             <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-end">

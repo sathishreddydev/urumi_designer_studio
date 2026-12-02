@@ -63,11 +63,11 @@ export function BlockersBanner() {
                 <Link href={`/dashboard/outfits/${b.outfit?.id}`} className="text-xs font-medium hover:underline truncate">
                   {b.outfit?.name}
                 </Link>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-[10px] text-muted">
                   · {b.customerName}
                 </span>
               </div>
-              {b.notes && <p className="text-[10px] text-muted-foreground mt-0.5">{b.notes}</p>}
+              {b.notes && <p className="text-[10px] text-muted mt-0.5">{b.notes}</p>}
             </div>
             {can("update", "dependency") && (
               <Button
@@ -83,7 +83,7 @@ export function BlockersBanner() {
           </div>
         ))}
         {blockers.length > 5 && (
-          <p className="text-[10px] text-muted-foreground pl-2">
+          <p className="text-[10px] text-muted pl-2">
             +{blockers.length - 5} more blockers
           </p>
         )}

@@ -18,13 +18,13 @@ export default function StatCard({
     highlight?: boolean;
 }) {
     const card = (
-        <Card className={highlight ? "border-primary/50 bg-primary/5" : undefined}>
+        <Card className={highlight ? "border-accent/50 bg-accent/5" : undefined}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3 pb-1">
                 <CardTitle className="text-xs font-medium leading-tight line-clamp-2">{title}</CardTitle>
-                <div className={`shrink-0 ml-1 ${highlight ? "text-primary" : "text-muted-foreground"}`}>{icon}</div>
+                <div className={`shrink-0 ml-1 ${highlight ? "text-accent" : "text-muted"}`}>{icon}</div>
             </CardHeader>
             <CardContent className="p-3 pt-0">
-                <div className={`text-lg font-bold ${highlight ? "text-primary" : ""}`}>{value}</div>
+                <div className={`text-lg font-bold ${highlight ? "text-accent" : ""}`}>{value}</div>
             </CardContent>
         </Card>
     );

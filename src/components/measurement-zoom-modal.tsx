@@ -53,7 +53,7 @@ export function MeasurementZoomModal({
         {/* ── Header ── */}
         <DialogHeader className="px-5 pt-5 pb-3 border-b shrink-0">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg">
-            <Ruler className="h-5 w-5 shrink-0 text-primary" />
+            <Ruler className="h-5 w-5 shrink-0 text-accent" />
             <span className="truncate">Measurements — {customer.name}</span>
           </DialogTitle>
         </DialogHeader>

@@ -246,7 +246,7 @@ export function OutfitMeasurements({
   const bodyContent = (() => {
     if (!displayedMeasurement) {
       return (
-        <p className="text-xs text-muted-foreground italic py-1">
+        <p className="text-xs text-muted italic py-1">
           No body measurements.{" "}
           {customer?.id && !isMaster && !readOnly && (
             <BodyMeasurementsEditDialog
@@ -255,7 +255,7 @@ export function OutfitMeasurements({
               currentValues={latestMeasurementValues}
               onSaved={onBodyMeasurementsSaved}
               triggerLabel="Add →"
-              triggerClassName="text-primary hover:underline"
+              triggerClassName="text-accent hover:underline"
             />
           )}
         </p>
@@ -275,10 +275,10 @@ export function OutfitMeasurements({
           return (
             <div key={section.num} className="space-y-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-[9px] font-bold text-primary/60 tabular-nums">
+                <span className="text-[9px] font-bold text-accent/60 tabular-nums">
                   {section.num}
                 </span>
-                <span className="text-[9px] font-bold text-muted-foreground">
+                <span className="text-[9px] font-bold text-muted">
                   {section.title}
                 </span>
                 <div className="flex-1 h-px bg-border" />
@@ -288,9 +288,9 @@ export function OutfitMeasurements({
                 {entries.map(([field, value]) => (
                   <div
                     key={field}
-                    className="flex justify-between items-center border-b border-muted/40 py-0.5"
+                    className="flex justify-between items-center border-b border-surface-secondary/40 py-0.5"
                   >
-                    <span className="text-[11px] text-muted-foreground truncate mr-1">
+                    <span className="text-[11px] text-muted truncate mr-1">
                       {field}
                     </span>
                     <span className="text-[11px] font-semibold shrink-0">
@@ -314,9 +314,9 @@ export function OutfitMeasurements({
               {extras.map(([k, v]) => (
                 <div
                   key={k}
-                  className="flex justify-between items-center border-b border-muted/40 py-0.5"
+                  className="flex justify-between items-center border-b border-surface-secondary/40 py-0.5"
                 >
-                  <span className="text-[11px] text-muted-foreground">{k}</span>
+                  <span className="text-[11px] text-muted">{k}</span>
                   <span className="text-[11px] font-semibold">{v}"</span>
                 </div>
               ))}
@@ -341,11 +341,11 @@ export function OutfitMeasurements({
 
   const garmentContent = (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-muted-foreground">
+      <p className="text-xs font-semibold text-muted">
         Garment ·{" "}
         <span className="normal-case font-normal">{outfitType}</span>
       </p>
-      <p className="text-[11px] text-muted-foreground">All values in inches.</p>
+      <p className="text-[11px] text-muted">All values in inches.</p>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2">
         {Object.entries(garmentMeasurements).map(([field, value]) => {
@@ -368,12 +368,12 @@ export function OutfitMeasurements({
                       if (e.key === "Enter") { e.preventDefault(); commitFieldNameEdit(field); }
                       if (e.key === "Escape") { setEditingFieldName(null); }
                     }}
-                    className="text-[11px] text-muted-foreground border-b border-primary bg-transparent outline-none w-full min-w-0"
+                    className="text-[11px] text-muted border-b border-accent bg-transparent outline-none w-full min-w-0"
                     title="Rename field — press Enter to confirm, Esc to cancel"
                   />
                 ) : (
                   <label
-                    className={`text-[11px] text-muted-foreground truncate ${garmentEditable ? "cursor-pointer hover:text-primary" : ""}`}
+                    className={`text-[11px] text-muted truncate ${garmentEditable ? "cursor-pointer hover:text-accent" : ""}`}
                     title={garmentEditable ? "Click to rename" : field}
                     onClick={() => garmentEditable && startEditingFieldName(field)}
                   >
@@ -386,7 +386,7 @@ export function OutfitMeasurements({
                       className={`text-[9px] px-1 rounded font-medium ${
                         isDuplicate
                           ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
-                          : "bg-muted text-muted-foreground"
+                          : "bg-surface-secondary text-muted"
                       }`}
                       title={`Body measurement: ${bodyValue}"`}
                     >
@@ -397,7 +397,7 @@ export function OutfitMeasurements({
                   {isCustomField && garmentEditable && (
                     <button
                       type="button"
-                      className="text-muted-foreground hover:text-destructive transition-colors"
+                      className="text-muted hover:text-danger transition-colors"
                       onClick={() => removeField(field)}
                       title="Remove field"
                     >
@@ -438,7 +438,7 @@ export function OutfitMeasurements({
       </div>
 
       {Object.keys(garmentMeasurements).length === 0 && (
-        <p className="text-xs text-muted-foreground italic">
+        <p className="text-xs text-muted italic">
           No garment measurements.
         </p>
       )}
@@ -478,15 +478,15 @@ export function OutfitMeasurements({
       {/* Body section header */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold text-muted-foreground">
+          <p className="text-xs font-semibold text-muted">
             Body ·{" "}
-            <span className="normal-case font-normal text-muted-foreground">
+            <span className="normal-case font-normal text-muted">
               inches
             </span>
           </p>
           {displayedMeasurement && (
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-[10px] text-muted">
                 v{displayedMeasurement.version}
               </span>
               {viewingVersion ? (
@@ -532,8 +532,8 @@ export function OutfitMeasurements({
             </Button>
             
             {showVersionHistory && (
-              <div className="space-y-1.5 border rounded p-2 bg-muted/30">
-                <p className="text-[10px] text-muted-foreground font-medium mb-1">
+              <div className="space-y-1.5 border rounded p-2 bg-surface-secondary/30">
+                <p className="text-[10px] text-muted font-medium mb-1">
                   Select a version to compare:
                 </p>
                 {allMeasurementVersions.map((version) => {

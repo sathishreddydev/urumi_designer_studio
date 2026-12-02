@@ -96,7 +96,7 @@ export function CameraCaptureModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border px-2 py-1 text-[10px] font-medium text-muted-foreground hover:bg-muted"
+            className="rounded-full border px-2 py-1 text-[10px] font-medium text-muted hover:bg-surface-secondary"
           >
             Close
           </button>
@@ -201,8 +201,8 @@ export function DesktopUploadZone({
               onClick={() => setSelectedType(t.value)}
               className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors whitespace-nowrap ${
                 selectedType === t.value
-                  ? "bg-primary text-primary-foreground border-primary"
-                  : "border-border text-muted-foreground hover:bg-muted"
+                  ? "bg-accent text-accent-foreground border-accent"
+                  : "border-border text-muted hover:bg-surface-secondary"
               }`}
             >
               {t.icon} {t.label}
@@ -229,8 +229,8 @@ export function DesktopUploadZone({
       <label
         className={`block cursor-pointer rounded-lg border-2 border-dashed px-3 py-3 text-center transition-colors ${
           dragging
-            ? "border-primary bg-primary/5"
-            : "border-border hover:border-primary/40 hover:bg-muted/30"
+            ? "border-accent bg-accent/5"
+            : "border-border hover:border-accent/40 hover:bg-surface-secondary/30"
         }`}
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
@@ -245,15 +245,15 @@ export function DesktopUploadZone({
           disabled={uploading}
         />
         {uploading ? (
-          <p className="text-xs text-muted-foreground">Uploading...</p>
+          <p className="text-xs text-muted">Uploading...</p>
         ) : (
           <>
-            <Upload className="h-4 w-4 mx-auto mb-1 text-muted-foreground" />
-            <p className="text-[10px] text-muted-foreground">Click to upload or drag and drop</p>
-            <p className="text-[10px] text-muted-foreground">Images up to 20MB (5MB after compression)</p>
+            <Upload className="h-4 w-4 mx-auto mb-1 text-muted" />
+            <p className="text-[10px] text-muted">Click to upload or drag and drop</p>
+            <p className="text-[10px] text-muted">Images up to 20MB (5MB after compression)</p>
           </>
         )}
-        {uploadError && <p className="mt-1 text-[10px] text-destructive">{uploadError}</p>}
+        {uploadError && <p className="mt-1 text-[10px] text-danger">{uploadError}</p>}
       </label>
     </div>
   );
@@ -331,8 +331,8 @@ export function PortalUpload({
             onClick={() => setSelectedType(t.value)}
             className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
               selectedType === t.value
-                ? "bg-primary text-primary-foreground border-primary"
-                : "border-border text-muted-foreground hover:bg-muted"
+                ? "bg-accent text-accent-foreground border-accent"
+                : "border-border text-muted hover:bg-surface-secondary"
             }`}
           >
             {t.icon} {t.label}
@@ -363,7 +363,7 @@ export function PortalUpload({
       {/* Single drop zone — this is the primary upload trigger */}
       <label
         className={`block cursor-pointer rounded-xl border-2 border-dashed px-4 py-5 text-center transition-colors ${
-          dragging ? "border-primary bg-primary/5" : "hover:border-primary/40 hover:bg-muted/30"
+          dragging ? "border-accent bg-accent/5" : "hover:border-accent/40 hover:bg-surface-secondary/30"
         }`}
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
@@ -381,11 +381,11 @@ export function PortalUpload({
           onChange={(e) => handleUpload(e.target.files)}
           disabled={uploading}
         />
-        <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
-        <p className="text-xs font-medium text-muted-foreground">
+        <Upload className="h-6 w-6 mx-auto mb-2 text-muted" />
+        <p className="text-xs font-medium text-muted">
           {uploading ? "Uploading..." : "Click to upload or drag and drop"}
         </p>
-        <p className="text-[10px] text-muted-foreground mt-0.5">Images up to 20MB (5MB after compression)</p>
+        <p className="text-[10px] text-muted mt-0.5">Images up to 20MB (5MB after compression)</p>
       </label>
 
       {/* Camera button only — no duplicate file input */}

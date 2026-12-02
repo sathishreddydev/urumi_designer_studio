@@ -354,15 +354,15 @@ export default function CustomerDetailPage({
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-10 w-32 animate-pulse rounded bg-muted" />
+        <div className="h-10 w-32 animate-pulse rounded bg-surface-secondary" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">
-            <div className="h-20 animate-pulse rounded-lg bg-muted" />
-            <div className="h-40 animate-pulse rounded-lg bg-muted" />
+            <div className="h-20 animate-pulse rounded-lg bg-surface-secondary" />
+            <div className="h-40 animate-pulse rounded-lg bg-surface-secondary" />
           </div>
           <div className="lg:col-span-5 space-y-4">
-            <div className="h-60 animate-pulse rounded-lg bg-muted" />
-            <div className="h-40 animate-pulse rounded-lg bg-muted" />
+            <div className="h-60 animate-pulse rounded-lg bg-surface-secondary" />
+            <div className="h-40 animate-pulse rounded-lg bg-surface-secondary" />
           </div>
         </div>
       </div>
@@ -370,7 +370,7 @@ export default function CustomerDetailPage({
   }
 
   if (!customer) {
-    return <p className="text-muted-foreground">Customer not found</p>;
+    return <p className="text-muted">Customer not found</p>;
   }
 
   const totalOrders = customer.orders?.length || 0;
@@ -482,7 +482,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
               <CardContent className="pt-0 space-y-3">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
                     <Input
                       placeholder="Search orders or outfits..."
                       value={orderSearch}
@@ -516,9 +516,9 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
           {totalOrders === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">
-                <Shirt className="h-10 w-10 mx-auto text-muted-foreground/40 mb-3" />
+                <Shirt className="h-10 w-10 mx-auto text-muted/40 mb-3" />
                 <p className="text-sm font-medium">No orders found</p>
-                <p className="text-xs text-muted-foreground mt-1 mb-4">
+                <p className="text-xs text-muted mt-1 mb-4">
                   Create an order to track stitching, outfits, and payments.
                 </p>
                 <Link href={`/dashboard/orders/new?customerId=${customer.id}`}>
@@ -528,7 +528,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
             </Card>
           ) : filteredOrders.length === 0 ? (
             <Card>
-              <CardContent className="py-8 text-center text-sm text-muted-foreground">
+              <CardContent className="py-8 text-center text-sm text-muted">
                 No orders match your search filters.
               </CardContent>
             </Card>
@@ -561,7 +561,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                     href={`/dashboard/orders/${order.id}?from=customer&customerId=${customerId}`}
                     className="block focus:outline-none"
                   >
-                    <Card className="cursor-pointer transition-all hover:border-primary/50 hover:shadow-sm">
+                    <Card className="cursor-pointer transition-all hover:border-accent/50 hover:shadow-sm">
                       <CardContent className="pt-4 pb-4 space-y-3">
                         {/* Order header: number + badge + date */}
                         <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
@@ -572,7 +572,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                             <OutfitStatusBadge status={order.status} responsive={false} className="text-[10px] shrink-0" />
                           </div>
                           {order.deliveryDate && (
-                            <span className="text-xs text-muted-foreground flex items-center gap-1 shrink-0">
+                            <span className="text-xs text-muted flex items-center gap-1 shrink-0">
                               <Calendar className="h-3.5 w-3.5" />
                               {formatDate(order.deliveryDate)}
                             </span>
@@ -584,13 +584,13 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                             {order.outfits.map((outfit: any) => (
                               <div
                                 key={outfit.id}
-                                className="flex items-start justify-between rounded-md bg-muted/40 px-3 py-2 text-xs gap-2"
+                                className="flex items-start justify-between rounded-md bg-surface-secondary/40 px-3 py-2 text-xs gap-2"
                               >
                                 <div className="flex items-start gap-2 min-w-0 flex-1">
-                                  <Shirt className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" />
+                                  <Shirt className="h-3.5 w-3.5 text-muted shrink-0 mt-0.5" />
                                   <div className="min-w-0">
                                     <span className="font-medium block truncate">{outfit.name}</span>
-                                    <span className="text-muted-foreground">{outfit.type}</span>
+                                    <span className="text-muted">{outfit.type}</span>
                                     {/* Attachment type chips */}
                                     <OutfitAttachmentChips
                                       references={outfit.references || []}
@@ -608,7 +608,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                             ))}
                           </div>
                         ) : (
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-xs text-muted">
                             No outfits attached
                           </p>
                         )}
@@ -616,14 +616,14 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                         <div className="pt-2 border-t space-y-1.5 text-xs">
                           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                             <div className="flex flex-wrap items-center gap-3">
-                              <span className="text-muted-foreground whitespace-nowrap">
+                              <span className="text-muted whitespace-nowrap">
                                 Paid:{" "}
                                 <strong className="text-green-600 font-semibold">
                                   ₹{orderPaid.toLocaleString()}
                                 </strong>
                               </span>
                               {orderTotal > 0 && orderBalance > 0 && (
-                                <span className="text-destructive font-medium whitespace-nowrap">
+                                <span className="text-danger font-medium whitespace-nowrap">
                                   Bal: ₹{orderBalance.toLocaleString()}
                                 </span>
                               )}
@@ -636,12 +636,12 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                                   e.stopPropagation();
                                   router.push(`/dashboard/orders/${order.id}/invoice?from=customer&customerId=${customerId}`);
                                 }}
-                                className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline focus:outline-none shrink-0"
+                                className="inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline focus:outline-none shrink-0"
                               >
                                 <FileText className="h-3 w-3" />
                                 Invoice
                               </button>
-                              <span className="text-muted-foreground whitespace-nowrap">
+                              <span className="text-muted whitespace-nowrap">
                                 {formatDate(order.orderDate)}
                               </span>
                             </div>
@@ -649,7 +649,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                           {(order.payments || []).length > 0 && (
                             <div className="flex flex-wrap gap-1.5">
                               {(order.payments || []).map((p: any, idx: number) => (
-                                <span key={idx} className="inline-flex items-center gap-1 text-[10px] bg-muted px-1.5 py-0.5 rounded whitespace-nowrap">
+                                <span key={idx} className="inline-flex items-center gap-1 text-[10px] bg-surface-secondary px-1.5 py-0.5 rounded whitespace-nowrap">
                                   {p.method} · ₹{Number(p.amount).toLocaleString()}
                                 </span>
                               ))}
@@ -680,7 +680,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                     </Badge>
                   )}
                 </CardTitle>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-muted mt-1">
                   ID: {customer.id.slice(0, 8)}
                 </p>
               </div>
@@ -694,7 +694,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-destructive hover:text-destructive"
+                    className="h-8 w-8 text-danger hover:text-danger"
                     onClick={() => setShowDeleteConfirm(true)}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -705,7 +705,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
             <CardContent className="space-y-4">
               <div className="space-y-2 text-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-muted-foreground min-w-0">
+                  <span className="flex items-center gap-2 text-muted min-w-0">
                     <Phone className="h-4 w-4 shrink-0" />
                     {displayPhone ? (
                       <span className="truncate">
@@ -731,7 +731,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
 
                 {customer.whatsapp && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-muted-foreground min-w-0">
+                    <span className="flex items-center gap-2 text-muted min-w-0">
                       <MessageCircle className="h-4 w-4 shrink-0" />
                       <span className="truncate">{customer.whatsapp}</span>
                     </span>
@@ -749,14 +749,14 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                 )}
 
                 {customer.email && (
-                  <div className="flex items-center gap-2 text-muted-foreground">
+                  <div className="flex items-center gap-2 text-muted">
                     <Mail className="h-4 w-4 shrink-0" />
                     <span className="truncate">{customer.email}</span>
                   </div>
                 )}
 
                 {customer.address && (
-                  <div className="flex items-start gap-2 text-muted-foreground">
+                  <div className="flex items-start gap-2 text-muted">
                     <MapPin className="h-4 w-4 shrink-0 mt-0.5" />
                     <span>{customer.address}</span>
                   </div>
@@ -765,7 +765,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                 {/* Linked family member */}
                 {customer.linkedCustomer && (
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-2 text-muted-foreground min-w-0">
+                    <span className="flex items-center gap-2 text-muted min-w-0">
                       <Link2 className="h-4 w-4 shrink-0" />
                       <span className="truncate">
                         Linked to{" "}
@@ -789,7 +789,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                   <Separator />
                   <div>
                     <p className="text-xs font-medium mb-1">Notes</p>
-                    <p className="text-xs text-muted-foreground italic">
+                    <p className="text-xs text-muted italic">
                       {customer.notes}
                     </p>
                   </div>
@@ -844,7 +844,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
               )}
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-[11px] text-muted-foreground bg-muted/50 rounded px-2 py-1.5">
+              <p className="text-[11px] text-muted bg-surface-secondary/50 rounded px-2 py-1.5">
                 Body dimensions only. Garment-specific lengths &amp; neck depths are entered on each outfit. <strong>All values in inches.</strong>
               </p>
 
@@ -861,7 +861,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <p className="text-xs font-medium">Measurement chart or photo</p>
-                        <p className="text-[11px] text-muted-foreground">AI reads values from an image, PDF, or text file into this form.</p>
+                        <p className="text-[11px] text-muted">AI reads values from an image, PDF, or text file into this form.</p>
                       </div>
                       <div className="flex flex-wrap justify-end gap-2">
                         <label>
@@ -887,7 +887,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                         </Button>
                       </div>
                     </div>
-                    {measurementAiProcessing && <p className="text-xs text-muted-foreground">AI is extracting measurements...</p>}
+                    {measurementAiProcessing && <p className="text-xs text-muted">AI is extracting measurements...</p>}
                     <CameraCaptureModal
                       open={measurementCameraOpen}
                       onClose={() => setMeasurementCameraOpen(false)}
@@ -899,12 +899,12 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                       <DialogContent className="sm:max-w-lg">
                         <DialogHeader>
                           <DialogTitle className="flex items-center gap-2 text-base">
-                            <ClipboardPaste className="h-4 w-4 text-primary" />
+                            <ClipboardPaste className="h-4 w-4 text-accent" />
                             Paste Measurements
                           </DialogTitle>
                         </DialogHeader>
                         <div className="space-y-2">
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-[11px] text-muted">
                             Paste a table, CSV, or plain text. AI will match labels to the form fields;
                             unfamiliar labels are kept as custom fields. Review the values before saving.
                           </p>
@@ -957,14 +957,14 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                     <div key={section.num} className="space-y-2">
                       {/* Section header */}
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold text-primary/70 tabular-nums">{section.num}</span>
-                        <span className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground">{section.title}</span>
+                        <span className="text-[10px] font-bold text-accent/70 tabular-nums">{section.num}</span>
+                        <span className="text-[10px] font-bold tracking-widest uppercase text-muted">{section.title}</span>
                         <div className="flex-1 h-px bg-border" />
                       </div>
                       <div className="grid grid-cols-2 gap-2">
                         {(section.fields as unknown as string[]).map((field) => (
                           <div key={field} className="space-y-1">
-                            <Label className="text-xs text-muted-foreground">{field}</Label>
+                            <Label className="text-xs text-muted">{field}</Label>
                             <div className="relative">
                               <Input
                                 value={measurementValues[field] ?? ""}
@@ -975,7 +975,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                                 inputMode="decimal"
                                 className="h-10 text-sm pr-7"
                               />
-                              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">"</span>
+                              <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted pointer-events-none">"</span>
                             </div>
                           </div>
                         ))}
@@ -994,7 +994,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                             <button
                               type="button"
                               onClick={() => handleRemoveField(key)}
-                              className="text-muted-foreground hover:text-destructive"
+                              className="text-muted hover:text-danger"
                             >
                               <X className="h-3.5 w-3.5" />
                             </button>
@@ -1009,7 +1009,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                               inputMode="decimal"
                               className="h-10 text-sm pr-7"
                             />
-                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">"</span>
+                            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted pointer-events-none">"</span>
                           </div>
                         </div>
                       </div>
@@ -1054,7 +1054,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                 </div>
               ) : customer.measurements?.length > 0 ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between text-xs text-muted-foreground border-b pb-1">
+                  <div className="flex items-center justify-between text-xs text-muted border-b pb-1">
                     <span>Version {customer.measurements[0].version}</span>
                     <span>{formatDate(customer.measurements[0].createdAt)}</span>
                   </div>
@@ -1067,15 +1067,15 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                     return (
                       <div key={section.num} className="space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-primary/70 tabular-nums">{section.num}</span>
-                          <span className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground">{section.title}</span>
+                          <span className="text-[10px] font-bold text-accent/70 tabular-nums">{section.num}</span>
+                          <span className="text-[10px] font-bold tracking-widest uppercase text-muted">{section.title}</span>
                           <div className="flex-1 h-px bg-border" />
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1">
                           {(section.fields as unknown as string[]).map((field) => (
                             saved[field] ? (
-                              <div key={field} className="flex items-center justify-between text-xs border-b border-muted/40 py-0.5">
-                                <span className="text-muted-foreground truncate mr-1">{field}</span>
+                              <div key={field} className="flex items-center justify-between text-xs border-b border-surface-secondary/40 py-0.5">
+                                <span className="text-muted truncate mr-1">{field}</span>
                                 <span className="font-semibold shrink-0">{saved[field]}"</span>
                               </div>
                             ) : null
@@ -1092,11 +1092,11 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                     if (!extras.length) return null;
                     return (
                       <div className="space-y-1">
-                        <p className="text-[10px] font-bold tracking-widest uppercase text-muted-foreground">CUSTOM</p>
+                        <p className="text-[10px] font-bold tracking-widest uppercase text-muted">CUSTOM</p>
                         <div className="grid grid-cols-3 gap-x-4 gap-y-1">
                           {extras.map(([k, v]) => (
-                            <div key={k} className="flex items-center justify-between text-xs border-b border-muted/40 py-0.5">
-                              <span className="text-muted-foreground">{k}</span>
+                            <div key={k} className="flex items-center justify-between text-xs border-b border-surface-secondary/40 py-0.5">
+                              <span className="text-muted">{k}</span>
                               <span className="font-semibold">{v}"</span>
                             </div>
                           ))}
@@ -1110,7 +1110,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                       <button
                         type="button"
                         onClick={() => setShowPrevVersions((v) => !v)}
-                        className="flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground transition-colors w-full"
+                        className="flex items-center gap-1.5 text-[11px] text-muted hover:text-foreground transition-colors w-full"
                       >
                         <History className="h-3 w-3" />
                         {showPrevVersions ? "Hide" : "Show"} {customer.measurements.length - 1} previous version{customer.measurements.length - 1 > 1 ? "s" : ""}
@@ -1122,9 +1122,9 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                       {showPrevVersions && (
                         <div className="mt-3 space-y-4">
                           {customer.measurements.slice(1).map((m: any) => (
-                            <div key={m.id} className="space-y-3 border rounded-md p-3 bg-muted/20">
+                            <div key={m.id} className="space-y-3 border rounded-md p-3 bg-surface-secondary/20">
                               {/* Version header */}
-                              <div className="flex items-center justify-between text-xs text-muted-foreground">
+                              <div className="flex items-center justify-between text-xs text-muted">
                                 <span className="font-medium text-foreground">Version {m.version}</span>
                                 <span>{formatDate(m.createdAt)}</span>
                               </div>
@@ -1137,14 +1137,14 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                                 return (
                                   <div key={section.num} className="space-y-1">
                                     <div className="flex items-center gap-2">
-                                      <span className="text-[9px] font-bold text-primary/60 tabular-nums">{section.num}</span>
-                                      <span className="text-[9px] font-bold tracking-widest uppercase text-muted-foreground">{section.title}</span>
+                                      <span className="text-[9px] font-bold text-accent/60 tabular-nums">{section.num}</span>
+                                      <span className="text-[9px] font-bold tracking-widest uppercase text-muted">{section.title}</span>
                                       <div className="flex-1 h-px bg-border" />
                                     </div>
                                     <div className="grid grid-cols-3 gap-x-3 gap-y-0.5">
                                       {entries.map((field) => (
-                                        <div key={field} className="flex items-center justify-between text-xs border-b border-muted/40 py-0.5">
-                                          <span className="text-muted-foreground text-[11px]">{field}</span>
+                                        <div key={field} className="flex items-center justify-between text-xs border-b border-surface-secondary/40 py-0.5">
+                                          <span className="text-muted text-[11px]">{field}</span>
                                           <span className="font-semibold text-[11px]">{vals[field]}"</span>
                                         </div>
                                       ))}
@@ -1161,8 +1161,8 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                                 return (
                                   <div className="grid grid-cols-3 gap-x-3 gap-y-0.5">
                                     {extras.map(([k, v]) => (
-                                      <div key={k} className="flex items-center justify-between text-xs border-b border-muted/40 py-0.5">
-                                        <span className="text-muted-foreground text-[11px]">{k}</span>
+                                      <div key={k} className="flex items-center justify-between text-xs border-b border-surface-secondary/40 py-0.5">
+                                        <span className="text-muted text-[11px]">{k}</span>
                                         <span className="font-semibold text-[11px]">{v}"</span>
                                       </div>
                                     ))}
@@ -1178,10 +1178,10 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                 </div>
               ) : (
                 <div className="py-6 text-center border border-dashed rounded-lg">
-                  <Ruler className="h-8 w-8 mx-auto text-muted-foreground/40 mb-2" />
-                  <p className="text-sm font-medium text-muted-foreground">No measurements yet</p>
+                  <Ruler className="h-8 w-8 mx-auto text-muted/40 mb-2" />
+                  <p className="text-sm font-medium text-muted">No measurements yet</p>
                   {can("create", "measurement") && (
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-xs text-muted mt-1">
                       Click <strong>Add</strong> above to enter body measurements.
                     </p>
                   )}
@@ -1206,7 +1206,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
               onClick={() => deleteMutation.mutate()}
             >
               Delete

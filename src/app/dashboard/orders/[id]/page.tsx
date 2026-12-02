@@ -134,8 +134,8 @@ function OutfitStatusUpdater({
   return (
     <div className="contents">
       {!disabled && available.length > 0 && (
-        <div className="flex items-center justify-between gap-2 rounded-md bg-muted/50 px-2 py-2">
-          <span className="text-[11px] font-medium text-muted-foreground shrink-0">
+        <div className="flex items-center justify-between gap-2 rounded-md bg-surface-secondary/50 px-2 py-2">
+          <span className="text-[11px] font-medium text-muted shrink-0">
             Update Status
           </span>
           <OutfitTransitionButtons
@@ -462,10 +462,10 @@ export default function OrderDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-4 max-w-7xl mx-auto p-4 animate-pulse">
-        <div className="h-10 bg-muted rounded-md w-1/3" />
+        <div className="h-10 bg-surface-secondary rounded-md w-1/3" />
         <div className="grid gap-4 lg:grid-cols-3">
-          <div className="h-64 bg-muted rounded-md lg:col-span-2" />
-          <div className="h-64 bg-muted rounded-md" />
+          <div className="h-64 bg-surface-secondary rounded-md lg:col-span-2" />
+          <div className="h-64 bg-surface-secondary rounded-md" />
         </div>
       </div>
     );
@@ -474,7 +474,7 @@ export default function OrderDetailPage() {
   if (!order) {
     return (
       <div className="p-8 text-center">
-        <p className="text-muted-foreground">Order not found.</p>
+        <p className="text-muted">Order not found.</p>
         <Button variant="link" onClick={() => router.push(from === "customer" && customerIdParam ? `/dashboard/customers/${customerIdParam}` : "/dashboard/orders")}>
           Back to Orders
         </Button>
@@ -516,7 +516,7 @@ export default function OrderDetailPage() {
               </h1>
               <OutfitStatusBadge status={order.status} responsive={false} className="text-xs leading-4" />
             </div>
-            <p className="mt-1 text-xs leading-4 text-muted-foreground">
+            <p className="mt-1 text-xs leading-4 text-muted">
               Customer:{" "}
               <span className="font-medium text-foreground">
                 {order.customer?.name}
@@ -556,7 +556,7 @@ export default function OrderDetailPage() {
               <Button
                 variant="outline"
                 size="sm"
-                className="text-xs text-destructive border-destructive/20 hover:bg-destructive/10"
+                className="text-xs text-danger border-danger/20 hover:bg-danger/10"
                 onClick={() => setShowDeleteConfirm((prev) => !prev)}
               >
                 <Trash2 className="h-4 w-4 sm:mr-1" />
@@ -584,7 +584,7 @@ export default function OrderDetailPage() {
             </AlertDialogCancel>
             <AlertDialogAction
               disabled={deleteOrderMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
               onClick={() => deleteOrderMutation.mutate()}
             >
               {deleteOrderMutation.isPending ? "Deleting..." : "Confirm & Delete"}
@@ -600,7 +600,7 @@ export default function OrderDetailPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
               <CardTitle className="text-sm font-semibold leading-5 flex items-center gap-2">
-                <Shirt className="h-4 w-4 text-primary" />
+                <Shirt className="h-4 w-4 text-accent" />
                 Outfits ({order.outfits?.length || 0})
               </CardTitle>
               {!isCompleted && can("create", "outfit") && (
@@ -624,7 +624,7 @@ export default function OrderDetailPage() {
               {showAddOutfit && (
                 <div
                   key={outfitFormKey}
-                  className="bg-muted/40 p-4 border rounded-lg space-y-4 my-2"
+                  className="bg-surface-secondary/40 p-4 border rounded-lg space-y-4 my-2"
                 >
                   <p className="text-sm font-semibold leading-5 border-b pb-2">
                     New Outfit Details
@@ -663,14 +663,14 @@ export default function OrderDetailPage() {
 
               {/* Outfits List */}
               {(order.outfits || []).length === 0 ? (
-                <div className="py-8 text-center text-sm text-muted-foreground border-2 border-dashed rounded-lg">
+                <div className="py-8 text-center text-sm text-muted border-2 border-dashed rounded-lg">
                   No outfits added to this order yet.
                 </div>
               ) : (
                 (order.outfits || []).map((outfit: any) => (
                   <div
                     key={outfit.id}
-                    className="border rounded-lg p-4 space-y-3 bg-card hover:border-accent transition-colors"
+                    className="border rounded-lg p-4 space-y-3 bg-surface hover:border-accent transition-colors"
                   >
                     {/* Card header: name left, price + status right */}
                     <div className="flex items-start justify-between gap-3">
@@ -681,12 +681,12 @@ export default function OrderDetailPage() {
                         >
                           {outfit.name}
                         </Link>
-                        <p className="text-xs text-muted-foreground mt-0.5">
+                        <p className="text-xs text-muted mt-0.5">
                           {outfit.type}{" "}
                           {outfit.maggamRequired ? "• Maggam Work" : ""}
                         </p>
                         {outfit.occasion && (
-                          <p className="text-xs text-muted-foreground mt-0.5">
+                          <p className="text-xs text-muted mt-0.5">
                             Occasion: {outfit.occasion}
                           </p>
                         )}
@@ -715,19 +715,19 @@ export default function OrderDetailPage() {
                         <div className="text-xs space-y-1.5 border-t pt-2">
                           {!hasAnyPrice ? (
                             <div className="rounded-md border border-violet-100 bg-violet-50/80 px-3 py-2 dark:border-violet-900/50 dark:bg-violet-950/20">
-                              <span className="text-muted-foreground italic">Price not set</span>
+                              <span className="text-muted italic">Price not set</span>
                             </div>
                           ) : (
                             <div className="space-y-1.5 rounded-md border border-violet-100 bg-violet-50/80 px-3 py-2 dark:border-violet-900/50 dark:bg-violet-950/20">
                               {outfitPrice > 0 && (
                                 <div className="flex justify-between">
-                                  <span className="text-muted-foreground">Outfit Price</span>
+                                  <span className="text-muted">Outfit Price</span>
                                   <span className="font-medium">₹{outfitPrice.toLocaleString()}</span>
                                 </div>
                               )}
                               {addOns.map((a: any) => (
                                 <div key={a.id} className="flex justify-between">
-                                  <span className="text-muted-foreground">{a.name}</span>
+                                  <span className="text-muted">{a.name}</span>
                                   <span className="font-medium">₹{Number(a.price).toLocaleString()}</span>
                                 </div>
                               ))}
@@ -755,7 +755,7 @@ export default function OrderDetailPage() {
                     {isAdminOrStoreManager && !isCompleted && (
                       <div className="grid grid-cols-2 gap-3 pt-2 border-t text-xs">
                         <div className="space-y-1">
-                          <Label className="text-[11px] leading-4 text-muted-foreground">
+                          <Label className="text-[11px] leading-4 text-muted">
                             Assigned Designer
                           </Label>
                           <Select
@@ -781,7 +781,7 @@ export default function OrderDetailPage() {
                           </Select>
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[11px] leading-4 text-muted-foreground">
+                          <Label className="text-[11px] leading-4 text-muted">
                             Assigned Master
                           </Label>
                           <Select
@@ -821,12 +821,12 @@ export default function OrderDetailPage() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold leading-5 flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-primary" /> Key Dates
+                <Calendar className="h-4 w-4 text-accent" /> Key Dates
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-sm leading-5">
               <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-muted">
                   Ordered Date
                 </span>
                 <span className="text-sm font-medium">
@@ -834,7 +834,7 @@ export default function OrderDetailPage() {
                 </span>
               </div>
               <div className="flex justify-between items-center pb-2 border-b">
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-muted">
                   Trial Date
                 </span>
                 <span className="text-sm font-medium text-amber-700">
@@ -842,10 +842,10 @@ export default function OrderDetailPage() {
                 </span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="text-xs text-muted-foreground">
+                <span className="text-xs text-muted">
                   Target Delivery
                 </span>
-                <span className="text-sm font-semibold text-primary">
+                <span className="text-sm font-semibold text-accent">
                   {formatDate(order.deliveryDate)}
                 </span>
               </div>
@@ -856,7 +856,7 @@ export default function OrderDetailPage() {
                     href={portalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs text-primary hover:underline inline-flex items-center gap-1"
+                    className="text-xs text-accent hover:underline inline-flex items-center gap-1"
                   >
                     Client Tracking Portal <ExternalLink className="h-3 w-3" />
                   </a>
@@ -870,7 +870,7 @@ export default function OrderDetailPage() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
                 <CardTitle className="text-sm font-semibold leading-5 flex items-center gap-2">
-                  <CreditCard className="h-4 w-4 text-primary" /> Payment
+                  <CreditCard className="h-4 w-4 text-accent" /> Payment
                   Summary
                 </CardTitle>
                 {!isCompleted && can("create", "payment") && balance > 0 && (
@@ -894,9 +894,9 @@ export default function OrderDetailPage() {
               </CardHeader>
               <CardContent className="space-y-4 text-sm leading-5">
                 {/* Visual Financial Summary Bar */}
-                <div className="grid grid-cols-3 gap-2 bg-muted/50 p-3 rounded-lg text-center">
+                <div className="grid grid-cols-3 gap-2 bg-surface-secondary/50 p-3 rounded-lg text-center">
                   <div>
-                    <span className="text-[11px] leading-4 text-muted-foreground uppercase tracking-wider">
+                    <span className="text-[11px] leading-4 text-muted uppercase tracking-wider">
                       Total
                     </span>
                     <p className="font-bold text-sm">
@@ -904,12 +904,12 @@ export default function OrderDetailPage() {
                         ? `₹${orderTotal.toLocaleString()}`
                         : Number(order.estimatedAmount) > 0
                           ? `₹${Number(order.estimatedAmount).toLocaleString()}`
-                          : <span className="text-muted-foreground text-xs">Not set</span>
+                          : <span className="text-muted text-xs">Not set</span>
                       }
                     </p>
                   </div>
                   <div>
-                    <span className="text-[11px] leading-4 text-muted-foreground uppercase tracking-wider">
+                    <span className="text-[11px] leading-4 text-muted uppercase tracking-wider">
                       Paid
                     </span>
                     <p className="font-bold text-sm text-green-600">
@@ -917,11 +917,11 @@ export default function OrderDetailPage() {
                     </p>
                   </div>
                   <div>
-                    <span className="text-[11px] leading-4 text-muted-foreground uppercase tracking-wider">
+                    <span className="text-[11px] leading-4 text-muted uppercase tracking-wider">
                       Balance
                     </span>
                     <p
-                      className={`font-bold text-sm ${balance > 0 ? "text-destructive" : "text-green-600"}`}
+                      className={`font-bold text-sm ${balance > 0 ? "text-danger" : "text-green-600"}`}
                     >
                       {balance < 0
                         ? `₹${Math.abs(balance).toLocaleString()} over`
@@ -962,7 +962,7 @@ export default function OrderDetailPage() {
                         transactionRef: form.get("transactionRef") || undefined,
                       });
                     }}
-                    className="bg-muted/40 p-3.5 border rounded-lg space-y-3 transition-all"
+                    className="bg-surface-secondary/40 p-3.5 border rounded-lg space-y-3 transition-all"
                   >
                     <p className="text-xs font-semibold border-b pb-1.5">
                       Record New Payment
@@ -1028,7 +1028,7 @@ export default function OrderDetailPage() {
                     </div>
 
                     {paymentAmountError && (
-                      <p className="text-[11px] text-destructive flex items-center gap-1">
+                      <p className="text-[11px] text-danger flex items-center gap-1">
                         <AlertTriangle className="h-3 w-3" />{" "}
                         {paymentAmountError}
                       </p>
@@ -1087,7 +1087,7 @@ export default function OrderDetailPage() {
                 {/* Individual Payment Transactions */}
                 <div className="space-y-2 pt-2">
                   {(order.payments || []).length === 0 ? (
-                    <p className="text-center text-xs text-muted-foreground py-2">
+                    <p className="text-center text-xs text-muted py-2">
                       No payments recorded.
                     </p>
                   ) : (
@@ -1100,12 +1100,12 @@ export default function OrderDetailPage() {
                           <div className="font-medium flex items-center gap-1.5">
                             <span>{p.method}</span>
                             {p.transactionRef && (
-                              <span className="text-muted-foreground">
+                              <span className="text-muted">
                                 ({p.transactionRef})
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-[10px] text-muted">
                             {formatDate(p.createdAt)}
                           </span>
                         </div>
@@ -1117,7 +1117,7 @@ export default function OrderDetailPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                              className="h-6 w-6 text-muted hover:text-danger"
                               onClick={() => deletePaymentMutation.mutate(p.id)}
                             >
                               <Trash2 className="h-3 w-3" />

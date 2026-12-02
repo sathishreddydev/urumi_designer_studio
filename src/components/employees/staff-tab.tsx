@@ -74,7 +74,7 @@ export function StaffTab() {
         }} />
 
       {!isLoading && !isError && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs text-muted">
           {total === 0
             ? "No employees"
             : `Showing ${(page - 1) * 20 + 1}–${Math.min(page * 20, total)} of ${total} employees`}
@@ -90,12 +90,12 @@ export function StaffTab() {
       ) : isError ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-            <p className="text-sm text-destructive" role="alert">Could not load employees. Please try again.</p>
+            <p className="text-sm text-danger" role="alert">Could not load employees. Please try again.</p>
             <Button size="sm" variant="outline" onClick={() => refetch()}>Retry</Button>
           </CardContent>
         </Card>
       ) : employees.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted-foreground">No employees found.</CardContent></Card>
+        <Card><CardContent className="py-12 text-center text-muted">No employees found.</CardContent></Card>
       ) : (
         <div className="space-y-3">
           {employees.map((emp: any) => (
@@ -105,8 +105,8 @@ export function StaffTab() {
             >
               <CardContent className="pt-4 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <Briefcase className="h-5 w-5 text-primary" />
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10">
+                    <Briefcase className="h-5 w-5 text-accent" />
                   </div>
 
                   {/* Main info — clicking navigates to detail */}
@@ -118,13 +118,13 @@ export function StaffTab() {
                       </Badge>
                       {!emp.active && <Badge variant="outline" className="text-xs">Inactive</Badge>}
                     </div>
-                    <p className="text-xs text-muted-foreground">{emp.jobRole}</p>
+                    <p className="text-xs text-muted">{emp.jobRole}</p>
                   </Link>
 
                   {/* Salary */}
                   <div className="text-right shrink-0 space-y-1">
                     <p className="font-semibold text-sm">₹{Number(emp.salaryAmount).toLocaleString()}</p>
-                    <p className="text-xs text-muted-foreground">per {emp.payCycle === "WEEKLY" ? "week" : "month"}</p>
+                    <p className="text-xs text-muted">per {emp.payCycle === "WEEKLY" ? "week" : "month"}</p>
                   </div>
 
                   {/* Actions */}
@@ -146,13 +146,13 @@ export function StaffTab() {
                     >
                       {emp.active
                         ? <ToggleRight className="h-5 w-5 text-green-600" />
-                        : <ToggleLeft className="h-5 w-5 text-muted-foreground" />
+                        : <ToggleLeft className="h-5 w-5 text-muted" />
                       }
                     </Button>
                   </div>
                 </div>
 
-                <div className="mt-2 ml-[52px] flex flex-wrap gap-4 text-xs text-muted-foreground">
+                <div className="mt-2 ml-[52px] flex flex-wrap gap-4 text-xs text-muted">
                   {emp.phone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{emp.phone}</span>}
                 </div>
               </CardContent>
@@ -165,7 +165,7 @@ export function StaffTab() {
           <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage((value) => value - 1)}>
             Previous
           </Button>
-          <span className="text-xs text-muted-foreground">Page {page} of {totalPages}</span>
+          <span className="text-xs text-muted">Page {page} of {totalPages}</span>
           <Button size="sm" variant="outline" disabled={page >= totalPages} onClick={() => setPage((value) => value + 1)}>
             Next
           </Button>

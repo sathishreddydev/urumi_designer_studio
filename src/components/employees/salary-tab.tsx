@@ -169,8 +169,8 @@ export function SalaryTab() {
             {/* ── Salary totals ── */}
             {!isLoading && payroll.length > 0 && (
                 <div className="grid grid-cols-3 gap-2">
-                    <div className="rounded-lg border bg-card px-3 py-2">
-                        <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Total Salary</p>
+                    <div className="rounded-lg border bg-surface px-3 py-2">
+                        <p className="text-[10px] uppercase tracking-wide text-muted">Total Salary</p>
                         <p className="text-base font-bold">₹{totalToPay.toLocaleString("en-IN")}</p>
                     </div>
                     <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2">
@@ -186,25 +186,25 @@ export function SalaryTab() {
 
 
             {!isLoading && !isWeek && (
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted">
                     Monthly view shows only monthly-cycle employees. Weekly employees are paid via the Weekly view.
                 </p>
             )}
             {advancesError && (
-                <p className="flex items-center gap-1 text-xs text-destructive" role="alert">
+                <p className="flex items-center gap-1 text-xs text-danger" role="alert">
                     <AlertCircle className="h-3 w-3" />
                     Could not load advance balances. Retry before recording a salary payment.
                     <button className="underline" onClick={() => queryClient.invalidateQueries({ queryKey: ["all-advances-for-salary"] })}>Retry</button>
                 </p>
             )}
             {payrollError && (
-                <p className="flex items-center gap-1 text-xs text-destructive" role="alert">
+                <p className="flex items-center gap-1 text-xs text-danger" role="alert">
                     <AlertCircle className="h-3 w-3" />
                     Could not load payroll. <button className="underline" onClick={() => refetchPayroll()}>Retry</button>
                 </p>
             )}
             {saveMutation.isError && (
-                <p className="text-xs text-destructive" role="alert">{saveMutation.error.message}</p>
+                <p className="text-xs text-danger" role="alert">{saveMutation.error.message}</p>
             )}
 
             {/* ── Payroll cards ── */}
@@ -215,9 +215,9 @@ export function SalaryTab() {
                     ))}
                 </div>
             ) : payrollError ? (
-                <Card><CardContent className="py-12 text-center text-sm text-destructive">Payroll could not be loaded.</CardContent></Card>
+                <Card><CardContent className="py-12 text-center text-sm text-danger">Payroll could not be loaded.</CardContent></Card>
             ) : payroll.length === 0 ? (
-                <Card><CardContent className="py-12 text-center text-muted-foreground">No active employees found.</CardContent></Card>
+                <Card><CardContent className="py-12 text-center text-muted">No active employees found.</CardContent></Card>
             ) : (
                 <div className="space-y-3">
                     {payroll.map((row: any) => {
@@ -235,7 +235,7 @@ export function SalaryTab() {
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <Link href={`/dashboard/employees/${emp.id}`}
-                                                    className="font-semibold hover:text-primary transition-colors">
+                                                    className="font-semibold hover:text-accent transition-colors">
                                                     {emp.name}
                                                 </Link>
                                                 <Badge className={emp.payCycle === "WEEKLY" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}>
@@ -247,7 +247,7 @@ export function SalaryTab() {
                                                     </Badge>
                                                 )}
                                             </div>
-                                            <p className="text-xs text-muted-foreground mt-0.5">{emp.jobRole}</p>
+                                            <p className="text-xs text-muted mt-0.5">{emp.jobRole}</p>
                                         </div>
 
                                         {/* Net pay — prominent */}
@@ -257,7 +257,7 @@ export function SalaryTab() {
                                                     ? Number(paidThisPeriod.netAmount).toLocaleString("en-IN")
                                                     : calculation.netPayable.toLocaleString("en-IN")}
                                             </p>
-                                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                                            <p className="text-[10px] text-muted mt-0.5">
                                                 {isPaid ? "paid" : "net payable"}
                                             </p>
                                         </div>
@@ -269,7 +269,7 @@ export function SalaryTab() {
                                         <span className="text-amber-700 font-medium">{calculation.overtimeHours} OT h</span>
                                         {attendance.absent > 0 && <span className="text-red-500 font-medium">{attendance.absent} absent</span>}
                                         {attendance.publicHoliday > 0 && <span className="text-blue-700 font-medium">{attendance.publicHoliday} paid public holidays</span>}
-                                        {calculation.legacyEarnings > 0 && <span className="text-muted-foreground">₹{calculation.legacyEarnings} legacy attendance</span>}
+                                        {calculation.legacyEarnings > 0 && <span className="text-muted">₹{calculation.legacyEarnings} legacy attendance</span>}
                                         {hasUnmarked && !isPaid && (
                                             <span className="text-amber-600 font-medium">⚠ {attendance.unmarkedWorkingDays} unmarked</span>
                                         )}
@@ -286,7 +286,7 @@ export function SalaryTab() {
                                         {/* Breakdown toggle */}
                                         <button
                                             onClick={() => setShowBreakdown((prev: Record<string, boolean>) => ({ ...prev, [emp.id]: !isBreakdownOpen }))}
-                                            className="text-primary/70 hover:text-primary text-[10px] underline"
+                                            className="text-accent/70 hover:text-accent text-[10px] underline"
                                         >
                                             {isBreakdownOpen ? "hide" : "how?"}
                                         </button>
@@ -294,7 +294,7 @@ export function SalaryTab() {
 
                                     {/* ── Breakdown (collapsible) ── */}
                                     {isBreakdownOpen && (
-                                        <div className="rounded-md bg-muted/50 px-3 py-2 text-xs space-y-0.5 text-muted-foreground">
+                                        <div className="rounded-md bg-surface-secondary/50 px-3 py-2 text-xs space-y-0.5 text-muted">
                                             <p>Regular: {calculation.regularHours} h × ₹{calculation.hourlyRate}/h = <span className="font-medium text-foreground">₹{calculation.regularEarnings.toLocaleString("en-IN")}</span></p>
                                             <p>OT: {calculation.overtimeHours} h × ₹{calculation.hourlyRate}/h = <span className="font-medium text-foreground">₹{calculation.overtimeEarnings.toLocaleString("en-IN")}</span></p>
                                             {calculation.publicHolidayEarnings > 0 && <p>{attendance.publicHoliday} paid public holidays = <span className="font-medium text-foreground">₹{calculation.publicHolidayEarnings.toLocaleString("en-IN")}</span></p>}
@@ -377,7 +377,7 @@ export function SalaryTab() {
                                             </div>
                                             {/* Payment breakdown if deductions were made */}
                                             {Number(paidThisPeriod.deductions) > 0 && (
-                                                <div className="rounded-md bg-muted/50 px-2 py-1.5 text-[11px] text-muted-foreground space-y-0.5">
+                                                <div className="rounded-md bg-surface-secondary/50 px-2 py-1.5 text-[11px] text-muted space-y-0.5">
                                                     <div className="flex justify-between">
                                                         <span>Gross earned:</span>
                                                         <span className="font-medium text-foreground">

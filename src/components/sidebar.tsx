@@ -98,7 +98,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
   return (
     <>
       {/* Mobile top bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b bg-card px-3 lg:hidden">
+      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b bg-surface px-3 lg:hidden">
         <Button isIconOnly variant="ghost" size="sm" onPress={() => setOpen(true)} className="shrink-0">
           <Menu className="h-5 w-5" />
         </Button>
@@ -106,7 +106,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
           {logoUrl ? (
             <img src={logoUrl} alt="" className="h-6 w-6 shrink-0 rounded object-contain" />
           ) : (
-            <Scissors className="h-4 w-4 text-primary shrink-0" />
+            <Scissors className="h-4 w-4 text-accent shrink-0" />
           )}
           <span className="font-bold text-sm truncate">{studioName}</span>
         </div>
@@ -120,7 +120,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-card transition-transform duration-200 lg:relative lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-surface transition-transform duration-200 lg:relative lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
@@ -129,7 +129,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
             {logoUrl ? (
               <img src={logoUrl} alt="" className="h-8 w-8 shrink-0 rounded object-contain" />
             ) : (
-              <Scissors className="h-6 w-6 text-primary" />
+              <Scissors className="h-6 w-6 text-accent" />
             )}
             <span className="text-lg font-bold">{studioName}</span>
           </Link>
@@ -150,7 +150,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
                 onClick={() => setOpen(false)}
                 className={cn(
                   "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors hover:bg-default-100",
-                  isActive ? "bg-primary/10 text-primary" : "text-default-600"
+                  isActive ? "bg-accent/10 text-accent" : "text-default-600"
                 )}
               >
                 <span className="shrink-0">{item.icon}</span>
@@ -162,7 +162,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
 
         <div className="border-t p-3">
           <div className="flex items-center gap-2 rounded-lg px-3 py-2 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
               {userName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">

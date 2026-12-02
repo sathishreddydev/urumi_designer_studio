@@ -138,10 +138,10 @@ export default function CustomerPortalPage() {
   /* ── Loading state ── */
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-muted/50 to-background px-4">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-surface-secondary/50 to-background px-4">
         <div className="space-y-4 text-center">
-          <Scissors className="mx-auto h-10 w-10 text-primary" />
-          <p className="text-sm font-medium text-muted-foreground">
+          <Scissors className="mx-auto h-10 w-10 text-accent" />
+          <p className="text-sm font-medium text-muted">
             Fetching your custom order details...
           </p>
         </div>
@@ -152,12 +152,12 @@ export default function CustomerPortalPage() {
   /* ── Error state ── */
   if (error || !data) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
-        <div className="w-full max-w-md space-y-4 rounded-2xl border bg-card p-7 text-center shadow-sm">
-          <AlertCircle className="mx-auto h-12 w-12 text-destructive" />
+      <div className="flex min-h-screen items-center justify-center bg-surface-secondary/30 p-4">
+        <div className="w-full max-w-md space-y-4 rounded-2xl border bg-surface p-7 text-center shadow-sm">
+          <AlertCircle className="mx-auto h-12 w-12 text-danger" />
           <h3 className="text-lg font-semibold">Access Error</h3>
-          <p className="text-sm text-muted-foreground">{error}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted">{error}</p>
+          <p className="text-xs text-muted">
             Please contact {data?.studio?.name || "the studio"} to request a fresh portal link.
           </p>
         </div>
@@ -197,11 +197,11 @@ export default function CustomerPortalPage() {
       >
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-accent/10">
               {data.studio?.logoUrl ? (
                 <img src={data.studio.logoUrl} alt="" className="h-full w-full rounded-xl object-contain" />
               ) : (
-                <Scissors className="h-5 w-5 text-primary" />
+                <Scissors className="h-5 w-5 text-accent" />
               )}
             </div>
             <div className="min-w-0">
@@ -211,10 +211,10 @@ export default function CustomerPortalPage() {
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <Package className="h-3.5 w-3.5 text-primary" />
+            <Package className="h-3.5 w-3.5 text-accent" />
             <div className="text-right hidden sm:block">
               <p className="text-[11px] font-semibold leading-none">Customer Portal</p>
-              <p className="text-[10px] text-muted-foreground leading-none mt-0.5">
+              <p className="text-[10px] text-muted leading-none mt-0.5">
                 Track your custom outfits
               </p>
             </div>

@@ -35,15 +35,15 @@ export default function DashboardPage() {
     return (
       <div className="space-y-6">
         <div>
-          <div className="h-8 w-48 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-32 mt-2 animate-pulse rounded bg-muted" />
+          <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />
+          <div className="h-4 w-32 mt-2 animate-pulse rounded bg-surface-secondary" />
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <Card key={i}>
               <CardContent className="p-4">
-                <div className="h-4 w-20 animate-pulse rounded bg-muted mb-2" />
-                <div className="h-6 w-12 animate-pulse rounded bg-muted" />
+                <div className="h-4 w-20 animate-pulse rounded bg-surface-secondary mb-2" />
+                <div className="h-6 w-12 animate-pulse rounded bg-surface-secondary" />
               </CardContent>
             </Card>
           ))}
@@ -57,11 +57,11 @@ export default function DashboardPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-xs text-muted-foreground">Welcome back, {stats.name}</p>
+          <p className="text-xs text-muted">Welcome back, {stats.name}</p>
         </div>
 
         <div>
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
             <LayoutGrid className="h-3.5 w-3.5" />
             Overview
           </p>
@@ -94,13 +94,13 @@ export default function DashboardPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold ">Designer Dashboard</h1>
-          <p className="text-xs text-muted-foreground">Welcome back, {stats.name}</p>
+          <p className="text-xs text-muted">Welcome back, {stats.name}</p>
         </div>
 
         {/* Needs attention */}
         {actionRequired > 0 && (
           <div>
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
               <AlertTriangle className="h-3.5 w-3.5" />
               Needs Attention
             </p>
@@ -132,7 +132,7 @@ export default function DashboardPage() {
 
         {/* Pipeline overview */}
         <div>
-          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
             <Workflow className="h-3.5 w-3.5" />
             Pipeline
           </p>
@@ -158,7 +158,7 @@ export default function DashboardPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold">Production Dashboard</h1>
-          <p className="text-xs text-muted-foreground">Welcome back, {stats.name}</p>
+          <p className="text-xs text-muted">Welcome back, {stats.name}</p>
         </div>
 
         {/* Summary row */}
@@ -188,7 +188,7 @@ export default function DashboardPage() {
         {/* Stage breakdown — only shown when there's active work */}
         {hasActiveWork && (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">Stage Breakdown</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Stage Breakdown</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {stats.patternDrafting > 0 && (
                 <StatCard title="Pattern Drafting" value={stats.patternDrafting} icon={<Scissors className="h-4 w-4" />} href="/dashboard/stitching-maggam" />
@@ -212,7 +212,7 @@ export default function DashboardPage() {
         {/* Completed outfits — full history for this master */}
         {stats.delivered > 0 && (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">History</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">History</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               <StatCard
                 title="Delivered"

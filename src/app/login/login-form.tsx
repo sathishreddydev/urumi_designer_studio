@@ -48,10 +48,10 @@ export default function LoginForm({ branding }: { branding: StudioBranding | nul
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-primary/5 via-background to-primary/10 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-accent/5 via-background to-accent/10 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent/10">
             {branding?.logoUrl ? (
               <Image
                 src={branding.logoUrl}
@@ -62,7 +62,7 @@ export default function LoginForm({ branding }: { branding: StudioBranding | nul
                 className="h-12 w-12 rounded-full object-contain"
               />
             ) : (
-              <Scissors className="h-6 w-6 text-primary" />
+              <Scissors className="h-6 w-6 text-accent" />
             )}
           </div>
           <CardTitle className="text-2xl">{branding?.name || "urumi by mounika"}</CardTitle>
@@ -92,7 +92,7 @@ export default function LoginForm({ branding }: { branding: StudioBranding | nul
                 />
                 <button
                   type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
@@ -101,7 +101,7 @@ export default function LoginForm({ branding }: { branding: StudioBranding | nul
               </div>
             </div>
             {error && (
-              <p className="text-sm text-destructive">{error}</p>
+              <p className="text-sm text-danger">{error}</p>
             )}
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? "Signing in..." : "Sign In"}

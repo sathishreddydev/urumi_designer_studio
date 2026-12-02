@@ -77,12 +77,12 @@ export default function NewUserPage() {
               <div className="space-y-2">
                 <Label>Name *</Label>
                 <Input {...register("name")} placeholder="Full name" />
-                {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
+                {errors.name && <p className="text-xs text-danger">{errors.name.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Email *</Label>
                 <Input type="email" {...register("email")} placeholder="Email address" />
-                {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+                {errors.email && <p className="text-xs text-danger">{errors.email.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Password *</Label>
@@ -94,14 +94,14 @@ export default function NewUserPage() {
                   />
                   <button
                     type="button"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
+                {errors.password && <p className="text-xs text-danger">{errors.password.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Role *</Label>
@@ -115,7 +115,7 @@ export default function NewUserPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                {errors.role && <p className="text-xs text-destructive">{errors.role.message}</p>}
+                {errors.role && <p className="text-xs text-danger">{errors.role.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Phone</Label>
@@ -131,12 +131,12 @@ export default function NewUserPage() {
                     />
                   )}
                 />
-                {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+                {errors.phone && <p className="text-xs text-danger">{errors.phone.message}</p>}
               </div>
             </div>
 
             {createMutation.error && (
-              <p className="text-sm text-destructive">{createMutation.error.message}</p>
+              <p className="text-sm text-danger">{createMutation.error.message}</p>
             )}
 
             <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-end">

@@ -44,7 +44,7 @@ export default function EditEmployeePage() {
   });
 
   if (isLoading || !emp) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-muted" />;
+    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
   }
 
   return <EditForm emp={emp} id={id} />;
@@ -125,7 +125,7 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
                     />
                   )}
                 />
-                {errors.phone && <p className="text-xs text-destructive">{errors.phone.message}</p>}
+                {errors.phone && <p className="text-xs text-danger">{errors.phone.message}</p>}
               </div>
               <div className="space-y-2">
                 <Label>Job Role</Label>
@@ -164,7 +164,7 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
             </div>
 
             {updateMutation.error && (
-              <p className="text-sm text-destructive">{updateMutation.error.message}</p>
+              <p className="text-sm text-danger">{updateMutation.error.message}</p>
             )}
 
             <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:justify-end">

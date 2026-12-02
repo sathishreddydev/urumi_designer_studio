@@ -16,17 +16,17 @@ export function CalculatorKey({
   className = "",
 }: CalculatorKeyProps) {
   const base =
-    "h-8 rounded-2xl flex items-center justify-center text-base font-semibold select-none transition-all duration-100 active:scale-95 focus:outline-none focus:ring-2 focus:ring-primary/40";
+    "h-8 rounded-2xl flex items-center justify-center text-base font-semibold select-none transition-all duration-100 active:scale-95 focus:outline-none focus:ring-2 focus:ring-accent/40";
 
   const variants = {
     number:
-      "bg-background border border-border text-foreground hover:bg-muted shadow-sm",
+      "bg-background border border-border text-foreground hover:bg-surface-secondary shadow-sm",
     operator:
-      "bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20",
+      "bg-accent/10 border border-accent/20 text-accent hover:bg-accent/20",
     action:
-      "bg-muted border border-border text-muted-foreground hover:bg-muted/70",
+      "bg-surface-secondary border border-border text-muted hover:bg-surface-secondary/70",
     equals:
-      "bg-primary text-primary-foreground hover:bg-primary/90 shadow-md",
+      "bg-accent text-accent-foreground hover:bg-accent/90 shadow-md",
   };
 
   return (
