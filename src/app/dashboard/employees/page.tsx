@@ -117,7 +117,7 @@ export default function EmployeesPage() {
         ariaLabel="Employee management"
         className="w-full"
         selectedKey={tab}
-        onSelectionChange={selectTab}
+        onSelectionChange={(key) => selectTab(key as typeof tabs[number])}
         panelClassName="mt-4"
         tabs={tabs.map((t) => ({
           key: t,

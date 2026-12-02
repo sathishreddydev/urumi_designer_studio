@@ -62,7 +62,7 @@ export function PeriodNavigator({
       <Tabs
         ariaLabel="Attendance period"
         selectedKey={mode}
-        onSelectionChange={onModeChange}
+        onSelectionChange={(key) => onModeChange(key as "weekly" | "monthly")}
         className="flex flex-wrap items-center gap-2"
         panelClassName="mt-0"
         tabs={[

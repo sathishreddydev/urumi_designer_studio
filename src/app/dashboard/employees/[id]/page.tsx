@@ -163,7 +163,7 @@ export default function EmployeeDetailPage() {
         ariaLabel="Employee details"
         className="w-full"
         selectedKey={tab}
-        onSelectionChange={setTab}
+        onSelectionChange={(key) => setTab(key as "attendance" | "salary" | "advances")}
         panelClassName="mt-4"
         tabs={[
           {
