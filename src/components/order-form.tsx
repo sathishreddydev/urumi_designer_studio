@@ -179,7 +179,7 @@ export default function OrderForm({
     enabled: !isEditMode,
   });
 
-  const { data: order, isLoading: isLoadingOrder } = useQuery({
+  const { data: order, isPending: isOrderPending } = useQuery({
     queryKey: ["order", orderId],
     queryFn: async () => {
       const res = await fetch(`/api/orders/${orderId}`);
@@ -191,7 +191,7 @@ export default function OrderForm({
 
   const {
     data: consultation,
-    isLoading: isLoadingConsultation,
+    isPending: isConsultationPending,
     error: consultationError,
   } = useQuery({
     queryKey: ["consultation", consultationId],
@@ -706,7 +706,7 @@ export default function OrderForm({
           : "/dashboard/orders";
 
   // ── Loading state (edit only) ────────────────────────────────────────────────
-  if (isEditMode && isLoadingOrder) {
+  if (isEditMode && isOrderPending) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="h-8 w-8 animate-spin text-muted" />
@@ -714,7 +714,7 @@ export default function OrderForm({
     );
   }
 
-  if (!isConsultationMode && consultationId && isLoadingConsultation) {
+  if (!isConsultationMode && consultationId && isConsultationPending) {
     return (
       <div className="flex items-center justify-center py-20">
         <Loader2 className="h-8 w-8 animate-spin text-muted" />

@@ -217,7 +217,7 @@ export default function OrderDetailPage() {
   const [paymentFormKey, setPaymentFormKey] = useState(0);
   const [newOutfitValue, setNewOutfitValue] = useState<OutfitFormValue>(emptyOutfitFormValue());
 
-  const { data: order, isLoading } = useQuery({
+  const { data: order, isPending: isOrderPending } = useQuery({
     queryKey: ["order", params.id],
     queryFn: async () => {
       const res = await fetch(`/api/orders/${params.id}`);
@@ -479,7 +479,7 @@ export default function OrderDetailPage() {
     },
   });
 
-  if (isLoading) {
+  if (isOrderPending) {
     return (
       <div className="space-y-4 max-w-7xl mx-auto p-4 animate-pulse">
         <div className="h-10 bg-surface-secondary rounded-md w-1/3" />
