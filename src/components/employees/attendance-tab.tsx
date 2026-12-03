@@ -456,7 +456,7 @@ function AttendanceCell({
       <PopoverContent
         align="start"
         sideOffset={4}
-        className="max-h-[85vh] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto border border-border bg-background p-0 shadow-lg"
+        className="max-h-[85vh] w-56 min-w-0 max-w-[calc(100vw-0.5rem)] overflow-y-auto border border-border bg-background p-0 shadow-lg"
       >
         {editing && (
           <AttendanceCellEditor
@@ -579,20 +579,19 @@ function AttendanceCellEditor({
         if (canSave && !saving) save();
       }}
     >
-      <div className="space-y-3 p-3">
+      <div className="space-y-1.5 p-1.5">
         <header>
-          <h2 className="text-sm font-semibold">{record ? "Edit attendance" : "Log attendance"}</h2>
-          <p className="text-xs text-muted">
+          <h2 className="text-sm font-semibold leading-5">{record ? "Edit attendance" : "Log attendance"}</h2>
+          <p className="truncate text-[11px] text-muted">
             {employeeName} · {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
-              weekday: "long",
+              weekday: "short",
               day: "numeric",
-              month: "long",
-              year: "numeric",
+              month: "short",
             })}
           </p>
         </header>
 
-        <label className="block space-y-1 text-xs font-medium" htmlFor="attendance-hours-worked">
+        <label className="block space-y-1 text-xs font-medium leading-4" htmlFor="attendance-hours-worked">
           Hours worked <span className="font-normal text-muted">(excluding lunch)</span>
           <Input
             id="attendance-hours-worked"
@@ -602,11 +601,11 @@ function AttendanceCellEditor({
             step="0.25"
             value={hours}
             onChange={(event) => handleHoursChange(event.target.value)}
-            className="h-9 rounded-lg"
+            className="h-8 rounded-md px-2 py-1 text-sm"
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-1">
           <SelectField
             size="compact"
             label="Start time"
@@ -627,7 +626,7 @@ function AttendanceCellEditor({
           />
         </div>
 
-        <div className="rounded-lg bg-surface-secondary/70 px-3 py-2 text-xs">
+        <div className="text-[11px] leading-4 text-muted">
           {workedHours === null
             ? <span className="text-muted">Enter time to calculate.</span>
             : workedHours === 0
@@ -645,14 +644,14 @@ function AttendanceCellEditor({
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           placeholder="Note (optional)"
-          className="h-9 rounded-lg"
+          className="h-8 rounded-md px-2 py-1 text-sm"
         />
 
-        <div className="flex flex-row gap-2 border-t pt-3">
-          <Button type="button" size="sm" variant="outline" className="h-9 flex-1 rounded-lg" onClick={onCancel}>
+        <div className="flex flex-row gap-2 border-t pt-2">
+          <Button type="button" size="sm" variant="outline" className="h-8 flex-1 rounded-md" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit" size="sm" disabled={!canSave || saving} className="h-9 flex-1 rounded-lg">
+          <Button type="submit" size="sm" disabled={!canSave || saving} className="h-8 flex-1 rounded-md">
             {saving ? "Saving…" : "Save"}
           </Button>
         </div>
