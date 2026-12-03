@@ -97,7 +97,7 @@ export function PeriodNavigator({
         </Tabs.ListContainer>
       </Tabs>
 
-      <div className="flex w-full min-w-0 items-center gap-1 rounded-2xl border border-border bg-background px-2 shadow-sm sm:w-[340px] ml-auto">
+      <div className="ml-auto flex w-full min-w-0 max-w-[250px] items-center gap-1 rounded-2xl border border-border bg-background px-2 shadow-sm">
         <Button
           variant="ghost"
           size="icon"

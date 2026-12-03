@@ -101,14 +101,20 @@ export default function EmployeesPage() {
 
   return (
     <div className="min-w-0 space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-xl font-bold sm:text-2xl">Employees</h1>
           <p className="text-xs text-muted">Staff · Attendance · Payroll · Advances</p>
         </div>
-        <Link href="/dashboard/employees/new" className="block w-full sm:w-auto">
-          <Button size="sm" className="w-full sm:w-auto">
-            <Plus className="h-4 w-4 mr-1" /> Add Employee
+        <Link href="/dashboard/employees/new" className="shrink-0">
+          <Button
+            size="sm"
+            aria-label="Add employee"
+            className="h-8 gap-1 px-2.5 text-xs whitespace-nowrap sm:px-3 sm:text-sm"
+          >
+            <Plus className="size-4 shrink-0" />
+            <span className="sm:hidden">Add</span>
+            <span className="hidden sm:inline">Add Employee</span>
           </Button>
         </Link>
       </div>

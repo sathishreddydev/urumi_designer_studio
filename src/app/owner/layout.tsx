@@ -27,7 +27,11 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const navSections = [
+    { label: "Overview", items: navItems.slice(0, 1) },
+    { label: "Studio Management", items: navItems.slice(1) },
+  ];
 
   if (pathname === "/owner/login") {
     return <>{children}</>;
@@ -81,42 +85,53 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
           </Button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {navItems.map((item) => {
-            const active =
-              item.href === "/owner"
-                ? pathname === "/owner" || pathname.startsWith("/owner/editStudio")
-                : pathname.startsWith(item.href);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground",
-                  active ? "bg-accent text-accent-foreground" : "text-muted"
-                )}
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto scrollbar-hide p-3">
+          <div className="space-y-4">
+            {navSections.map((section) => (
+              <div key={section.label}>
+                <p className="px-3 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-wide text-default-400">
+                  {section.label}
+                </p>
+                <div className="space-y-1">
+                  {section.items.map((item) => {
+                    const active =
+                      item.href === "/owner"
+                        ? pathname === "/owner" || pathname.startsWith("/owner/editStudio")
+                        : pathname.startsWith(item.href);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors hover:bg-default-100 hover:text-default-700",
+                          active ? "bg-accent/10 text-accent" : "text-default-600"
+                        )}
+                      >
+                        <Icon className="h-5 w-5 shrink-0" />
+                        <span>{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
         </nav>
 
         <div className="border-t p-3">
-          <div className="mb-1 flex gap-1">
+          <div className="mb-1 flex items-center justify-between">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
               aria-label="Toggle theme"
             >
               <Sun className="h-4 w-4 dark:hidden" />
               <Moon className="hidden h-4 w-4 dark:block" />
             </Button>
-            <Button variant="ghost" size="sm" className="flex-1 justify-start gap-2" onClick={handleLogout}>
+            <Button variant="ghost" size="sm" className="flex-none justify-center gap-2" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
               Sign out
             </Button>

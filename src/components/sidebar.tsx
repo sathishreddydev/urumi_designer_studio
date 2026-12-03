@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
 import { Button } from "@heroui/react";
 import { cn } from "@/lib/utils";
 import {
@@ -79,20 +80,43 @@ const roleNavItems: Record<string, { label: string; href: string; icon: React.Re
   ],
 };
 
+const navSectionByHref: Record<string, string> = {
+  "/dashboard": "Overview",
+  "/dashboard/appointments": "Overview",
+  "/dashboard/customers": "Studio & Orders",
+  "/dashboard/orders": "Studio & Orders",
+  "/dashboard/outfits": "Studio & Orders",
+  "/dashboard/production": "Workshop & Production",
+  "/dashboard/stitching-maggam": "Workshop & Production",
+  "/dashboard/blockers": "Workshop & Production",
+  "/dashboard/employees": "Management",
+  "/dashboard/expenditures": "Management",
+  "/dashboard/users": "Management",
+};
+
+const navSectionOrder = [
+  "Overview",
+  "Studio & Orders",
+  "Workshop & Production",
+  "Management",
+];
+
 import * as React from "react";
 
 export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: SidebarProps) {
   const pathname = usePathname();
   const navItems = roleNavItems[role] || [];
+  const { resolvedTheme, setTheme } = useTheme();
+  const navSections = navSectionOrder
+    .map((label) => ({
+      label,
+      items: navItems.filter((item) => navSectionByHref[item.href] === label),
+    }))
+    .filter((section) => section.items.length > 0);
   const [open, setOpen] = useState(false);
-  const [dark, setDark] = useState(false);
 
   const toggleTheme = () => {
-    setDark((d) => {
-      const next = !d;
-      document.documentElement.classList.toggle("dark", next);
-      return next;
-    });
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
   };
 
   return (
@@ -138,26 +162,37 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
           </Button>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {navItems.map((item) => {
-            const isActive = item.href === "/dashboard"
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors hover:bg-default-100",
-                  isActive ? "bg-accent/10 text-accent" : "text-default-600"
-                )}
-              >
-                <span className="shrink-0">{item.icon}</span>
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
+        <nav className="flex-1 overflow-y-auto scrollbar-hide p-3">
+          <div className="space-y-4">
+            {navSections.map((section) => (
+              <div key={section.label}>
+                <p className="px-3 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-wide text-default-400">
+                  {section.label}
+                </p>
+                <div className="space-y-1">
+                  {section.items.map((item) => {
+                    const isActive = item.href === "/dashboard"
+                      ? pathname === item.href
+                      : pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        className={cn(
+                          "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors hover:bg-default-100 hover:text-default-700",
+                          isActive ? "bg-accent/10 text-accent" : "text-default-600"
+                        )}
+                      >
+                        <span className="shrink-0">{item.icon}</span>
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
         </nav>
 
         <div className="border-t p-3">
@@ -175,14 +210,14 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
               )}
             </div>
           </div>
-          <div className="flex gap-1 mt-1">
+          <div className="mt-1 flex items-center justify-between">
             <Button isIconOnly variant="ghost" size="sm" onPress={toggleTheme}>
-              {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="justify-start gap-2 flex-1 min-w-0"
+              className="flex-none justify-center gap-2"
               onPress={async () => {
                 try { await fetch("/api/auth/logout", { method: "POST" }); } finally {
                   window.location.replace("/login");
