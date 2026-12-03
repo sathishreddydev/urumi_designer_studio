@@ -25,13 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import { usePermissions } from "@/hooks/use-permissions";
 import { toast } from "@/hooks/use-toast";
 import { formatDate, formatStatus, getStatusColor } from "@/lib/utils";
@@ -491,22 +485,21 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
                     />
                   </div>
                   {orderStatuses.length > 1 && (
-                    <Select
+                    <SelectField
                       value={orderStatusFilter}
-                      onValueChange={setOrderStatusFilter}
-                    >
-                      <SelectTrigger className="h-9 w-auto px-3 text-sm">
-                        <SelectValue placeholder="All Statuses" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">All Statuses</SelectItem>
-                      {orderStatuses.map((status: string) => (
-                        <SelectItem key={status} value={status}>
-                          {status}
-                        </SelectItem>
-                      ))}
-                      </SelectContent>
-                    </Select>
+                      onChange={setOrderStatusFilter}
+                      variant="primary"
+                      triggerClassName="w-auto px-3"
+                      placeholder="All Statuses"
+                      options={[
+                        { id: "all", textValue: "All Statuses", content: "All Statuses" },
+                        ...orderStatuses.map((status: string) => ({
+                          id: status,
+                          textValue: status,
+                          content: status,
+                        })),
+                      ]}
+                    />
                   )}
                 </div>
               </CardContent>

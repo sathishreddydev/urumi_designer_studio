@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { ListBox, Select } from "@heroui/react";
+import { SelectField } from "@/components/ui/select-field";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { ROLES } from "@/lib/permissions";
@@ -135,20 +135,16 @@ function EditUserForm({
               </div>
               <div className="space-y-2">
                 <Label>Role</Label>
-                <Select
-                  selectedKey={currentRole}
-                  onSelectionChange={(key) => key !== null && setValue("role", String(key), { shouldDirty: true })}
-                  className="w-full"
-                >
-                  <Select.Trigger className="w-full"><Select.Value placeholder="Select role" /><Select.Indicator /></Select.Trigger>
-                  <Select.Popover placement="bottom start" offset={4}>
-                    <ListBox>
-                      {ROLES.map((r) => (
-                        <ListBox.Item key={r.value} id={r.value} textValue={r.label}>{r.label}<ListBox.ItemIndicator /></ListBox.Item>
-                      ))}
-                    </ListBox>
-                  </Select.Popover>
-                </Select>
+                <SelectField
+                  value={currentRole}
+                  onChange={(key) => setValue("role", key, { shouldDirty: true })}
+                  placeholder="Select role"
+                  options={ROLES.map((role) => ({
+                    id: role.value,
+                    textValue: role.label,
+                    content: role.label,
+                  }))}
+                />
               </div>
               <div className="space-y-2">
                 <Label>New Password (leave blank to keep)</Label>

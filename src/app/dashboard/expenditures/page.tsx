@@ -8,13 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -391,22 +385,20 @@ function ExpendituresContent() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="expenditure-category">Category <span className="text-danger">*</span></Label>
-                <Select
+                <SelectField
                   value={form.category}
-                  onValueChange={(category) => setForm({
-                    ...form,
-                    category,
-                    customCategory: category === "MISCELLANEOUS" ? form.customCategory : "",
-                  })}
-                  required
-                >
-                  <SelectTrigger id="expenditure-category"><SelectValue placeholder="Choose a category" /></SelectTrigger>
-                  <SelectContent>
-                    {CATEGORIES.map((category) => (
-                      <SelectItem key={category.value} value={category.value}>{category.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(category) => {
+                    setForm({ ...form, category, customCategory: category === "MISCELLANEOUS" ? form.customCategory : "" });
+                  }}
+                  isRequired
+                  placeholder="Choose a category"
+                  triggerId="expenditure-category"
+                  options={CATEGORIES.map((category) => ({
+                    id: category.value,
+                    textValue: category.label,
+                    content: category.label,
+                  }))}
+                />
               </div>
               {form.category === "MISCELLANEOUS" && (
                 <div className="space-y-1.5 sm:col-span-2">
@@ -447,17 +439,16 @@ function ExpendituresContent() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="expenditure-method">Payment method</Label>
-                <Select
+                <SelectField
                   value={form.method}
-                  onValueChange={(method) => setForm({ ...form, method })}
-                >
-                  <SelectTrigger id="expenditure-method"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {METHODS.map((method) => (
-                      <SelectItem key={method.value} value={method.value}>{method.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  onChange={(method) => setForm({ ...form, method })}
+                  triggerId="expenditure-method"
+                  options={METHODS.map((method) => ({
+                    id: method.value,
+                    textValue: method.label,
+                    content: method.label,
+                  }))}
+                />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="expenditure-vendor">Vendor / paid to <span className="text-muted">(optional)</span></Label>

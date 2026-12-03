@@ -136,16 +136,17 @@ export function OutfitTypeSelect({
 
   return (
     <Select
-      value={value}
+      value={value ?? null}
       defaultValue={defaultValue}
       name={name}
-      required={required}
-      disabled={disabled}
-      onSelectionChange={(key) => key !== null && handleSelectChange(String(key))}
+      isRequired={required}
+      isDisabled={disabled}
+      onChange={(val) => val !== null && handleSelectChange(String(val))}
       className="w-full"
+      placeholder="Select outfit type"
     >
       <Select.Trigger className="font-[inherit] text-sm leading-5 w-full">
-        <Select.Value placeholder="Select outfit type" />
+        <Select.Value />
         <Select.Indicator />
       </Select.Trigger>
 

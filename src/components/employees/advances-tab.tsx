@@ -25,7 +25,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { ListBox, Select } from "@heroui/react";
+import { SelectField } from "@/components/ui/select-field";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchAllEmployees } from "./utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -504,22 +504,17 @@ function IssueAdvanceDialog({
           {/* Employee Selection */}
           <div className="space-y-2">
             <Label htmlFor="employee">Employee *</Label>
-            <Select selectedKey={employeeId} onSelectionChange={(key) => key !== null && setEmployeeId(String(key))} className="w-full">
-              <Select.Trigger id="employee" className="w-full">
-                <Select.Value placeholder="Select employee" />
-                <Select.Indicator />
-              </Select.Trigger>
-              <Select.Popover placement="bottom start" offset={4}>
-                <ListBox>
-                  {employees.map((emp) => (
-                    <ListBox.Item key={emp.id} id={emp.id} textValue={`${emp.name} — ${emp.jobRole}`}>
-                      {emp.name} — {emp.jobRole}
-                      <ListBox.ItemIndicator />
-                    </ListBox.Item>
-                  ))}
-                </ListBox>
-              </Select.Popover>
-            </Select>
+            <SelectField
+              value={employeeId}
+              onChange={setEmployeeId}
+              placeholder="Select employee"
+              triggerId="employee"
+              options={employees.map((emp) => ({
+                id: emp.id,
+                textValue: `${emp.name} — ${emp.jobRole}`,
+                content: `${emp.name} — ${emp.jobRole}`,
+              }))}
+            />
           </div>
 
           {/* Show current outstanding if any */}

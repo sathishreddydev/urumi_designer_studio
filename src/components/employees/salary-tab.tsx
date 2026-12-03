@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ListBox, Select } from "@heroui/react";
+import { SelectField } from "@/components/ui/select-field";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
     AlertCircle,
@@ -303,24 +303,19 @@ export function SalaryTab() {
                                     {/* ── Payment row (only if not paid) ── */}
                                     {!isPaid && (
                                         <div className="flex items-center gap-2 pt-1 border-t">
-                                            <Select
-                                                selectedKey={getMethod(emp.id)}
-                                                onSelectionChange={(key) => key !== null && setMethods((prev: Record<string, string>) => ({ ...prev, [emp.id]: String(key) }))}
+                                            <SelectField
+                                                value={getMethod(emp.id)}
+                                                onChange={(key) => setMethods((prev: Record<string, string>) => ({ ...prev, [emp.id]: key }))}
                                                 className="w-24 shrink-0"
-                                            >
-                                                <Select.Trigger className="h-7 text-xs w-full">
-                                                    <Select.Value />
-                                                    <Select.Indicator />
-                                                </Select.Trigger>
-                                                <Select.Popover placement="bottom start" offset={4}>
-                                                    <ListBox>
-                                                        <ListBox.Item id="CASH" textValue="Cash">Cash<ListBox.ItemIndicator /></ListBox.Item>
-                                                        <ListBox.Item id="UPI" textValue="UPI">UPI<ListBox.ItemIndicator /></ListBox.Item>
-                                                        <ListBox.Item id="BANK_TRANSFER" textValue="Bank Transfer">Bank Transfer<ListBox.ItemIndicator /></ListBox.Item>
-                                                        <ListBox.Item id="CARD" textValue="Card">Card<ListBox.ItemIndicator /></ListBox.Item>
-                                                    </ListBox>
-                                                </Select.Popover>
-                                            </Select>
+                                                size="compact"
+                                                triggerClassName="h-7"
+                                                options={[
+                                                    { id: "CASH", textValue: "Cash", content: "Cash" },
+                                                    { id: "UPI", textValue: "UPI", content: "UPI" },
+                                                    { id: "BANK_TRANSFER", textValue: "Bank Transfer", content: "Bank Transfer" },
+                                                    { id: "CARD", textValue: "Card", content: "Card" },
+                                                ]}
+                                            />
                                             <Input
                                                 placeholder="Note (optional)"
                                                 value={getNote(emp.id)}

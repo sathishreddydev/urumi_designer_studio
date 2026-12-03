@@ -8,13 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -579,16 +573,19 @@ function SalaryTab({
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
-                <Label className="text-xs">Payment Method</Label>
-                <Select value={method} onValueChange={setMethod}>
-                  <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="CASH">Cash</SelectItem>
-                    <SelectItem value="UPI">UPI</SelectItem>
-                    <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
-                    <SelectItem value="CARD">Card</SelectItem>
-                  </SelectContent>
-                </Select>
+                <SelectField
+                  label="Payment Method"
+                  labelClassName="text-xs"
+                  value={method}
+                  onChange={setMethod}
+                  size="compact"
+                  options={[
+                    { id: "CASH", textValue: "Cash", content: "Cash" },
+                    { id: "UPI", textValue: "UPI", content: "UPI" },
+                    { id: "BANK_TRANSFER", textValue: "Bank Transfer", content: "Bank Transfer" },
+                    { id: "CARD", textValue: "Card", content: "Card" },
+                  ]}
+                />
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Notes</Label>

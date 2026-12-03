@@ -21,14 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-
+import { SelectField } from "@/components/ui/select-field";
 import {
   ArrowLeft,
   CreditCard,
@@ -755,57 +748,47 @@ export default function OrderDetailPage() {
                     {isAdminOrStoreManager && !isCompleted && (
                       <div className="grid grid-cols-2 gap-3 pt-2 border-t text-xs">
                         <div className="space-y-1">
-                          <Label className="text-[11px] leading-4 text-muted">
-                            Assigned Designer
-                          </Label>
-                          <Select
+                          <SelectField
+                            label="Assigned Designer"
+                            labelClassName="text-[11px] leading-4 text-muted"
                             value={outfit.designerId || "none"}
-                            onValueChange={(val) =>
-                              assignMutation.mutate({
-                                outfitId: outfit.id,
-                                designerId: val === "none" ? undefined : val,
-                              })
-                            }
-                          >
-                            <SelectTrigger className="h-8 text-xs">
-                              <SelectValue placeholder="Unassigned" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="none">Unassigned</SelectItem>
-                              {designers.map((d: any) => (
-                                <SelectItem key={d.id} value={d.id}>
-                                  {d.name}{!d.active && " (Inactive)"}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            onChange={(key) => assignMutation.mutate({
+                              outfitId: outfit.id,
+                              designerId: key === "none" ? undefined : key,
+                            })}
+                            size="compact"
+                            placeholder="Unassigned"
+                            options={[
+                              { id: "none", textValue: "Unassigned", content: "Unassigned" },
+                              ...designers.map((d: any) => ({
+                                id: d.id,
+                                textValue: d.name,
+                                content: <>{d.name}{!d.active && " (Inactive)"}</>,
+                              })),
+                            ]}
+                          />
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-[11px] leading-4 text-muted">
-                            Assigned Master
-                          </Label>
-                          <Select
+                          <SelectField
+                            label="Assigned Master"
+                            labelClassName="text-[11px] leading-4 text-muted"
                             value={outfit.masterId || "none"}
-                            onValueChange={(val) =>
-                              assignMutation.mutate({
-                                outfitId: outfit.id,
-                                masterId: val === "none" ? undefined : val,
-                              })
-                            }
+                            onChange={(key) => assignMutation.mutate({
+                              outfitId: outfit.id,
+                              masterId: key === "none" ? undefined : key,
+                            })}
                             className="bg-background"
-                          >
-                            <SelectTrigger className="h-8 text-xs">
-                              <SelectValue placeholder="Unassigned" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="none">Unassigned</SelectItem>
-                              {masters.map((m: any) => (
-                                <SelectItem key={m.id} value={m.id}>
-                                  {m.name}{!m.active && " (Inactive)"}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                            size="compact"
+                            placeholder="Unassigned"
+                            options={[
+                              { id: "none", textValue: "Unassigned", content: "Unassigned" },
+                              ...masters.map((m: any) => ({
+                                id: m.id,
+                                textValue: m.name,
+                                content: <>{m.name}{!m.active && " (Inactive)"}</>,
+                              })),
+                            ]}
+                          />
                         </div>
                       </div>
                     )}
@@ -969,25 +952,27 @@ export default function OrderDetailPage() {
                       Record New Payment
                     </p>
                     <div className="space-y-1">
-                      <Label className="text-xs">Allocation</Label>
-                      <Select name="outfitId" defaultValue="none">
-                        <SelectTrigger className="h-8 text-xs">
-                          <SelectValue placeholder="Whole Order" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Whole Order</SelectItem>
-                          {(order.outfits || []).map((o: any) => {
+                      <SelectField
+                        label="Allocation"
+                        labelClassName="text-xs"
+                        name="outfitId"
+                        defaultValue="none"
+                        size="compact"
+                        placeholder="Whole Order"
+                        options={[
+                          { id: "none", textValue: "Whole Order", content: "Whole Order" },
+                          ...(order.outfits || []).map((o: any) => {
                               const outfitPrice = Number(o.price) || 0;
                               const addOnsTotal = (o.addOns || []).reduce((s: number, a: any) => s + (Number(a.price) || 0), 0);
                               const total = outfitPrice + addOnsTotal;
-                              return (
-                                <SelectItem key={o.id} value={o.id}>
-                                  {o.name}{total > 0 ? ` (₹${total.toLocaleString()})` : ""}
-                                </SelectItem>
-                              );
-                            })}
-                        </SelectContent>
-                      </Select>
+                              return {
+                                id: o.id,
+                                textValue: o.name,
+                                content: `${o.name}${total > 0 ? ` (₹${total.toLocaleString()})` : ""}`,
+                              };
+                            }),
+                        ]}
+                      />
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
@@ -1009,22 +994,21 @@ export default function OrderDetailPage() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label htmlFor="method" className="text-xs">
-                          Method
-                        </Label>
-                        <Select name="method" defaultValue="UPI" required>
-                          <SelectTrigger id="method" className="h-8 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="CASH">Cash</SelectItem>
-                            <SelectItem value="UPI">UPI</SelectItem>
-                            <SelectItem value="CARD">Card</SelectItem>
-                            <SelectItem value="BANK_TRANSFER">
-                              Bank Transfer
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <SelectField
+                          label="Method"
+                          labelClassName="text-xs"
+                          name="method"
+                          defaultValue="UPI"
+                          isRequired
+                          triggerId="method"
+                          size="compact"
+                          options={[
+                            { id: "CASH", textValue: "Cash", content: "Cash" },
+                            { id: "UPI", textValue: "UPI", content: "UPI" },
+                            { id: "CARD", textValue: "Card", content: "Card" },
+                            { id: "BANK_TRANSFER", textValue: "Bank Transfer", content: "Bank Transfer" },
+                          ]}
+                        />
                       </div>
                     </div>
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Label, ListBox, Select } from "@heroui/react";
+import { ListBox, Select } from "@heroui/react";
 
 const DEPENDENCY_TYPES = [
   "FABRIC",
@@ -117,12 +117,12 @@ export function DependencyTypeSelect({
 
   return (
     <Select
-      value={value}
+      value={value ?? undefined}
       defaultValue={defaultValue}
       name={name}
-      required={required}
-      disabled={disabled}
-      onSelectionChange={(key) => key !== null && handleSelectChange(String(key))}
+      isRequired={required}
+      isDisabled={disabled}
+      onChange={(newValue) => handleSelectChange(String(newValue))}
       className="w-full bg-background"
     >
       <Select.Trigger className="h-8 text-xs w-full">

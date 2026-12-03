@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { ListBox, Select } from "@heroui/react";
+import { SelectField } from "@/components/ui/select-field";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { PhoneInput } from "@/components/phone-input";
@@ -127,19 +127,14 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
               </div>
               <div className="space-y-2">
                 <Label>Pay Cycle</Label>
-                <Select
-                  selectedKey={watch("payCycle")}
-                  onSelectionChange={(key) => key !== null && setValue("payCycle", String(key) as any)}
-                  className="w-full"
-                >
-                  <Select.Trigger className="w-full"><Select.Value /><Select.Indicator /></Select.Trigger>
-                  <Select.Popover placement="bottom start" offset={4}>
-                    <ListBox>
-                      <ListBox.Item id="WEEKLY" textValue="Weekly">Weekly<ListBox.ItemIndicator /></ListBox.Item>
-                      <ListBox.Item id="MONTHLY" textValue="Monthly">Monthly<ListBox.ItemIndicator /></ListBox.Item>
-                    </ListBox>
-                  </Select.Popover>
-                </Select>
+                <SelectField
+                  value={watch("payCycle")}
+                  onChange={(key) => setValue("payCycle", key as any)}
+                  options={[
+                    { id: "WEEKLY", textValue: "Weekly", content: "Weekly" },
+                    { id: "MONTHLY", textValue: "Monthly", content: "Monthly" },
+                  ]}
+                />
               </div>
               <div className="space-y-2">
                 <Label>Salary Amount (₹)</Label>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ListBox, Select } from "@heroui/react";
+import { SelectField } from "@/components/ui/select-field";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { userSchema, type UserInput } from "@/lib/validations";
 import { PhoneInput } from "@/components/phone-input";
@@ -99,19 +99,15 @@ export default function NewUserPage() {
               </div>
               <div className="space-y-2">
                 <Label>Role *</Label>
-                <Select onSelectionChange={(key) => key !== null && setValue("role", String(key) as any)} className="w-full">
-                  <Select.Trigger className="w-full">
-                    <Select.Value placeholder="Select role" />
-                    <Select.Indicator />
-                  </Select.Trigger>
-                  <Select.Popover placement="bottom start" offset={4}>
-                    <ListBox>
-                      {ROLES.map((r) => (
-                        <ListBox.Item key={r.value} id={r.value} textValue={r.label}>{r.label}<ListBox.ItemIndicator /></ListBox.Item>
-                      ))}
-                    </ListBox>
-                  </Select.Popover>
-                </Select>
+                <SelectField
+                  onChange={(key) => setValue("role", key as any)}
+                  placeholder="Select role"
+                  options={ROLES.map((role) => ({
+                    id: role.value,
+                    textValue: role.label,
+                    content: role.label,
+                  }))}
+                />
                 {errors.role && <p className="text-xs text-danger">{errors.role.message}</p>}
               </div>
               <div className="space-y-2">

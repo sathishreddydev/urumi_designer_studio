@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/accordion";
 import { ImageViewer } from "@/components/image-viewer";
 import { compressImage } from "@/lib/compress-image";
+import { SelectField } from "@/components/ui/select-field";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,13 +43,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   ArrowLeft,
   Plus,
@@ -1674,25 +1668,22 @@ function AssignMasterSelect({
   if (!canFetch) return null;
 
   return (
-    <Select
+    <SelectField
       value={currentMasterId || "none"}
-      onValueChange={(value) => onAssign(value === "none" ? "" : value)}
+      onChange={(key) => onAssign(key === "none" ? "" : key)}
       className="bg-background"
-    >
-      <SelectTrigger className="h-8 text-xs">
-        <SelectValue placeholder="Select Master" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="none" className="text-xs">
-          Select Master
-        </SelectItem>
-        {(staff || []).map((m: any) => (
-          <SelectItem key={m.id} value={m.id} className="text-xs">
-            {m.name}{!m.active && " (Inactive)"}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      size="compact"
+      placeholder="Select Master"
+      options={[
+        { id: "none", textValue: "Select Master", content: "Select Master", className: "text-xs" },
+        ...(staff || []).map((m: any) => ({
+          id: m.id,
+          textValue: m.name,
+          content: <>{m.name}{!m.active && " (Inactive)"}</>,
+          className: "text-xs",
+        })),
+      ]}
+    />
   );
 }
 

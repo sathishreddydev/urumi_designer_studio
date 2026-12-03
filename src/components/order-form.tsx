@@ -13,13 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import { Separator } from "@/components/ui/separator";
 import { usePermissions } from "@/hooks/use-permissions";
 import { compressImage } from "@/lib/compress-image";
@@ -916,25 +910,22 @@ export default function OrderForm({
               ) : (
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Select Customer *</Label>
-                  <Select value={customerId} onValueChange={(val) => setCustomerId(val)}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Search or select customer..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {isLoadingCustomers ? (
-                        <div className="flex items-center justify-center p-2 text-xs text-muted">
-                          <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                          Loading...
-                        </div>
-                      ) : (
-                        customers.map((c: any) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.name} ({customerContact(c)})
-                          </SelectItem>
-                        ))
-                      )}
-                    </SelectContent>
-                  </Select>
+                  <SelectField
+                    value={customerId}
+                    onChange={setCustomerId}
+                    placeholder="Search or select customer..."
+                    emptyContent={isLoadingCustomers ? (
+                      <div className="flex items-center justify-center p-2 text-xs text-muted">
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        Loading...
+                      </div>
+                    ) : null}
+                    options={customers.map((customer: any) => ({
+                      id: customer.id,
+                      textValue: `${customer.name} (${customerContact(customer)})`,
+                      content: `${customer.name} (${customerContact(customer)})`,
+                    }))}
+                  />
                 </div>
               )}
               {isConsultationMode && (
@@ -1068,17 +1059,18 @@ export default function OrderForm({
                           </p>
                         )}
                         <div className="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] gap-2">
-                          <Select value={advanceMethod} onValueChange={setAdvanceMethod}>
-                            <SelectTrigger className="h-9 w-full min-w-0 px-2 text-xs">
-                              <SelectValue placeholder="Method" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="CASH">Cash</SelectItem>
-                              <SelectItem value="UPI">UPI</SelectItem>
-                              <SelectItem value="CARD">Card</SelectItem>
-                              <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
-                            </SelectContent>
-                          </Select>
+                          <SelectField
+                            value={advanceMethod}
+                            onChange={setAdvanceMethod}
+                            placeholder="Method"
+                            triggerClassName="h-9 min-w-0 px-2 text-xs"
+                            options={[
+                              { id: "CASH", textValue: "Cash", content: "Cash" },
+                              { id: "UPI", textValue: "UPI", content: "UPI" },
+                              { id: "CARD", textValue: "Card", content: "Card" },
+                              { id: "BANK_TRANSFER", textValue: "Bank Transfer", content: "Bank Transfer" },
+                            ]}
+                          />
 
                           <Input
                             type="number"

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ListBox, Select } from "@heroui/react";
+import { SelectField } from "@/components/ui/select-field";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { toast } from "@/hooks/use-toast";
@@ -113,16 +113,15 @@ export default function NewEmployeePage() {
               {/* Job Role */}
               <div className="space-y-2">
                 <Label>Job Role *</Label>
-                <Select onSelectionChange={(key) => key !== null && setValue("jobRole", String(key))} className="w-full">
-                  <Select.Trigger className="w-full"><Select.Value placeholder="Select role" /><Select.Indicator /></Select.Trigger>
-                  <Select.Popover placement="bottom start" offset={4}>
-                    <ListBox>
-                      {JOB_ROLES.map((r) => (
-                        <ListBox.Item key={r} id={r} textValue={r}>{r}<ListBox.ItemIndicator /></ListBox.Item>
-                      ))}
-                    </ListBox>
-                  </Select.Popover>
-                </Select>
+                <SelectField
+                  onChange={(key) => setValue("jobRole", key)}
+                  placeholder="Select role"
+                  options={JOB_ROLES.map((role) => ({
+                    id: role,
+                    textValue: role,
+                    content: role,
+                  }))}
+                />
                 <Input
                   {...register("jobRole", { required: "Job role is required" })}
                   placeholder="Or type a custom role"
@@ -134,19 +133,14 @@ export default function NewEmployeePage() {
               {/* Pay Cycle */}
               <div className="space-y-2">
                 <Label>Pay Cycle *</Label>
-                <Select
-                  defaultSelectedKey="MONTHLY"
-                  onSelectionChange={(key) => key !== null && setValue("payCycle", String(key) as any)}
-                  className="w-full"
-                >
-                  <Select.Trigger className="w-full"><Select.Value /><Select.Indicator /></Select.Trigger>
-                  <Select.Popover placement="bottom start" offset={4}>
-                    <ListBox>
-                      <ListBox.Item id="WEEKLY" textValue="Weekly">Weekly<ListBox.ItemIndicator /></ListBox.Item>
-                      <ListBox.Item id="MONTHLY" textValue="Monthly">Monthly<ListBox.ItemIndicator /></ListBox.Item>
-                    </ListBox>
-                  </Select.Popover>
-                </Select>
+                <SelectField
+                  defaultValue="MONTHLY"
+                  onChange={(key) => setValue("payCycle", key as EmployeeForm["payCycle"])}
+                  options={[
+                    { id: "WEEKLY", textValue: "Weekly", content: "Weekly" },
+                    { id: "MONTHLY", textValue: "Monthly", content: "Monthly" },
+                  ]}
+                />
               </div>
 
               {/* Salary */}

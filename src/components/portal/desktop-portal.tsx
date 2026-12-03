@@ -2,13 +2,7 @@
 
 import React from "react";
 import { Search, Filter, Shirt, ShoppingBag, Clock, CheckCircle2, Ruler } from "lucide-react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import { ProfileMeasurements } from "@/components/portal/profile-measurements";
 import { StatCard, DesktopOrderCard } from "@/components/portal/desktop-order-card";
 import { formatStatus } from "@/lib/utils";
@@ -142,20 +136,22 @@ export function DesktopPortal({
               className="flex-1 min-w-0 bg-transparent text-sm outline-none placeholder:text-muted"
             />
             <div className="h-5 w-px bg-border shrink-0" />
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="h-8 w-[150px] border-0 bg-transparent shadow-none text-sm px-1 shrink-0 focus:ring-0">
-                <Filter className="h-3.5 w-3.5 text-muted mr-1.5 shrink-0" />
-                <SelectValue placeholder="All Statuses" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                {allOutfitStatuses.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {formatStatus(s)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <SelectField
+              value={statusFilter}
+              onChange={setStatusFilter}
+              className="w-[150px]"
+              triggerClassName="h-8 border-0 bg-transparent shadow-none text-sm px-1 shrink-0 focus:ring-0"
+              triggerStartContent={<Filter className="h-3.5 w-3.5 text-muted mr-1.5 shrink-0" />}
+              placeholder="All Statuses"
+              options={[
+                { id: "all", textValue: "All Statuses", content: "All Statuses" },
+                ...allOutfitStatuses.map((status) => ({
+                  id: status,
+                  textValue: formatStatus(status),
+                  content: formatStatus(status),
+                })),
+              ]}
+            />
             <div className="h-5 w-px bg-border shrink-0" />
             <span className="shrink-0 text-xs text-muted whitespace-nowrap pr-1">
               {filteredOrders.length} order{filteredOrders.length !== 1 ? "s" : ""} · {filteredOrders.reduce((s: number, o: any) => s + o.outfits.length, 0)} outfits

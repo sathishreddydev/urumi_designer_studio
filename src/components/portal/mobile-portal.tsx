@@ -20,13 +20,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { SelectField } from "@/components/ui/select-field";
 import { OutfitStatusBadge, ALL_OUTFIT_STATUSES, APPROVAL_ALLOWED_STATUSES } from "@/components/outfit-status-badge";
 import { ProfileMeasurements } from "@/components/portal/profile-measurements";
 import { PortalReferences, MobilePhotoStrip } from "@/components/portal/portal-reference-card";
@@ -829,20 +823,23 @@ export function MobilePortal({
                 />
               </div>
               <div className="shrink-0">
-                <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="h-9 bg-background rounded-xl text-xs w-[120px]">
-                    <Filter className="h-3.5 w-3.5 mr-1 text-muted shrink-0" />
-                    <SelectValue placeholder="All Statuses" />
-                  </SelectTrigger>
-                  <SelectContent align="end">
-                    <SelectItem value="all">All Statuses</SelectItem>
-                    {allOutfitStatuses.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {formatStatus(s)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <SelectField
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  className="w-[120px]"
+                  triggerClassName="h-9 bg-background rounded-xl text-xs"
+                  triggerStartContent={<Filter className="h-3.5 w-3.5 mr-1 text-muted shrink-0" />}
+                  placeholder="All Statuses"
+                  placement="bottom end"
+                  options={[
+                    { id: "all", textValue: "All Statuses", content: "All Statuses" },
+                    ...allOutfitStatuses.map((status) => ({
+                      id: status,
+                      textValue: formatStatus(status),
+                      content: formatStatus(status),
+                    })),
+                  ]}
+                />
               </div>
             </div>
 

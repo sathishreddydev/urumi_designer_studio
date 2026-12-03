@@ -153,8 +153,8 @@ export function PhoneInput({
       {/* Country Selector - Positioned as prefix inside input */}
       <div className="absolute inset-y-0 left-0 z-10 flex items-center">
         <Select
-          selectedKey={selectedCountry}
-          onSelectionChange={(key) => key !== null && handleCountryChange(String(key))}
+          value={selectedCountry}
+          onChange={(country) => country !== null && handleCountryChange(String(country))}
           isDisabled={disabled}
           className="w-full"
         >
