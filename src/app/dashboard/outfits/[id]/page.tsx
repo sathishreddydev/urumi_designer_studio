@@ -43,6 +43,7 @@ import {
   Plus,
   Lock,
   Unlock,
+  ChevronDown,
   Trash2,
   CheckCircle,
   Image as ImageIcon,
@@ -588,6 +589,7 @@ export default function OutfitDetailPage() {
               )
             }
             className="w-full space-y-4"
+            variant="surface"
           >
             {/* References Section */}
             <Accordion.Item
@@ -610,6 +612,9 @@ export default function OutfitDetailPage() {
                     }
                   </Badge>
                 </div>
+                <Accordion.Indicator>
+                    <ChevronDown className="h-4 w-4" />
+                </Accordion.Indicator>
               </Accordion.Trigger>
               </Accordion.Heading>
               <Accordion.Panel>
@@ -740,6 +745,9 @@ export default function OutfitDetailPage() {
                       {(outfit.dependencies || []).length}
                     </Badge>
                   </div>
+                  <Accordion.Indicator>
+                    <ChevronDown className="h-4 w-4" />
+                  </Accordion.Indicator>
                 </Accordion.Trigger>
                 </Accordion.Heading>
                 <Accordion.Panel>
@@ -876,6 +884,9 @@ export default function OutfitDetailPage() {
                     <FileText className="h-4 w-4 text-accent shrink-0" />
                     Design & Fitting Instructions
                   </div>
+                  <Accordion.Indicator>
+                    <ChevronDown className="h-4 w-4" />
+                  </Accordion.Indicator>
                 </Accordion.Trigger>
                 </Accordion.Heading>
                 <Accordion.Panel>
@@ -904,6 +915,9 @@ export default function OutfitDetailPage() {
                   <History className="h-4 w-4 text-accent shrink-0" />
                   Production Timeline
                 </div>
+                <Accordion.Indicator>
+                  <ChevronDown className="h-4 w-4" />
+                </Accordion.Indicator>
               </Accordion.Trigger>
               </Accordion.Heading>
               <Accordion.Panel>
@@ -959,6 +973,9 @@ export default function OutfitDetailPage() {
                       </span>
                     )}
                   </div>
+                  <Accordion.Indicator>
+                    <ChevronDown className="h-4 w-4" />
+                  </Accordion.Indicator>
                 </Accordion.Trigger>
                 </Accordion.Heading>
                 <Accordion.Panel>
@@ -1191,6 +1208,7 @@ export default function OutfitDetailPage() {
           <Accordion
             defaultExpandedKeys={new Set(["material"])}
             className="w-full"
+            variant="surface"
           >
             <Accordion.Item
               id="material"
@@ -1207,6 +1225,9 @@ export default function OutfitDetailPage() {
                     </Badge>
                   )}
                 </div>
+                <Accordion.Indicator>
+                  <ChevronDown className="h-4 w-4" />
+                </Accordion.Indicator>
               </Accordion.Trigger>
               </Accordion.Heading>
               <Accordion.Panel>

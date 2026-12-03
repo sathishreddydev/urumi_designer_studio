@@ -28,6 +28,7 @@ import { toast } from "@/hooks/use-toast";
 import { ImageViewer } from "@/components/image-viewer";
 import { OutfitTransitionButtons, type OutfitTransition } from "@/components/outfit-transition-buttons";
 import { SearchInput } from "@/components/ui/searchInput";
+import { Tabs as HeroTabs } from "@heroui/react";
 
 // Tabs shown to all roles
 const ALL_TABS = [
@@ -258,20 +259,30 @@ export default function StitchingMaggamPage() {
       </div>
 
       {/* Tabs */}
-      <div className="border-b -mx-3 px-3 sm:-mx-4 sm:px-4 md:mx-0 md:px-0">
-        <div className="flex overflow-x-auto scrollbar-hide pb-px -mb-px">
+      <HeroTabs
+        selectedKey={resolvedTab}
+        onSelectionChange={(key) => {
+          const tab = String(key) as TabKey;
+          setActiveTab(tab);
+          syncToUrl({ tab });
+        }}
+        variant="primary"
+        className="w-full"
+      >
+      <HeroTabs.ListContainer className="-mx-3 border-b px-3 sm:-mx-4 sm:px-4 md:mx-0 md:px-0">
+        <HeroTabs.List
+          aria-label="Production status"
+          className="flex w-max min-w-full overflow-x-auto scrollbar-hide"
+        >
           {visibleTabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = resolvedTab === tab.key;
             const count = counts[tab.key] || 0;
             return (
-              <button
+              <HeroTabs.Tab
                 key={tab.key}
-                onClick={() => { setActiveTab(tab.key); syncToUrl({ tab: tab.key }); }}
-                className={`flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-colors shrink-0 ${isActive
-                  ? "border-accent text-accent"
-                  : "border-transparent text-muted hover:text-foreground hover:border-surface-secondary/30"
-                  }`}
+                id={tab.key}
+                className="relative flex shrink-0 items-center gap-1 whitespace-nowrap px-2.5 py-2.5 text-xs font-medium text-muted transition-colors hover:text-foreground sm:gap-1.5 sm:px-4 sm:text-sm data-[selected=true]:text-accent"
               >
                 <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 <span className="hidden sm:inline">{tab.label}</span>
@@ -284,12 +295,14 @@ export default function StitchingMaggamPage() {
                     {count}
                   </Badge>
                 )}
-              </button>
+                <HeroTabs.Indicator className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent" />
+              </HeroTabs.Tab>
             );
           })}
-        </div>
-      </div>
+        </HeroTabs.List>
+      </HeroTabs.ListContainer>
 
+      <HeroTabs.Panel id={resolvedTab} className="mt-4 space-y-5">
       {/* Search & Filter */}
       <div className="flex flex-col gap-2 sm:flex-row">
     
@@ -516,6 +529,8 @@ export default function StitchingMaggamPage() {
         open={viewerOpen}
         onClose={() => setViewerOpen(false)}
       />
+      </HeroTabs.Panel>
+      </HeroTabs>
     </div>
   );
 }

@@ -174,8 +174,11 @@ export default function OutfitsPage() {
               : `${selectedStatuses.length} statuses`}
         </FilterChip>
       </PopoverTrigger>
-      <PopoverContent align="end" className="max-h-[min(50vh,18rem)] w-64 overflow-y-auto rounded-xl p-2">
-        <div className="flex items-center justify-between px-2 py-1.5">
+      <PopoverContent
+        align="end"
+        className="flex max-h-[min(50vh,18rem)] w-64 flex-col overflow-hidden rounded-xl p-0"
+      >
+        <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b bg-background px-2 py-1.5">
           <p className="text-xs font-semibold text-muted">Filter by status</p>
           {selectedStatuses.length > 0 && (
             <button type="button" onClick={clearStatus} className="text-xs text-muted underline underline-offset-2">
@@ -183,18 +186,20 @@ export default function OutfitsPage() {
             </button>
           )}
         </div>
-        {ALL_OUTFIT_STATUSES.map((outfitStatus) => (
-          <label
-            key={outfitStatus}
-            className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-secondary"
-          >
-            <Checkbox
-              checked={selectedStatuses.includes(outfitStatus)}
-              onCheckedChange={() => handleStatus(outfitStatus)}
-            />
-            <span>{formatStatus(outfitStatus)}</span>
-          </label>
-        ))}
+        <div className="min-h-0 flex-1 overflow-y-auto scrollbar-hide py-1">
+          {ALL_OUTFIT_STATUSES.map((outfitStatus) => (
+            <label
+              key={outfitStatus}
+              className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-surface-secondary"
+            >
+              <Checkbox
+                checked={selectedStatuses.includes(outfitStatus)}
+                onCheckedChange={() => handleStatus(outfitStatus)}
+              />
+              <span>{formatStatus(outfitStatus)}</span>
+            </label>
+          ))}
+        </div>
       </PopoverContent>
     </Popover>
   );
