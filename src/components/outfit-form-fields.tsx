@@ -146,7 +146,7 @@ export function OutfitFormFields({
   }
 
   function updateAddOn(idx: number, field: keyof OutfitAddOn, val: string) {
-    const updated = value.addOns.map((a, i) =>
+    const updated = (value.addOns ?? []).map((a, i) =>
       i === idx ? { ...a, [field]: val } : a,
     );
     set("addOns", updated);
@@ -155,7 +155,7 @@ export function OutfitFormFields({
   function removeAddOn(idx: number) {
     set(
       "addOns",
-      value.addOns.filter((_, i) => i !== idx),
+      (value.addOns ?? []).filter((_, i) => i !== idx),
     );
   }
 
@@ -328,7 +328,7 @@ export function OutfitFormFields({
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => set("addOns", [...value.addOns, emptyAddOn()])}
+            onClick={() => set("addOns", [...(value.addOns ?? []), emptyAddOn()])}
           >
             <Plus className="h-3.5 w-3.5 mr-1" />
             Add Item
@@ -337,9 +337,9 @@ export function OutfitFormFields({
         <p className="text-xs text-muted">
           Items sourced externally (e.g., dupatta) with separate pricing
         </p>
-        {value.addOns.length > 0 && (
+        {(value.addOns ?? []).length > 0 && (
           <div className="space-y-2">
-            {value.addOns.map((addOn, idx) => (
+            {(value.addOns ?? []).map((addOn, idx) => (
               <div
                 key={addOn.id}
                 className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-surface-secondary/30 p-2.5"
