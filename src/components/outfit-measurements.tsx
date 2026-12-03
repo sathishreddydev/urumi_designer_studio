@@ -352,10 +352,10 @@ export function OutfitMeasurements({
               <div className="flex items-center justify-between gap-1">
                 {/* Field name — editable inline in edit mode */}
                 {garmentEditable && editingFieldName === field ? (
-                  <input
+                  <Input
                     autoFocus
                     value={draftFieldName}
-                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDraftFieldName(e.target.value)}
+                    onChange={(e) => setDraftFieldName(e.target.value)}
                     onBlur={() => commitFieldNameEdit(field)}
                     onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
                       if (e.key === "Enter") { e.preventDefault(); commitFieldNameEdit(field); }

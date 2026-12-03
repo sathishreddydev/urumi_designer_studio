@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   X,
   ChevronLeft,
@@ -332,12 +333,10 @@ export function ImageViewer({
                     resetView();
                   }}
                 />
-                <input
-                  type="checkbox"
-                  className="absolute top-0.5 right-0.5 h-3 w-3"
+                <Checkbox
+                  className="absolute top-0.5 right-0.5"
                   checked={selectedForDownload.has(img.id)}
-                  onChange={() => toggleSelectForDownload(img.id)}
-                  onClick={(e) => e.stopPropagation()}
+                  onCheckedChange={() => toggleSelectForDownload(img.id)}
                 />
               </div>
             ))}

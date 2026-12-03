@@ -5,6 +5,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SelectField } from "@/components/ui/select-field";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   LockIcon,
@@ -160,10 +161,15 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
             </div>
             <div className="space-y-1">
               <Label className="text-xs" htmlFor="work-break">Unpaid break</Label>
-              <select id="work-break" className="h-9 w-full rounded-md border bg-background px-3 text-sm" value={breakMinutes} onChange={(event) => setBreakMinutes(Number(event.target.value))}>
-                <option value={30}>30 minutes</option>
-                <option value={60}>1 hour</option>
-              </select>
+              <SelectField
+                value={String(breakMinutes)}
+                onChange={(value) => setBreakMinutes(Number(value))}
+                triggerId="work-break"
+                options={[
+                  { id: "30", textValue: "30 minutes", content: "30 minutes" },
+                  { id: "60", textValue: "1 hour", content: "1 hour" },
+                ]}
+              />
             </div>
             <Button size="sm" disabled={saveMutation.isPending || getRegularShiftHours({ shiftStart, shiftEnd, breakMinutes }) <= 0} onClick={() => saveMutation.mutate()}>
               {saveMutation.isPending ? "Saving…" : "Save schedule"}
@@ -392,12 +398,12 @@ function AttendanceCellEditor({
       {entryMode === "HOURS" ? (
         <label className="block text-[9px] text-muted">
           Hours worked, excluding lunch
-          <input type="number" min="0" max="24" step="0.25" value={hours} onChange={(event) => setHours(event.target.value)} className="mt-0.5 h-7 w-full rounded border bg-background px-2 text-xs text-foreground" />
+          <Input type="number" min="0" max="24" step="0.25" value={hours} onChange={(event) => setHours(event.target.value)} className="mt-0.5 h-7 rounded" />
         </label>
       ) : (
         <div className="grid grid-cols-2 gap-1">
-          <label className="text-[9px] text-muted">Start<input aria-label="Start time" type="time" value={checkIn} onChange={(event) => setCheckIn(event.target.value)} className="mt-0.5 h-7 w-full rounded border bg-background px-1 text-[10px] text-foreground" /></label>
-          <label className="text-[9px] text-muted">End<input aria-label="End time" type="time" value={checkOut} onChange={(event) => setCheckOut(event.target.value)} className="mt-0.5 h-7 w-full rounded border bg-background px-1 text-[10px] text-foreground" /></label>
+          <label className="text-[9px] text-muted">Start<Input aria-label="Start time" type="time" value={checkIn} onChange={(event) => setCheckIn(event.target.value)} className="mt-0.5 h-7 rounded px-1 text-[10px]" /></label>
+          <label className="text-[9px] text-muted">End<Input aria-label="End time" type="time" value={checkOut} onChange={(event) => setCheckOut(event.target.value)} className="mt-0.5 h-7 rounded px-1 text-[10px]" /></label>
         </div>
       )}
       <p className="text-[9px] font-medium text-foreground">
@@ -407,7 +413,7 @@ function AttendanceCellEditor({
           ? "0 hours clears this attendance entry"
           : `${regular.toFixed(regular % 1 ? 1 : 0)}h regular · ${overtime.toFixed(overtime % 1 ? 1 : 0)}h OT`}
       </p>
-      <input aria-label="Attendance note" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Note (optional)" className="h-7 w-full rounded border bg-background px-2 text-[10px]" />
+      <Input aria-label="Attendance note" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Note (optional)" className="h-7 rounded text-[10px]" />
       <div className="flex justify-end gap-1">
         <button type="button" onClick={onCancel} className="rounded px-2 py-1 text-[10px] text-muted">Cancel</button>
         <button type="button" disabled={!canSave || saving} onClick={save} className="rounded bg-accent px-2 py-1 text-[10px] text-accent-foreground disabled:opacity-50">{saving ? "Saving…" : "Save"}</button>

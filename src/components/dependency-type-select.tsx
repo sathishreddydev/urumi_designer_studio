@@ -123,7 +123,8 @@ export function DependencyTypeSelect({
       isRequired={required}
       isDisabled={disabled}
       onChange={(newValue) => handleSelectChange(String(newValue))}
-      className="w-full bg-background"
+      className="w-full"
+      variant="secondary"
     >
       <Select.Trigger className="h-8 text-xs w-full">
         <Select.Value />

@@ -761,6 +761,7 @@ export default function OutfitDetailPage() {
                         name="notes"
                         placeholder="Notes"
                         className="flex-1 h-9 rounded-lg"
+                        variant="secondary"
                       />
                       <LoadingButton
                         size="sm"
@@ -1669,9 +1670,9 @@ function AssignMasterSelect({
 
   return (
     <SelectField
+      variant="secondary"
       value={currentMasterId || "none"}
       onChange={(key) => onAssign(key === "none" ? "" : key)}
-      className="bg-background"
       size="compact"
       placeholder="Select Master"
       options={[

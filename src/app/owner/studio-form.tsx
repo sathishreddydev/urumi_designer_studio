@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OwnerSessionExpiryWarning } from "./session-expiry-warning";
 import {
@@ -372,18 +374,16 @@ export function StudioForm({ studioId }: StudioFormProps) {
 
             {editing && (
               <>
-                <label className="flex cursor-pointer items-center gap-2 rounded-lg border bg-surface-secondary/30 px-4 py-3 text-sm transition-colors hover:bg-surface-secondary/50">
-                  <input
-                    type="checkbox"
-                    className="h-4 w-4 accent-accent"
+                <Checkbox
+                  className="flex cursor-pointer items-center gap-2 rounded-lg border bg-surface-secondary/30 px-4 py-3 text-sm transition-colors hover:bg-surface-secondary/50"
                     checked={studio.active}
-                    onChange={(e) => setStudio((s) => ({ ...s, active: e.target.checked }))}
-                  />
+                    onCheckedChange={(checked) => setStudio((s) => ({ ...s, active: checked }))}
+                >
                   <span className="font-medium">Studio is active</span>
                   <span className="ml-auto text-xs text-muted">
                     {studio.active ? "Visible to users" : "Hidden from users"}
                   </span>
-                </label>
+                </Checkbox>
 
               </>
             )}
@@ -393,10 +393,10 @@ export function StudioForm({ studioId }: StudioFormProps) {
                 <CalendarClock className="h-3 w-3" /> Auto-deactivate on
               </Label>
               <div className="flex items-center gap-2">
-                <input
+                <Input
                   id="deactivateAt"
                   type="date"
-                  className="h-10 flex-1 rounded-md border border-border bg-background px-3 text-sm outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                  className="h-10 flex-1"
                   value={
                     studio.deactivateAt
                       ? formatLocalDateInput(new Date(studio.deactivateAt))
@@ -440,7 +440,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
               <Label htmlFor="notes" className="text-xs font-medium uppercase tracking-wide text-muted">
                 Internal notes
               </Label>
-              <textarea
+              <Textarea
                 id="notes"
                 name="notes"
                 maxLength={5000}
@@ -448,7 +448,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
                 placeholder="Trial expiry, client contact, payment reminders…"
                 value={studio.notes}
                 onChange={(e) => setStudio((s) => ({ ...s, notes: e.target.value }))}
-                className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="w-full"
               />
               <p className="text-xs text-muted">Visible only in the owner panel.</p>
             </div>
@@ -551,20 +551,18 @@ export function StudioForm({ studioId }: StudioFormProps) {
             </div>
 
             {editing && studio.faviconUrl && (
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border bg-surface-secondary/30 px-4 py-3 text-sm transition-colors hover:bg-surface-secondary/50">
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-accent"
+              <Checkbox
+                className="flex cursor-pointer items-center gap-2 rounded-lg border bg-surface-secondary/30 px-4 py-3 text-sm transition-colors hover:bg-surface-secondary/50"
                   checked={useLogoAsFavicon}
                   disabled={saving}
-                  onChange={(e) => {
-                    setUseLogoAsFavicon(e.target.checked);
-                    if (e.target.checked) { setFaviconFile(null); setFaviconError(""); if (faviconInputRef.current) faviconInputRef.current.value = ""; }
+                  onCheckedChange={(checked) => {
+                    setUseLogoAsFavicon(checked);
+                    if (checked) { setFaviconFile(null); setFaviconError(""); if (faviconInputRef.current) faviconInputRef.current.value = ""; }
                   }}
-                />
+              >
                 <span className="font-medium">Use logo as favicon</span>
                 <span className="ml-auto text-xs text-muted">Replaces the saved favicon</span>
-              </label>
+              </Checkbox>
             )}
           </CardContent>
         </Card>

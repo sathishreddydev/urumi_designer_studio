@@ -2,6 +2,7 @@
 
 import React from "react";
 import { Search, Filter, Shirt, ShoppingBag, Clock, CheckCircle2, Ruler } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { SelectField } from "@/components/ui/select-field";
 import { ProfileMeasurements } from "@/components/portal/profile-measurements";
 import { StatCard, DesktopOrderCard } from "@/components/portal/desktop-order-card";
@@ -129,11 +130,11 @@ export function DesktopPortal({
           {/* Search & Filter */}
           <div className="flex items-center gap-2 rounded-xl border bg-surface px-3 py-2 shadow-sm">
             <Search className="h-4 w-4 text-muted shrink-0" />
-            <input
+            <Input
               placeholder="Search outfits by name or type..."
               value={searchQuery}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-              className="flex-1 min-w-0 bg-transparent text-sm outline-none placeholder:text-muted"
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1 min-w-0 border-0 bg-transparent text-sm shadow-none placeholder:text-muted focus-visible:ring-0"
             />
             <div className="h-5 w-px bg-border shrink-0" />
             <SelectField
