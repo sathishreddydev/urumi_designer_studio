@@ -24,12 +24,7 @@ import {
   WHATSAPP_NOTIFICATIONS_ENABLED,
   type WhatsAppNotificationPrompt,
 } from "@/components/whatsapp-notification-dialog";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
+import { Accordion } from "@heroui/react";
 import { ImageViewer } from "@/components/image-viewer";
 import { compressImage } from "@/lib/compress-image";
 import { SelectField } from "@/components/ui/select-field";
@@ -582,22 +577,25 @@ export default function OutfitDetailPage() {
         {/* LEFT COLUMN: Metadata & Measurements */}
         <div className="lg:col-span-7 space-y-4 order-2 lg:order-1 min-w-0">
           <Accordion
-            type="multiple"
-            defaultValue={
-              role === "MASTER"
-                ? ["references", "dependencies"]
-                : outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0
-                  ? ["references", "dependencies", "design", "completion"]
-                  : ["references", "dependencies", "design"]
+            allowsMultipleExpanded
+            defaultExpandedKeys={
+              new Set(
+                role === "MASTER"
+                  ? ["references", "dependencies"]
+                  : outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0
+                    ? ["references", "dependencies", "design", "completion"]
+                    : ["references", "dependencies", "design"],
+              )
             }
             className="w-full space-y-4"
           >
             {/* References Section */}
-            <AccordionItem
-              value="references"
+            <Accordion.Item
+              id="references"
               className="border rounded-lg bg-surface px-3 sm:px-4"
             >
-              <AccordionTrigger className="hover:no-underline py-2">
+              <Accordion.Heading>
+              <Accordion.Trigger className="hover:no-underline py-2">
                 <div className="flex items-center gap-2 text-sm font-semibold">
                   <ImageIcon className="h-4 w-4 text-accent shrink-0" />
                   {role === "MASTER"
@@ -612,8 +610,10 @@ export default function OutfitDetailPage() {
                     }
                   </Badge>
                 </div>
-              </AccordionTrigger>
-              <AccordionContent className="pt-2 pb-4 space-y-6">
+              </Accordion.Trigger>
+              </Accordion.Heading>
+              <Accordion.Panel>
+              <Accordion.Body className="pt-2 pb-4 space-y-6">
                 {role === "MASTER" ? (
                   // MASTER view — read-only, shows only LOCKED references (already filtered by API)
                   <>
@@ -721,16 +721,18 @@ export default function OutfitDetailPage() {
                     )}
                   </>
                 )}
-              </AccordionContent>
-            </AccordionItem>
+              </Accordion.Body>
+              </Accordion.Panel>
+            </Accordion.Item>
 
             {/* Dependencies Section */}
             {can("read", "dependency") && (
-              <AccordionItem
-                value="dependencies"
+              <Accordion.Item
+                id="dependencies"
                 className="border rounded-lg bg-surface px-3 sm:px-4"
               >
-                <AccordionTrigger className="hover:no-underline py-2">
+                <Accordion.Heading>
+                <Accordion.Trigger className="hover:no-underline py-2">
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <Layers className="h-4 w-4 text-accent shrink-0" />
                     Material Dependencies
@@ -738,8 +740,10 @@ export default function OutfitDetailPage() {
                       {(outfit.dependencies || []).length}
                     </Badge>
                   </div>
-                </AccordionTrigger>
-                <AccordionContent className="pt-2 pb-4 space-y-4">
+                </Accordion.Trigger>
+                </Accordion.Heading>
+                <Accordion.Panel>
+                <Accordion.Body className="pt-2 pb-4 space-y-4">
                   {!isLocked && can("create", "dependency") && (
                     <form
                       onSubmit={(e) => {
@@ -855,23 +859,27 @@ export default function OutfitDetailPage() {
                       ))}
                     </div>
                   )}
-                </AccordionContent>
-              </AccordionItem>
+                </Accordion.Body>
+                </Accordion.Panel>
+              </Accordion.Item>
             )}
 
             {/* Design & Fitting Notes */}
             {(can("update", "outfit") || role === "MASTER") && (
-              <AccordionItem
-                value="design"
+              <Accordion.Item
+                id="design"
                 className="border rounded-lg bg-surface px-3 sm:px-4"
               >
-                <AccordionTrigger className="hover:no-underline py-3">
+                <Accordion.Heading>
+                <Accordion.Trigger className="hover:no-underline py-3">
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <FileText className="h-4 w-4 text-accent shrink-0" />
                     Design & Fitting Instructions
                   </div>
-                </AccordionTrigger>
-                <AccordionContent className="pt-2 pb-4">
+                </Accordion.Trigger>
+                </Accordion.Heading>
+                <Accordion.Panel>
+                <Accordion.Body className="pt-2 pb-4">
                   <DesignNotesSection
                     outfit={outfit}
                     updateMutation={updateMutation}
@@ -880,22 +888,26 @@ export default function OutfitDetailPage() {
                     voiceNotes={voiceNotes}
                     onVoiceNotesChange={(updated) => setVoiceNotes(updated)}
                   />
-                </AccordionContent>
-              </AccordionItem>
+                </Accordion.Body>
+                </Accordion.Panel>
+              </Accordion.Item>
             )}
 
             {/* Timeline & Production History */}
-            <AccordionItem
-              value="timeline"
+            <Accordion.Item
+              id="timeline"
               className="border rounded-lg bg-surface px-3 sm:px-4"
             >
-              <AccordionTrigger className="hover:no-underline py-3">
+              <Accordion.Heading>
+              <Accordion.Trigger className="hover:no-underline py-3">
                 <div className="flex items-center gap-2 text-sm font-semibold">
                   <History className="h-4 w-4 text-accent shrink-0" />
                   Production Timeline
                 </div>
-              </AccordionTrigger>
-              <AccordionContent className="pt-2 pb-4">
+              </Accordion.Trigger>
+              </Accordion.Heading>
+              <Accordion.Panel>
+              <Accordion.Body className="pt-2 pb-4">
                 {(outfit.productionLogs || []).length === 0 ? (
                   <div className="py-6 text-center text-sm text-muted border rounded-lg">
                     No activity recorded yet
@@ -923,16 +935,18 @@ export default function OutfitDetailPage() {
                     ))}
                   </div>
                 )}
-              </AccordionContent>
-            </AccordionItem>
+              </Accordion.Body>
+              </Accordion.Panel>
+            </Accordion.Item>
 
             {/* Completion Photos — visible once production is complete */}
             {(completionRefs.length > 0 || canUploadCompletion) && (
-              <AccordionItem
-                value="completion"
+              <Accordion.Item
+                id="completion"
                 className={`border rounded-lg bg-surface px-3 sm:px-4 ${outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0 ? "border-amber-400" : ""}`}
               >
-                <AccordionTrigger className="hover:no-underline py-3">
+                <Accordion.Heading>
+                <Accordion.Trigger className="hover:no-underline py-3">
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <Camera className="h-4 w-4 text-accent shrink-0" />
                     Completion Photos
@@ -945,8 +959,10 @@ export default function OutfitDetailPage() {
                       </span>
                     )}
                   </div>
-                </AccordionTrigger>
-                <AccordionContent className="pt-2 pb-4">
+                </Accordion.Trigger>
+                </Accordion.Heading>
+                <Accordion.Panel>
+                <Accordion.Body className="pt-2 pb-4">
                   <CompletionPhotosSection
                     references={completionRefs}
                     canUpload={canUploadCompletion}
@@ -959,8 +975,9 @@ export default function OutfitDetailPage() {
                     }
                     onDelete={(refId) => deleteRefMutation.mutate(refId)}
                   />
-                </AccordionContent>
-              </AccordionItem>
+                </Accordion.Body>
+                </Accordion.Panel>
+              </Accordion.Item>
             )}
           </Accordion>
         </div>
@@ -1172,16 +1189,15 @@ export default function OutfitDetailPage() {
 
           {/* Customer Material — accordion */}
           <Accordion
-            type="single"
-            collapsible
-            defaultValue="material"
+            defaultExpandedKeys={new Set(["material"])}
             className="w-full"
           >
-            <AccordionItem
-              value="material"
+            <Accordion.Item
+              id="material"
               className="rounded-lg border bg-surface px-4"
             >
-              <AccordionTrigger className="hover:no-underline py-3">
+              <Accordion.Heading>
+              <Accordion.Trigger className="hover:no-underline py-3">
                 <div className="flex items-center gap-2 text-sm font-semibold">
                   <ImageIcon className="h-4 w-4 text-accent shrink-0" />
                   Customer Material
@@ -1191,8 +1207,10 @@ export default function OutfitDetailPage() {
                     </Badge>
                   )}
                 </div>
-              </AccordionTrigger>
-              <AccordionContent className="pb-4">
+              </Accordion.Trigger>
+              </Accordion.Heading>
+              <Accordion.Panel>
+              <Accordion.Body className="pb-4">
                 <CustomerMaterialSection
                   references={fabricRefs}
                   canUpload={canManageCustomerMaterial}
@@ -1202,8 +1220,9 @@ export default function OutfitDetailPage() {
                   }
                   onDelete={(refId) => deleteRefMutation.mutate(refId)}
                 />
-              </AccordionContent>
-            </AccordionItem>
+              </Accordion.Body>
+              </Accordion.Panel>
+            </Accordion.Item>
           </Accordion>
         </div>
       </div>
@@ -2123,7 +2142,8 @@ function NoteField({
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             rows={3}
-            className="resize-none text-sm px-3 py-2 bg-background"
+            className="resize-none text-sm px-3 py-2"
+            variant="secondary"
           />
         </div>
       ) : readOnly ? (

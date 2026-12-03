@@ -353,6 +353,7 @@ export function OutfitMeasurements({
                 {/* Field name — editable inline in edit mode */}
                 {garmentEditable && editingFieldName === field ? (
                   <Input
+                    variant="secondary"
                     autoFocus
                     value={draftFieldName}
                     onChange={(e) => setDraftFieldName(e.target.value)}
@@ -407,6 +408,7 @@ export function OutfitMeasurements({
                 </p>
               ) : (
                 <Input
+                  variant="secondary"
                   value={value}
                   onChange={(e) => setFieldValue(field, e.target.value)}
                   placeholder="in inches"
@@ -444,6 +446,7 @@ export function OutfitMeasurements({
             onChange={(e) => setNewGarmentField(e.target.value)}
             placeholder="Custom field (e.g. Sleeve Round)"
             className="h-8 text-xs"
+            variant="secondary"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();
