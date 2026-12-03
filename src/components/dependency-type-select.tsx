@@ -139,16 +139,14 @@ export function DependencyTypeSelect({
               <ListBox.ItemIndicator />
             </ListBox.Item>
           ))}
-          <div className="border-t mt-1 pt-1">
-            <ListBox.Item
-              id={CUSTOM_SENTINEL}
-              textValue="Custom type"
-              className="text-xs text-accent"
-            >
-              + Custom type...
-              <ListBox.ItemIndicator />
-            </ListBox.Item>
-          </div>
+          <ListBox.Item
+            id={CUSTOM_SENTINEL}
+            textValue="Custom type"
+            className="text-xs text-accent border-t mt-1 pt-1"
+          >
+            + Custom type...
+            <ListBox.ItemIndicator />
+          </ListBox.Item>
         </ListBox>
       </Select.Popover>
     </Select>

@@ -176,7 +176,13 @@ export function PhoneInput({
                 </ListBox.Item>
               ))}
               {popularCountries.length > 0 && otherCountries.length > 0 && (
-                <div className="border-t my-1" />
+                <ListBox.Item
+                  id="__separator__"
+                  textValue=""
+                  isDisabled
+                  className="border-t my-1 p-0 h-0 min-h-0"
+                  aria-hidden="true"
+                />
               )}
               {/* Other Countries */}
               {otherCountries.map((country) => (
