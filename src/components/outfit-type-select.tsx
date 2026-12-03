@@ -167,11 +167,12 @@ export function OutfitTypeSelect({
 
         <ListBox>
           {/* Groups */}
-          {OUTFIT_TYPE_GROUPS.map((group) => {
+          {OUTFIT_TYPE_GROUPS.filter((group) =>
+            group.types.some((t) => t.toLowerCase().includes(normalizedSearch))
+          ).map((group) => {
             const matching = group.types.filter((t) =>
               t.toLowerCase().includes(normalizedSearch),
             );
-            if (!matching.length) return null;
             return (
               <ListBox.Section
                 key={group.label}

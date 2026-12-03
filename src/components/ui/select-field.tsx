@@ -81,8 +81,7 @@ export function SelectField({
         <HeroSelect.Indicator />
       </HeroSelect.Trigger>
       <HeroSelect.Popover placement={placement} offset={4}>
-        <ListBox>
-          {emptyContent}
+        <ListBox renderEmptyState={() => emptyContent ?? null}>
           {options.map((option) => (
             <ListBox.Item
               key={option.id}

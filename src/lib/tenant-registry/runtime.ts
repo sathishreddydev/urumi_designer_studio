@@ -32,47 +32,45 @@ export class InactiveStudioError extends TenantResolutionError {
   }
 }
 
-/**
- * In local development, bypass the master DB lookup entirely.
- * Set these in .env.local to use them directly:
- *   DATABASE_URL      – the tenant Neon (or local) postgres URL
- *   CLOUDINARY_URL    – cloudinary://key:secret@cloud_name  (optional; uploads are skipped if absent)
- *   LOCAL_STUDIO_NAME – display name shown in the UI  (default: "Local Studio")
+/*
+ * LOCAL DEV SHORTCUT — uncomment to bypass the master DB lookup entirely.
+ * Uses DATABASE_URL, CLOUDINARY_URL, and LOCAL_STUDIO_NAME from .env.local.
+ *
+ * function resolveLocalTenantContext(): TenantContext | null {
+ *   if (process.env.NODE_ENV !== "development") return null;
+ *   const databaseUrl = process.env.DATABASE_URL;
+ *   if (!databaseUrl) return null;
+ *
+ *   const cloudinaryRaw = process.env.CLOUDINARY_URL ?? "cloudinary://local:local@local";
+ *   let cloudinary: TenantContext["cloudinary"];
+ *   try {
+ *     const url = new URL(normalizeCloudinaryUrl(cloudinaryRaw));
+ *     cloudinary = {
+ *       cloudName: url.hostname,
+ *       apiKey: decodeURIComponent(url.username),
+ *       apiSecret: decodeURIComponent(url.password),
+ *     };
+ *   } catch {
+ *     cloudinary = { cloudName: "local", apiKey: "local", apiSecret: "local" };
+ *   }
+ *
+ *   const tenantDbUrl = normalizePostgresUrl(databaseUrl);
+ *   return {
+ *     id: "local",
+ *     name: process.env.LOCAL_STUDIO_NAME ?? "Local Studio",
+ *     domain: "localhost",
+ *     logoUrl: "",
+ *     deactivateAt: null,
+ *     db: getTenantDatabase("local", tenantDbUrl),
+ *     cloudinary,
+ *   };
+ * }
  */
-function resolveLocalTenantContext(): TenantContext | null {
-  if (process.env.NODE_ENV !== "development") return null;
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) return null;
-
-  const cloudinaryRaw = process.env.CLOUDINARY_URL ?? "cloudinary://local:local@local";
-  let cloudinary: TenantContext["cloudinary"];
-  try {
-    const url = new URL(normalizeCloudinaryUrl(cloudinaryRaw));
-    cloudinary = {
-      cloudName: url.hostname,
-      apiKey: decodeURIComponent(url.username),
-      apiSecret: decodeURIComponent(url.password),
-    };
-  } catch {
-    cloudinary = { cloudName: "local", apiKey: "local", apiSecret: "local" };
-  }
-
-  const tenantDbUrl = normalizePostgresUrl(databaseUrl);
-  return {
-    id: "local",
-    name: process.env.LOCAL_STUDIO_NAME ?? "Local Studio",
-    domain: "localhost",
-    logoUrl: "",
-    deactivateAt: null,
-    db: getTenantDatabase("local", tenantDbUrl),
-    cloudinary,
-  };
-}
 
 async function resolveTenantContext(host: string | null): Promise<TenantContext> {
   // ── local dev shortcut ──────────────────────────────────────────────────
-  const localCtx = resolveLocalTenantContext();
-  if (localCtx) return localCtx;
+  // const localCtx = resolveLocalTenantContext();
+  // if (localCtx) return localCtx;
   // ────────────────────────────────────────────────────────────────────────
 
   if (!host) {

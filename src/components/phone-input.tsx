@@ -11,7 +11,7 @@ import examples from "libphonenumber-js/mobile/examples";
 import countries from "i18n-iso-countries";
 import enLocale from "i18n-iso-countries/langs/en.json";
 import { Input } from "@/components/ui/input";
-import { ListBox, Select } from "@heroui/react";
+import { Header, ListBox, Select } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
 // Register the locale for country names
@@ -168,29 +168,26 @@ export function PhoneInput({
           </Select.Trigger>
           <Select.Popover placement="bottom start" offset={4}>
             <ListBox>
-              {/* Popular Countries */}
-              {popularCountries.map((country) => (
-                <ListBox.Item key={country} id={country} textValue={`${country} ${getCountryCode(country)} - ${getCountryName(country)}`}>
-                  {country} {getCountryCode(country)} - {getCountryName(country)}
-                  <ListBox.ItemIndicator />
-                </ListBox.Item>
-              ))}
-              {popularCountries.length > 0 && otherCountries.length > 0 && (
-                <ListBox.Item
-                  id="__separator__"
-                  textValue=""
-                  isDisabled
-                  className="border-t my-1 p-0 h-0 min-h-0"
-                  aria-hidden="true"
-                />
+              {popularCountries.length > 0 && (
+                <ListBox.Section id="section-popular" className="[&+*]:border-t">
+                  {popularCountries.map((country) => (
+                    <ListBox.Item key={country} id={country} textValue={`${country} ${getCountryCode(country)} - ${getCountryName(country)}`}>
+                      {country} {getCountryCode(country)} - {getCountryName(country)}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox.Section>
               )}
-              {/* Other Countries */}
-              {otherCountries.map((country) => (
-                <ListBox.Item key={country} id={country} textValue={`${country} ${getCountryCode(country)} - ${getCountryName(country)}`}>
-                  {country} {getCountryCode(country)} - {getCountryName(country)}
-                  <ListBox.ItemIndicator />
-                </ListBox.Item>
-              ))}
+              {otherCountries.length > 0 && (
+                <ListBox.Section id="section-other">
+                  {otherCountries.map((country) => (
+                    <ListBox.Item key={country} id={country} textValue={`${country} ${getCountryCode(country)} - ${getCountryName(country)}`}>
+                      {country} {getCountryCode(country)} - {getCountryName(country)}
+                      <ListBox.ItemIndicator />
+                    </ListBox.Item>
+                  ))}
+                </ListBox.Section>
+              )}
             </ListBox>
           </Select.Popover>
         </Select>
