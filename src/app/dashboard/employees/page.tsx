@@ -100,14 +100,14 @@ export default function EmployeesPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Employees</h1>
+    <div className="min-w-0 space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold sm:text-2xl">Employees</h1>
           <p className="text-xs text-muted">Staff · Attendance · Payroll · Advances</p>
         </div>
-        <Link href="/dashboard/employees/new">
-          <Button size="sm">
+        <Link href="/dashboard/employees/new" className="block w-full sm:w-auto">
+          <Button size="sm" className="w-full sm:w-auto">
             <Plus className="h-4 w-4 mr-1" /> Add Employee
           </Button>
         </Link>
@@ -115,7 +115,7 @@ export default function EmployeesPage() {
 
       <Tabs
         ariaLabel="Employee management"
-        className="w-full"
+        className="w-full min-w-0 [&_[data-slot=tabs-tab]]:w-auto [&_[data-slot=tabs-tab]]:shrink-0"
         selectedKey={tab}
         onSelectionChange={(key) => selectTab(key as typeof tabs[number])}
         panelClassName="mt-4"

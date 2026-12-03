@@ -105,15 +105,15 @@ export function AdvancesTab() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <p className="text-sm text-muted">
             {filteredStats.filter((s) => s.outstanding > 0).length} employees with outstanding advances
           </p>
         </div>
-        <Button size="sm" onClick={() => setIssueDialogOpen(true)}>
+        <Button size="sm" className="w-full sm:w-auto" onClick={() => setIssueDialogOpen(true)}>
           <Plus className="h-4 w-4 mr-1" /> Issue Advance
         </Button>
       </div>
@@ -228,19 +228,19 @@ function EmployeeAdvanceAccordion({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-2 text-left"
+        className="flex w-full min-w-0 items-center justify-between gap-2 px-2 py-2 text-left"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100">
             <DollarSign className="h-4 w-4 text-orange-600" />
           </div>
-          <div>
-            <p className="font-semibold text-sm leading-tight">{emp.name}</p>
-            <p className="text-xs text-muted">{emp.jobRole}</p>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold leading-tight">{emp.name}</p>
+            <p className="truncate text-xs text-muted">{emp.jobRole}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {outstanding > 0 ? (
             <div className="text-right">
               <p className="text-sm font-bold text-orange-600">
@@ -262,9 +262,9 @@ function EmployeeAdvanceAccordion({
 
       {/* Accordion body */}
       {open && (
-        <CardContent className="pt-0 pb-4 space-y-3 border-t">
+        <CardContent className="min-w-0 pt-0 pb-4 space-y-3 border-t">
           {/* Stats row */}
-          <div className="flex gap-4 text-xs text-muted pt-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-3 text-xs text-muted">
             <span>Issued: ₹{totalIssued.toLocaleString("en-IN")}</span>
             <span>Recovered: ₹{totalRecovered.toLocaleString("en-IN")}</span>
             <span>{advances.length} advance{advances.length !== 1 ? "s" : ""}</span>
@@ -288,12 +288,12 @@ function EmployeeAdvanceAccordion({
               return (
                 <div
                   key={adv.id}
-                  className={`flex items-center justify-between rounded-md border px-3 py-2 text-xs ${
+                  className={`flex min-w-0 flex-col gap-2 rounded-md border px-3 py-2 text-xs sm:flex-row sm:items-center sm:justify-between ${
                     isRecovered ? "bg-surface-secondary/30 opacity-60" : "bg-background"
                   }`}
                 >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium">
                         ₹{Number(adv.amount).toLocaleString("en-IN")}
                       </span>
@@ -312,7 +312,7 @@ function EmployeeAdvanceAccordion({
                       )}
                     </div>
                     {adv.reason && (
-                      <p className="text-muted mt-0.5">{adv.reason}</p>
+                      <p className="mt-0.5 break-words text-muted">{adv.reason}</p>
                     )}
                     <p className="text-muted mt-0.5">
                       Issued {new Date(adv.issuedAt).toLocaleDateString("en-IN", {
@@ -321,8 +321,8 @@ function EmployeeAdvanceAccordion({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <div className="text-right">
+                  <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-end">
+                    <div className="min-w-0 text-left sm:text-right">
                     {!isRecovered && (
                       <>
                         <p className="font-medium text-orange-600">
@@ -492,7 +492,7 @@ function IssueAdvanceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Issue Advance</DialogTitle>
           <DialogDescription>
@@ -703,7 +703,7 @@ export function PaymentConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>Confirm Salary Payment</DialogTitle>
           <DialogDescription>{employee.name} — {employee.jobRole}</DialogDescription>

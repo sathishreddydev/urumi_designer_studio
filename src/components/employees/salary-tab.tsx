@@ -148,7 +148,7 @@ export function SalaryTab() {
         sum + (p.paidThisPeriod ? 0 : p.calculation.netPayable), 0);
 
     return (
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
 
             {/* ── Period selector ── */}
             <PeriodNavigator
@@ -162,7 +162,7 @@ export function SalaryTab() {
 
             {/* ── Salary totals ── */}
             {!isLoading && payroll.length > 0 && (
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <div className="rounded-lg border bg-surface px-3 py-2">
                         <p className="text-[10px] uppercase tracking-wide text-muted">Total Salary</p>
                         <p className="text-base font-bold">₹{totalToPay.toLocaleString("en-IN")}</p>
@@ -227,7 +227,7 @@ export function SalaryTab() {
                                     {/* ── Top row: name + badges + net pay ── */}
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-2 flex-wrap">
+                                            <div className="flex min-w-0 flex-wrap items-center gap-2">
                                                 <Link href={`/dashboard/employees/${emp.id}`}
                                                     className="font-semibold hover:text-accent transition-colors">
                                                     {emp.name}
@@ -241,12 +241,12 @@ export function SalaryTab() {
                                                     </Badge>
                                                 )}
                                             </div>
-                                            <p className="text-xs text-muted mt-0.5">{emp.jobRole}</p>
+                                            <p className="truncate text-xs text-muted mt-0.5">{emp.jobRole}</p>
                                         </div>
 
                                         {/* Net pay — prominent */}
-                                        <div className="text-right shrink-0">
-                                            <p className="text-lg font-bold leading-none">
+                                        <div className="max-w-[45%] shrink-0 text-right sm:max-w-none">
+                                            <p className="whitespace-nowrap text-base font-bold leading-none sm:text-lg">
                                                 ₹{isPaid
                                                     ? Number(paidThisPeriod.netAmount).toLocaleString("en-IN")
                                                     : calculation.netPayable.toLocaleString("en-IN")}
@@ -302,12 +302,12 @@ export function SalaryTab() {
 
                                     {/* ── Payment row (only if not paid) ── */}
                                     {!isPaid && (
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
                                             <SelectField
                                                 variant="secondary"
                                                 value={getMethod(emp.id)}
                                                 onChange={(key) => setMethods((prev: Record<string, string>) => ({ ...prev, [emp.id]: key }))}
-                                                className="w-24 shrink-0"
+                                                className="w-full shrink-0 sm:w-24"
                                                 size="compact"
                                                 triggerClassName="h-7"
                                                 options={[
@@ -321,13 +321,14 @@ export function SalaryTab() {
                                                 variant="secondary"
                                                 placeholder="Note (optional)"
                                                 value={getNote(emp.id)}
+                                                className="w-full min-w-0 sm:flex-1"
                                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                                                     setNotes((prev: Record<string, string>) => ({ ...prev, [emp.id]: e.target.value }))
                                                 }
                                             />
                                             <Button
                                                 size="sm"
-                                                className="h-7 shrink-0"
+                                                className="h-8 w-full shrink-0 whitespace-normal sm:h-7 sm:w-auto"
                                                 disabled={
                                                     saveMutation.isPending ||
                                                     calculation.netPayable <= 0 ||

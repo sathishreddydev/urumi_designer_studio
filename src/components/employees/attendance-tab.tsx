@@ -824,7 +824,7 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
           : "Only admins can edit attendance";
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
 
       {/* ── Toolbar ── */}
       <PeriodNavigator
@@ -853,7 +853,7 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
         rows={tableRows}
         getRowKey={(employee) => employee.id}
         tableClassName="w-full border-collapse text-sm"
-        scrollClassName="overflow-x-auto"
+        scrollClassName="w-full min-w-0 max-w-full overflow-x-auto"
         rowClassName={(_employee, index) =>
           `border-b last:border-b-0 ${index % 2 === 0 ? "bg-background" : "bg-surface-secondary/20"}`
         }

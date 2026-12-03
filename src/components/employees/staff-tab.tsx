@@ -63,7 +63,7 @@ export function StaffTab() {
   }, [page, totalPages]);
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <SearchInput
         placeholder="Search by name, phone or role…"
         value={search}
@@ -103,7 +103,7 @@ export function StaffTab() {
               className={`transition-colors ${!emp.active ? "opacity-60" : ""}`}
             >
               <CardContent>
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10">
                     <Briefcase className="h-5 w-5 text-accent" />
                   </div>
@@ -117,7 +117,7 @@ export function StaffTab() {
                       </Badge>
                       {!emp.active && <Badge variant="outline" className="text-xs">Inactive</Badge>}
                     </div>
-                    <p className="text-xs text-muted">{emp.jobRole}</p>
+                    <p className="truncate text-xs text-muted">{emp.jobRole}</p>
                   </Link>
 
                   {/* Salary */}
@@ -151,8 +151,8 @@ export function StaffTab() {
                   </div>
                 </div>
 
-                <div className="mt-2 ml-[52px] flex flex-wrap gap-4 text-xs text-muted">
-                  {emp.phone && <span className="flex items-center gap-1"><Phone className="h-3 w-3" />{emp.phone}</span>}
+                <div className="mt-2 ml-[52px] flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
+                  {emp.phone && <span className="flex min-w-0 items-center gap-1"><Phone className="h-3 w-3 shrink-0" /><span className="truncate">{emp.phone}</span></span>}
                 </div>
               </CardContent>
             </Card>
