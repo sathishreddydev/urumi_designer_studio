@@ -146,10 +146,10 @@ function AppointmentCard({
         </div>
 
         {/* Date row */}
-        <div className="flex items-center justify-between gap-2 ml-5">
-          <div className="flex items-center gap-1.5">
+        <div className="ml-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-1.5">
             <Clock className="h-3 w-3 text-muted shrink-0" />
-            <span className={`text-xs ${dateColor(date)}`}>
+            <span className={`min-w-0 text-xs ${dateColor(date)}`}>
               {date ? dateLabel(date) : (
                 <span className="text-muted italic text-[11px]">No {dateLabelText} set</span>
               )}
@@ -158,7 +158,7 @@ function AppointmentCard({
               <AlertTriangle className="h-3 w-3 text-red-500" />
             )}
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 self-end sm:self-auto">
             <SetDateButton
               outfitId={outfit.id}
               currentDate={date}
@@ -213,9 +213,9 @@ export default function AppointmentsPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="min-w-0 space-y-4">
       <div>
-        <h1 className="text-2xl font-bold">Appointments</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Appointments</h1>
         <p className="text-xs text-muted">
           Schedule trials and deliveries · {trialsCount + deliveriesCount} pending
         </p>
@@ -223,6 +223,7 @@ export default function AppointmentsPage() {
 
       <Tabs
         ariaLabel="Appointments"
+        className="w-full min-w-0 [&_[data-slot=tabs-tab]]:w-auto [&_[data-slot=tabs-tab]]:shrink-0"
         defaultSelectedKey="trials"
         tabs={[
           {
@@ -249,8 +250,8 @@ export default function AppointmentsPage() {
             ) : (
               <div className="space-y-2">
                 {trials.filter((o: any) => !o.trialDate).length > 0 && (
-                  <div className="mb-1 flex items-center gap-1 text-xs text-amber-600">
-                    <AlertTriangle className="h-3 w-3" />
+                  <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
+                    <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
                     {trials.filter((o: any) => !o.trialDate).length} trial(s) have no date set — tap "Set Trial Date" to schedule.
                   </div>
                 )}
@@ -289,8 +290,8 @@ export default function AppointmentsPage() {
             ) : (
               <div className="space-y-2">
                 {trials && deliveries.filter((o: any) => !o.deliveryDate).length > 0 && (
-                  <div className="mb-1 flex items-center gap-1 text-xs text-amber-600">
-                    <AlertTriangle className="h-3 w-3" />
+                  <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
+                    <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
                     {deliveries.filter((o: any) => !o.deliveryDate).length} outfit(s) have no delivery date.
                   </div>
                 )}

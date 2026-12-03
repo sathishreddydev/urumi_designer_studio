@@ -36,7 +36,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 
-import { formatDate, formatStatus, getStatusColor } from "@/lib/utils";
+import { formatStatus, getStatusColor } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
 import { LoadingButton } from "@/components/ui/loading-button";
 import { toast } from "@/hooks/use-toast";
@@ -72,11 +72,17 @@ function OutfitStatusUpdater({
   const queryClient = useQueryClient();
   const [whatsappPrompt, setWhatsappPrompt] = useState<WhatsAppNotificationPrompt | null>(null);
 
-  const { data: transitions } = useQuery({
+  const {
+    data: transitions,
+    isLoading: isTransitionsLoading,
+    error: transitionsError,
+  } = useQuery({
     queryKey: ["outfit-transitions", outfitId],
     queryFn: async () => {
       const res = await fetch(`/api/outfits/${outfitId}/transition`);
-      if (!res.ok) return { availableTransitions: [] };
+      if (!res.ok) {
+        throw new Error(`Failed to load status updates (${res.status})`);
+      }
       return res.json();
     },
     enabled: !disabled,
@@ -126,16 +132,27 @@ function OutfitStatusUpdater({
 
   return (
     <div className="contents">
-      {!disabled && available.length > 0 && (
-        <div className="flex items-center justify-between gap-2 rounded-md bg-surface-secondary/50 px-2 py-2">
+      {!disabled && (
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-md bg-surface-secondary/50 px-2 py-2">
           <span className="text-[11px] font-medium text-muted shrink-0">
             Update Status
           </span>
-          <OutfitTransitionButtons
-            transitions={available}
-            onTransition={(status) => transitionMutation.mutate(status)}
-            pendingStatus={transitionMutation.isPending ? (transitionMutation.variables ?? null) : null}
-          />
+          {isTransitionsLoading ? (
+            <span className="text-xs text-muted">Loading…</span>
+          ) : transitionsError ? (
+            <span className="text-xs text-danger" role="alert">
+              {transitionsError.message}
+            </span>
+          ) : available.length > 0 ? (
+            <OutfitTransitionButtons
+              transitions={available}
+              onTransition={(status) => transitionMutation.mutate(status)}
+              pendingStatus={transitionMutation.isPending ? (transitionMutation.variables ?? null) : null}
+              containerClassName="min-w-0 flex-1 flex-wrap"
+            />
+          ) : (
+            <span className="text-xs text-muted">No status updates available</span>
+          )}
         </div>
       )}
       <WhatsAppNotificationDialog
@@ -154,6 +171,16 @@ function customerPhone(customer: any) {
     return `${customer.linkedCustomer.mobile} (linked customer)`;
   }
   return "No phone";
+}
+
+function formatOrderDate(date: Date | string | null) {
+  if (!date) return "—";
+  return new Date(date).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -477,7 +504,7 @@ export default function OrderDetailPage() {
 
   const isCompleted = order.status === "Completed";
   const portalUrl = order.portalToken
-    ? `${typeof window !== "undefined" ? window.location.origin : ""}/portal/${order.portalToken}`
+    ? `/portal/${order.portalToken}`
     : null;
 
   return (
@@ -617,7 +644,7 @@ export default function OrderDetailPage() {
               {showAddOutfit && (
                 <div
                   key={outfitFormKey}
-                  className="bg-surface-secondary/40 p-4 border rounded-lg space-y-4 my-2"
+                  className="bg-surface-secondary/40 p-4 border rounded-full space-y-4 my-2"
                 >
                   <p className="text-sm font-semibold leading-5 border-b pb-2">
                     New Outfit Details
@@ -663,7 +690,7 @@ export default function OrderDetailPage() {
                 (order.outfits || []).map((outfit: any) => (
                   <div
                     key={outfit.id}
-                    className="border rounded-lg p-4 space-y-3 bg-surface hover:border-accent transition-colors"
+                    className="border rounded-full p-4 space-y-3 bg-surface hover:border-accent transition-colors"
                   >
                     {/* Card header: name left, price + status right */}
                     <div className="flex items-start justify-between gap-3">
@@ -715,18 +742,18 @@ export default function OrderDetailPage() {
                               {outfitPrice > 0 && (
                                 <div className="flex justify-between">
                                   <span className="text-muted">Outfit Price</span>
-                                  <span className="font-medium">₹{outfitPrice.toLocaleString()}</span>
+                                  <span className="font-medium">₹{outfitPrice.toLocaleString("en-IN")}</span>
                                 </div>
                               )}
                               {addOns.map((a: any) => (
                                 <div key={a.id} className="flex justify-between">
                                   <span className="text-muted">{a.name}</span>
-                                  <span className="font-medium">₹{Number(a.price).toLocaleString()}</span>
+                                  <span className="font-medium">₹{Number(a.price).toLocaleString("en-IN")}</span>
                                 </div>
                               ))}
                               <div className="flex justify-between border-t border-violet-200 pt-1.5 font-semibold dark:border-violet-800">
                                 <span>Outfit Total</span>
-                                <span>₹{total.toLocaleString()}</span>
+                                <span>₹{total.toLocaleString("en-IN")}</span>
                               </div>
                             </div>
                           )}
@@ -766,10 +793,12 @@ export default function OrderDetailPage() {
                                 content: <>{d.name}{!d.active && " (Inactive)"}</>,
                               })),
                             ]}
+                            variant="secondary"
                           />
                         </div>
                         <div className="space-y-1">
-                          <SelectField
+                          <SelectField 
+                            variant="secondary"
                             label="Assigned Master"
                             labelClassName="text-[11px] leading-4 text-muted"
                             value={outfit.masterId || "none"}
@@ -777,7 +806,6 @@ export default function OrderDetailPage() {
                               outfitId: outfit.id,
                               masterId: key === "none" ? undefined : key,
                             })}
-                            className="bg-background"
                             size="compact"
                             placeholder="Unassigned"
                             options={[
@@ -814,7 +842,7 @@ export default function OrderDetailPage() {
                   Ordered Date
                 </span>
                 <span className="text-sm font-medium">
-                  {formatDate(order.orderDate)}
+                  {formatOrderDate(order.orderDate)}
                 </span>
               </div>
               <div className="flex justify-between items-center pb-2 border-b">
@@ -822,7 +850,7 @@ export default function OrderDetailPage() {
                   Trial Date
                 </span>
                 <span className="text-sm font-medium text-amber-700">
-                  {formatDate(order.trialDate)}
+                  {formatOrderDate(order.trialDate)}
                 </span>
               </div>
               <div className="flex justify-between items-center">
@@ -830,7 +858,7 @@ export default function OrderDetailPage() {
                   Target Delivery
                 </span>
                 <span className="text-sm font-semibold text-accent">
-                  {formatDate(order.deliveryDate)}
+                  {formatOrderDate(order.deliveryDate)}
                 </span>
               </div>
 
@@ -885,9 +913,9 @@ export default function OrderDetailPage() {
                     </span>
                     <p className="font-bold text-sm">
                       {orderTotal > 0
-                        ? `₹${orderTotal.toLocaleString()}`
+                        ? `₹${orderTotal.toLocaleString("en-IN")}`
                         : Number(order.estimatedAmount) > 0
-                          ? `₹${Number(order.estimatedAmount).toLocaleString()}`
+                          ? `₹${Number(order.estimatedAmount).toLocaleString("en-IN")}`
                           : <span className="text-muted text-xs">Not set</span>
                       }
                     </p>
@@ -897,7 +925,7 @@ export default function OrderDetailPage() {
                       Paid
                     </span>
                     <p className="font-bold text-sm text-green-600">
-                      ₹{totalPaid.toLocaleString()}
+                      ₹{totalPaid.toLocaleString("en-IN")}
                     </p>
                   </div>
                   <div>
@@ -908,8 +936,8 @@ export default function OrderDetailPage() {
                       className={`font-bold text-sm ${balance > 0 ? "text-danger" : "text-green-600"}`}
                     >
                       {balance < 0
-                        ? `₹${Math.abs(balance).toLocaleString()} over`
-                        : `₹${balance.toLocaleString()}`}
+                        ? `₹${Math.abs(balance).toLocaleString("en-IN")} over`
+                        : `₹${balance.toLocaleString("en-IN")}`}
                     </p>
                   </div>
                 </div>
@@ -929,7 +957,7 @@ export default function OrderDetailPage() {
                       }
                       if (balance > 0 && amount > balance) {
                         setPaymentAmountError(
-                          `Amount exceeds total balance (₹${balance.toLocaleString()})`,
+                          `Amount exceeds total balance (₹${balance.toLocaleString("en-IN")})`,
                         );
                         return;
                       }
@@ -968,7 +996,7 @@ export default function OrderDetailPage() {
                               return {
                                 id: o.id,
                                 textValue: o.name,
-                                content: `${o.name}${total > 0 ? ` (₹${total.toLocaleString()})` : ""}`,
+                                content: `${o.name}${total > 0 ? ` (₹${total.toLocaleString("en-IN")})` : ""}`,
                               };
                             }),
                         ]}
@@ -1091,12 +1119,12 @@ export default function OrderDetailPage() {
                             )}
                           </div>
                           <span className="text-[10px] text-muted">
-                            {formatDate(p.createdAt)}
+                            {formatOrderDate(p.createdAt)}
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="font-semibold text-sm">
-                            ₹{Number(p.amount).toLocaleString()}
+                            ₹{Number(p.amount).toLocaleString("en-IN")}
                           </span>
                           {isAdminOrStoreManager && (
                             <Button

@@ -195,9 +195,9 @@ export default function StitchingMaggamPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
         <div className="h-8 w-64 animate-pulse rounded bg-surface-secondary" />
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
           {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />)}
         </div>
         <div className="h-40 animate-pulse rounded bg-surface-secondary" />
@@ -206,17 +206,17 @@ export default function StitchingMaggamPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold">Stitching &amp; Maggam</h1>
+        <h1 className="text-xl font-bold sm:text-2xl">Stitching &amp; Maggam</h1>
         <p className="text-xs text-muted">
           Track production from pattern drafting through stitching
         </p>
       </div>
 
       {/* Summary Cards */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
         <Card>
           <CardContent className="pt-3 pb-3">
             <div className="flex items-center gap-2">
@@ -268,7 +268,7 @@ export default function StitchingMaggamPage() {
           syncToUrl({ tab });
         }}
         variant="secondary"
-        className="w-full"
+        className="w-full min-w-0 [&_[data-slot=tabs-tab]]:w-auto [&_[data-slot=tabs-tab]]:shrink-0"
         tabs={visibleTabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = resolvedTab === tab.key;
@@ -294,7 +294,7 @@ export default function StitchingMaggamPage() {
         })}
       />
       {/* Search & Filter */}
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row">
     
         <SearchInput
           placeholder="Search outfit, customer, or order…"
@@ -314,7 +314,7 @@ export default function StitchingMaggamPage() {
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden min-w-0 max-w-full overflow-x-auto md:block">
             <DataTable<any>
               ariaLabel="Stitching and Maggam outfits"
               rows={filteredOutfits}
@@ -430,7 +430,7 @@ export default function StitchingMaggamPage() {
           </div>
 
           {/* Mobile Cards */}
-          <div className="md:hidden space-y-3">
+          <div className="min-w-0 space-y-3 md:hidden">
             {filteredOutfits.map((outfit: any) => {
               const transitions: OutfitTransition[] = bulkTransitions?.[outfit.id] ?? [];
               const isUrgent =
@@ -441,7 +441,7 @@ export default function StitchingMaggamPage() {
                 <Card key={outfit.id}>
                   <CardContent className="pt-3 pb-3 space-y-2">
                     {/* Name + badge */}
-                    <div className="flex items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-start justify-between gap-2">
                       <Link href={`/dashboard/outfits/${outfit.id}?from=stitching-maggam`} className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           <Shirt className="h-3.5 w-3.5 text-accent shrink-0" />
