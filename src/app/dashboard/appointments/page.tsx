@@ -223,9 +223,7 @@ export default function AppointmentsPage() {
 
       <Tabs
         ariaLabel="Appointments"
-        className="w-full"
         defaultSelectedKey="trials"
-        panelClassName="mt-4"
         tabs={[
           {
             key: "trials",

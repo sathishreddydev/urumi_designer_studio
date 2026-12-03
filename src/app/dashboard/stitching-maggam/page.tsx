@@ -28,7 +28,7 @@ import { toast } from "@/hooks/use-toast";
 import { ImageViewer } from "@/components/image-viewer";
 import { OutfitTransitionButtons, type OutfitTransition } from "@/components/outfit-transition-buttons";
 import { SearchInput } from "@/components/ui/searchInput";
-import { Tabs } from "@heroui/react";
+import { Tabs } from "@/components/ui/tabs";
 
 // Tabs shown to all roles
 const ALL_TABS = [
@@ -260,6 +260,7 @@ export default function StitchingMaggamPage() {
 
       {/* Tabs */}
       <Tabs
+        ariaLabel="Production status"
         selectedKey={resolvedTab}
         onSelectionChange={(key) => {
           const tab = String(key) as TabKey;
@@ -268,36 +269,30 @@ export default function StitchingMaggamPage() {
         }}
         variant="secondary"
         className="w-full"
-      >
-        <Tabs.ListContainer className="-mx-3 px-3 sm:-mx-4 sm:px-4 md:mx-0 md:px-0">
-          <Tabs.List
-            aria-label="Production status"
-            className="w-max min-w-full overflow-x-auto scrollbar-hide"
-          >
-            {visibleTabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = resolvedTab === tab.key;
-              const count = counts[tab.key] || 0;
-              return (
-                <Tabs.Tab key={tab.key} id={tab.key} className="shrink-0 whitespace-nowrap">
-                  <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.short}</span>
-                  {count > 0 && (
-                    <Badge
-                      variant={isActive ? "default" : "secondary"}
-                      className="min-w-[1.1rem] px-1 py-0 text-center text-[10px]"
-                    >
-                      {count}
-                    </Badge>
-                  )}
-                  <Tabs.Indicator />
-                </Tabs.Tab>
-              );
-            })}
-          </Tabs.List>
-        </Tabs.ListContainer>
-        <Tabs.Panel id={resolvedTab} className="mt-4 space-y-5">
+        tabs={visibleTabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = resolvedTab === tab.key;
+          const count = counts[tab.key] || 0;
+          return {
+            key: tab.key,
+            label: (
+              <>
+                <Icon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">{tab.label}</span>
+                <span className="sm:hidden">{tab.short}</span>
+                {count > 0 && (
+                  <Badge
+                    variant={isActive ? "default" : "secondary"}
+                    className="min-w-[1.1rem] px-1 py-0 text-center text-[10px]"
+                  >
+                    {count}
+                  </Badge>
+                )}
+              </>
+            ),
+          };
+        })}
+      />
       {/* Search & Filter */}
       <div className="flex flex-col gap-2 sm:flex-row">
     
@@ -524,8 +519,6 @@ export default function StitchingMaggamPage() {
         open={viewerOpen}
         onClose={() => setViewerOpen(false)}
       />
-        </Tabs.Panel>
-      </Tabs>
     </div>
   );
 }

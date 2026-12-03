@@ -64,7 +64,7 @@ export function Tabs({
                 {tab.label}
               </span>
 
-              <HeroTabs.Indicator className="rounded-lg bg-white shadow-sm" />
+              <HeroTabs.Indicator />
             </HeroTabs.Tab>
           ))}
         </HeroTabs.List>
