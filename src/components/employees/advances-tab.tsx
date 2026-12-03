@@ -228,7 +228,7 @@ function EmployeeAdvanceAccordion({
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3 text-left"
+        className="w-full flex items-center justify-between px-2 text-left"
       >
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100">
@@ -537,6 +537,7 @@ function IssueAdvanceDialog({
           <div className="space-y-2">
             <Label htmlFor="amount">Amount *</Label>
             <Input
+              variant="secondary"
               id="amount"
               type="number"
               placeholder="0"
@@ -560,6 +561,7 @@ function IssueAdvanceDialog({
           <div className="space-y-2">
             <Label htmlFor="reason">Reason *</Label>
             <Input
+              variant="secondary"
               id="reason"
               placeholder="e.g., Medical emergency, Family event"
               value={reason}
@@ -575,6 +577,7 @@ function IssueAdvanceDialog({
           <div className="space-y-2">
             <Label htmlFor="notes">Notes (optional)</Label>
             <Textarea
+              variant="secondary"
               id="notes"
               placeholder="Additional notes..."
               value={notes}
@@ -754,6 +757,7 @@ export function PaymentConfirmDialog({
                 <div className="ml-6 space-y-2">
                   <Label htmlFor="partialAmount">Deduct Amount</Label>
                   <Input
+                    variant="secondary"
                     id="partialAmount"
                     type="number"
                     placeholder="0"

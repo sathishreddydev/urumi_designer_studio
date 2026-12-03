@@ -175,7 +175,7 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <Card>
-      <CardContent className="p-4">
+      <CardContent >
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2 text-muted">
             <Clock3 className="size-5 shrink-0 text-accent" />
@@ -193,6 +193,7 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
           <Button
             size="sm"
             variant="outline"
+            className="ml-auto shrink-0"
             onClick={() => setOpen(true)}
           >
             <SlidersHorizontal className="mr-2 size-4" />
@@ -454,7 +455,8 @@ function AttendanceCell({
       </PopoverTrigger>
       <PopoverContent
         align="start"
-        className="max-h-[85vh] w-[calc(100vw-2rem)] max-w-md overflow-y-auto border border-border bg-background p-0 shadow-lg"
+        sideOffset={4}
+        className="max-h-[85vh] w-80 max-w-[calc(100vw-1rem)] overflow-y-auto border border-border bg-background p-0 shadow-lg"
       >
         {editing && (
           <AttendanceCellEditor
@@ -577,10 +579,10 @@ function AttendanceCellEditor({
         if (canSave && !saving) save();
       }}
     >
-      <div className="space-y-5 p-6">
+      <div className="space-y-3 p-3">
         <header>
-          <h2 className="text-base font-semibold">{record ? "Edit attendance" : "Log attendance"}</h2>
-          <p className="text-sm text-muted">
+          <h2 className="text-sm font-semibold">{record ? "Edit attendance" : "Log attendance"}</h2>
+          <p className="text-xs text-muted">
             {employeeName} · {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
               weekday: "long",
               day: "numeric",
@@ -590,7 +592,7 @@ function AttendanceCellEditor({
           </p>
         </header>
 
-        <label className="block space-y-2 text-sm font-medium" htmlFor="attendance-hours-worked">
+        <label className="block space-y-1 text-xs font-medium" htmlFor="attendance-hours-worked">
           Hours worked <span className="font-normal text-muted">(excluding lunch)</span>
           <Input
             id="attendance-hours-worked"
@@ -600,30 +602,32 @@ function AttendanceCellEditor({
             step="0.25"
             value={hours}
             onChange={(event) => handleHoursChange(event.target.value)}
-            className="h-11 rounded-xl"
+            className="h-9 rounded-lg"
           />
         </label>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2">
           <SelectField
+            size="compact"
             label="Start time"
+            labelClassName="text-xs"
             triggerId="attendance-start-time"
             value={checkIn}
             onChange={handleStartTimeChange}
             options={timeOptions}
-            className="gap-2"
           />
           <SelectField
+            size="compact"
             label="End time"
+            labelClassName="text-xs"
             triggerId="attendance-end-time"
             value={checkOut}
             onChange={handleEndTimeChange}
             options={timeOptions.filter((option) => option.id > checkIn)}
-            className="gap-2"
           />
         </div>
 
-        <div className="rounded-xl bg-surface-secondary/70 px-4 py-3 text-sm">
+        <div className="rounded-lg bg-surface-secondary/70 px-3 py-2 text-xs">
           {workedHours === null
             ? <span className="text-muted">Enter time to calculate.</span>
             : workedHours === 0
@@ -641,14 +645,14 @@ function AttendanceCellEditor({
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           placeholder="Note (optional)"
-          className="h-11 rounded-xl"
+          className="h-9 rounded-lg"
         />
 
-        <div className="flex flex-row gap-3 border-t pt-4">
-          <Button type="button" variant="outline" className="h-10 flex-1 rounded-xl" onClick={onCancel}>
+        <div className="flex flex-row gap-2 border-t pt-3">
+          <Button type="button" size="sm" variant="outline" className="h-9 flex-1 rounded-lg" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit" disabled={!canSave || saving} className="h-10 flex-1 rounded-xl">
+          <Button type="submit" size="sm" disabled={!canSave || saving} className="h-9 flex-1 rounded-lg">
             {saving ? "Saving…" : "Save"}
           </Button>
         </div>

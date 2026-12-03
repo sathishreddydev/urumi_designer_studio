@@ -23,6 +23,7 @@ interface PhoneInputProps {
   placeholder?: string;
   disabled?: boolean;
   defaultCountry?: string;
+  variant?: "primary" | "secondary";
   className?: string;
 }
 
@@ -35,12 +36,12 @@ export function PhoneInput({
   placeholder = "Enter phone number",
   disabled = false,
   defaultCountry = "IN",
-  className,
+  className, variant = "primary",
 }: PhoneInputProps) {
   // Parse initial value once
   const parseInitialValue = (val: string) => {
     if (!val) return { country: defaultCountry, number: "" };
-    
+
     try {
       const parsed = parsePhoneNumber(val, defaultCountry as any);
       if (parsed && parsed.country) {
@@ -67,10 +68,10 @@ export function PhoneInput({
 
     // If the current value we're holding would produce the external value, don't re-parse
     // (this prevents the loop when we call onChange ourselves)
-    const currentE164 = phoneNumber 
+    const currentE164 = phoneNumber
       ? `+${getCountryCallingCode(selectedCountry as any)}${phoneNumber}`
       : "";
-    
+
     if (currentE164 === value) {
       // This is our own value, don't re-parse
       return;
@@ -153,6 +154,7 @@ export function PhoneInput({
       {/* Country Selector - Positioned as prefix inside input */}
       <div className="absolute inset-y-0 left-0 z-10 flex items-center">
         <Select
+          variant={variant}
           value={selectedCountry}
           onChange={(country) => country !== null && handleCountryChange(String(country))}
           isDisabled={disabled}
@@ -196,6 +198,7 @@ export function PhoneInput({
         placeholder={getPlaceholderForCountry(selectedCountry)}
         disabled={disabled}
         className="pl-28"
+        variant={variant}
       />
     </div>
   );

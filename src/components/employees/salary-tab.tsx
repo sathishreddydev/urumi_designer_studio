@@ -302,8 +302,9 @@ export function SalaryTab() {
 
                                     {/* ── Payment row (only if not paid) ── */}
                                     {!isPaid && (
-                                        <div className="flex items-center gap-2 pt-1 border-t">
+                                        <div className="flex items-center gap-2">
                                             <SelectField
+                                                variant="secondary"
                                                 value={getMethod(emp.id)}
                                                 onChange={(key) => setMethods((prev: Record<string, string>) => ({ ...prev, [emp.id]: key }))}
                                                 className="w-24 shrink-0"
@@ -317,12 +318,12 @@ export function SalaryTab() {
                                                 ]}
                                             />
                                             <Input
+                                                variant="secondary"
                                                 placeholder="Note (optional)"
                                                 value={getNote(emp.id)}
                                                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                                                     setNotes((prev: Record<string, string>) => ({ ...prev, [emp.id]: e.target.value }))
                                                 }
-                                                className="h-7 text-xs flex-1"
                                             />
                                             <Button
                                                 size="sm"

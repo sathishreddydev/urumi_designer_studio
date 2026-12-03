@@ -97,13 +97,14 @@ export function PeriodNavigator({
         </Tabs.ListContainer>
       </Tabs>
 
-      <div className="flex w-full items-center gap-2 rounded-2xl border border-border bg-background px-3 shadow-sm sm:w-[340px]">
+      <div className="flex w-full min-w-0 items-center gap-1 rounded-2xl border border-border bg-background px-2 shadow-sm sm:w-[340px]">
         <Button
           variant="ghost"
           size="icon"
           type="button"
           aria-label={`Previous ${isWeekly ? "week" : "month"}`}
           onClick={() => changePeriod("previous")}
+          className="size-9 shrink-0 rounded-full p-0 text-muted hover:bg-surface-secondary"
         >
           <ChevronLeft className="size-5" />
         </Button>
@@ -113,9 +114,10 @@ export function PeriodNavigator({
               variant="ghost"
               type="button"
               aria-label={`Choose ${isWeekly ? "week" : "month"}`}
+              className="flex h-9 min-w-0 flex-1 flex-row items-center justify-center gap-2 overflow-hidden rounded-lg px-2 text-sm font-semibold leading-none text-foreground hover:bg-surface-secondary"
             >
               <CalendarDays className="size-5 shrink-0 text-muted" />
-              <span className="whitespace-nowrap">{periodLabel(period, isWeekly)}</span>
+              <span className="min-w-0 whitespace-nowrap">{periodLabel(period, isWeekly)}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent align="center" className="border border-border bg-background p-2 shadow-lg">
@@ -133,7 +135,7 @@ export function PeriodNavigator({
           type="button"
           aria-label={`Next ${isWeekly ? "week" : "month"}`}
           onClick={() => changePeriod("next")}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-secondary"
+          className="size-9 shrink-0 rounded-full p-0 text-muted hover:bg-surface-secondary"
         >
           <ChevronRight className="size-5" />
         </Button>

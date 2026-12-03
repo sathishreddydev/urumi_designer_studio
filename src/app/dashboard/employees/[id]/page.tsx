@@ -56,10 +56,10 @@ function formatDate(d: string) {
 }
 
 const ATTENDANCE_COLORS: Record<string, string> = {
-  PRESENT:  "bg-green-500",
-  ABSENT:   "bg-red-500",
+  PRESENT: "bg-green-500",
+  ABSENT: "bg-red-500",
   HALF_DAY: "bg-yellow-400",
-  HOLIDAY:  "bg-blue-400",
+  HOLIDAY: "bg-blue-400",
 };
 
 const ATTENDANCE_LABEL: Record<string, string> = {
@@ -228,9 +228,11 @@ function EmploymentHistory({ employeeId, periods }: { employeeId: string; period
     },
     onSuccess: (updatedPeriods) => {
       queryClient.setQueryData(["employee", employeeId], (current: any) =>
-        current ? { ...current, employmentPeriods: updatedPeriods, active: updatedPeriods.some(
-          (period: EmploymentPeriod) => isEmployedOnDate([period], today())
-        ) } : current
+        current ? {
+          ...current, employmentPeriods: updatedPeriods, active: updatedPeriods.some(
+            (period: EmploymentPeriod) => isEmployedOnDate([period], today())
+          )
+        } : current
       );
       queryClient.invalidateQueries({ queryKey: ["employees"] });
       queryClient.invalidateQueries({ queryKey: ["attendance-range"] });
@@ -251,6 +253,7 @@ function EmploymentHistory({ employeeId, periods }: { employeeId: string; period
             <div className="space-y-1">
               <Label className="text-xs">From</Label>
               <Input
+                variant="secondary"
                 type="date"
                 value={period.startDate}
                 onChange={(event) => setDraft((items) => items.map((item, i) => i === index ? { ...item, startDate: event.target.value } : item))}
@@ -259,6 +262,7 @@ function EmploymentHistory({ employeeId, periods }: { employeeId: string; period
             <div className="space-y-1">
               <Label className="text-xs">Through</Label>
               <Input
+                variant="secondary"
                 type="date"
                 value={period.endDate ?? ""}
                 onChange={(event) => setDraft((items) => items.map((item, i) => i === index ? { ...item, endDate: event.target.value || null } : item))}
@@ -269,7 +273,7 @@ function EmploymentHistory({ employeeId, periods }: { employeeId: string; period
             </Button>
           </div>
         ))}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 ml-auto">
           <Button variant="outline" size="sm" onClick={() => setDraft((items) => [...items, { startDate: today(), endDate: null }])}>
             Add period
           </Button>
@@ -348,8 +352,8 @@ function AttendanceTab({
     schedule,
     publicHolidayDates
   );
-  const absent   = payableRecords.filter((r: any) => r.status === "ABSENT").length;
-  const holiday  = payableRecords.filter((r: any) => r.status === "HOLIDAY").length;
+  const absent = payableRecords.filter((r: any) => r.status === "ABSENT").length;
+  const holiday = payableRecords.filter((r: any) => r.status === "HOLIDAY").length;
   const legacyRecords = payableRecords.filter((record: any) => !record.entryMode).length;
 
   // Navigate months
@@ -408,52 +412,6 @@ function AttendanceTab({
         </CardContent>
       </Card>
 
-      {/* Calendar grid */}
-      <div className="grid grid-cols-7 gap-1 text-center text-xs font-medium text-muted mb-1">
-        {["S","M","T","W","T","F","S"].map((d, i) => <div key={i}>{d}</div>)}
-      </div>
-      <div className="grid grid-cols-7 gap-1">
-        {/* leading empty cells */}
-        {Array.from({ length: new Date(y, m - 1, 1).getDay() }).map((_, i) => (
-          <div key={`empty-${i}`} />
-        ))}
-        {Array.from({ length: days }, (_, i) => {
-          const date = `${month}-${String(i + 1).padStart(2, "0")}`;
-          const rec = recordMap[date];
-          const isToday = date === today();
-          const employed = isEmployedOnDate(employmentPeriods, date);
-          const publicHoliday = publicHolidayMap.get(date);
-          const workedHours = rec?.entryMode ? calculateWorkedHours(rec, schedule.breakMinutes) : null;
-          const regularShiftHours = getRegularShiftHours(schedule);
-          return (
-            <div
-              key={date}
-              title={!employed
-                ? "Outside employment dates"
-                : publicHoliday
-                ? `${publicHoliday.name}${new Date(`${date}T00:00:00.000Z`).getUTCDay() === 0 ? " — Sunday (unpaid)" : " — paid public holiday"}`
-                : rec?.entryMode
-                ? `${workedHours} worked hours`
-                : rec
-                ? ATTENDANCE_LABEL[rec.status]
-                : "No entry"}
-              className={`aspect-square rounded-md flex flex-col items-center justify-center text-xs font-medium border
-                ${!employed ? "border-border bg-surface-secondary/40 text-muted/50" : publicHoliday ? "border-blue-300 bg-blue-100 text-blue-800" : rec?.entryMode ? (workedHours! > regularShiftHours ? "border-amber-300 bg-amber-100 text-amber-800" : "border-green-300 bg-green-100 text-green-800") : rec ? ATTENDANCE_COLORS[rec.status] + " text-white border-transparent" : "border-border text-muted"}
-                ${isToday && !rec ? "border-accent" : ""}
-              `}
-            >
-              <span>{i + 1}</span>
-              {publicHoliday
-                ? <span className="text-[8px] leading-none">{new Date(`${date}T00:00:00.000Z`).getUTCDay() === 0 ? "Sun · unpaid" : "Public holiday"}</span>
-                : rec?.entryMode && workedHours !== null
-                ? <span className="text-[8px] leading-none">{workedHours}h</span>
-                : rec && <span className="text-[8px] leading-none opacity-80">{rec.status === "HALF_DAY" ? "½ · old" : rec.status === "HOLIDAY" ? "H" : rec.status === "ABSENT" ? "A" : "old"}</span>}
-            </div>
-          );
-        })}
-      </div>
-
-      <p className="text-xs text-muted">Green shows regular hours; amber indicates a day with overtime. Legacy attendance remains unchanged.</p>
     </div>
   );
 }
@@ -472,11 +430,11 @@ function SalaryTab({
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [periodStart, setPeriodStart] = useState("");
-  const [periodEnd, setPeriodEnd]     = useState("");
-  const [gross, setGross]             = useState("");
-  const [deductions, setDeductions]   = useState("0");
-  const [method, setMethod]           = useState("UPI");
-  const [notes, setNotes]             = useState("");
+  const [periodEnd, setPeriodEnd] = useState("");
+  const [gross, setGross] = useState("");
+  const [deductions, setDeductions] = useState("0");
+  const [method, setMethod] = useState("UPI");
+  const [notes, setNotes] = useState("");
 
   const { data: payments = [], isLoading } = useQuery({
     queryKey: ["salary", employeeId],
@@ -650,9 +608,9 @@ function SalaryTab({
 function AdvancesTab({ employeeId }: { employeeId: string }) {
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
-  const [amount, setAmount]     = useState("");
-  const [reason, setReason]     = useState("");
-  const [notes, setNotes]       = useState("");
+  const [amount, setAmount] = useState("");
+  const [reason, setReason] = useState("");
+  const [notes, setNotes] = useState("");
 
   const { data: advances = [], isLoading } = useQuery({
     queryKey: ["advances", employeeId],

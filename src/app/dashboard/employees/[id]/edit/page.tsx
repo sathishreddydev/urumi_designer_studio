@@ -99,7 +99,7 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Name</Label>
-                <Input {...register("name")} />
+                <Input variant="secondary" {...register("name")} />
               </div>
               <div className="space-y-2">
                 <Label>Phone</Label>
@@ -112,6 +112,7 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
                   }}
                   render={({ field }) => (
                     <PhoneInput
+                      variant="secondary"
                       value={field.value ?? ""}
                       onChange={(value) => field.onChange(value ?? "")}
                       placeholder="Mobile number"
@@ -123,11 +124,13 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
               </div>
               <div className="space-y-2">
                 <Label>Job Role</Label>
-                <Input {...register("jobRole")} />
+                <Input variant="secondary" {...register("jobRole")} />
               </div>
               <div className="space-y-2">
                 <Label>Pay Cycle</Label>
                 <SelectField
+                  variant="secondary"
+                  name="payCycle"
                   value={watch("payCycle")}
                   onChange={(key) => setValue("payCycle", key as any)}
                   options={[
@@ -138,13 +141,13 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
               </div>
               <div className="space-y-2">
                 <Label>Salary Amount (₹)</Label>
-                <Input type="number" min={0} step={0.01} {...register("salaryAmount")} />
+                <Input variant="secondary"  type="number" min={0} step={0.01} {...register("salaryAmount")} />
               </div>
             </div>
 
             <div className="space-y-2">
               <Label>Notes</Label>
-              <Input {...register("notes")} />
+              <Input variant="secondary" {...register("notes")} />
             </div>
 
             <div className="flex items-center gap-3 pt-2">

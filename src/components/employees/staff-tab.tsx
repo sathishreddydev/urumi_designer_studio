@@ -5,7 +5,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, Briefcase, Phone, Pencil, ToggleLeft, ToggleRight } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
@@ -89,13 +88,13 @@ export function StaffTab() {
         </div>
       ) : isError ? (
         <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
+          <CardContent className="flex flex-col items-center gap-3 text-center">
             <p className="text-sm text-danger" role="alert">Could not load employees. Please try again.</p>
             <Button size="sm" variant="outline" onClick={() => refetch()}>Retry</Button>
           </CardContent>
         </Card>
       ) : employees.length === 0 ? (
-        <Card><CardContent className="py-12 text-center text-muted">No employees found.</CardContent></Card>
+        <Card><CardContent className="text-center text-muted">No employees found.</CardContent></Card>
       ) : (
         <div className="space-y-3">
           {employees.map((emp: any) => (
@@ -103,7 +102,7 @@ export function StaffTab() {
               key={emp.id}
               className={`transition-colors ${!emp.active ? "opacity-60" : ""}`}
             >
-              <CardContent className="pt-4 pb-4">
+              <CardContent>
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10">
                     <Briefcase className="h-5 w-5 text-accent" />

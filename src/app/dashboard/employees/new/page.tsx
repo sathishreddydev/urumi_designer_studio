@@ -84,7 +84,7 @@ export default function NewEmployeePage() {
               {/* Name */}
               <div className="space-y-2">
                 <Label>Name *</Label>
-                <Input {...register("name", { required: "Name is required" })} placeholder="Full name" />
+                <Input variant="secondary" {...register("name", { required: "Name is required" })} placeholder="Full name" />
                 {errors.name && <p className="text-xs text-danger">{errors.name.message}</p>}
               </div>
 
@@ -100,6 +100,7 @@ export default function NewEmployeePage() {
                   }}
                   render={({ field }) => (
                     <PhoneInput
+                      variant="secondary"
                       value={field.value ?? ""}
                       onChange={(value) => field.onChange(value ?? "")}
                       placeholder="Mobile number"
@@ -114,6 +115,7 @@ export default function NewEmployeePage() {
               <div className="space-y-2">
                 <Label>Job Role *</Label>
                 <SelectField
+                  variant="secondary"
                   onChange={(key) => setValue("jobRole", key)}
                   placeholder="Select role"
                   options={JOB_ROLES.map((role) => ({
@@ -123,6 +125,8 @@ export default function NewEmployeePage() {
                   }))}
                 />
                 <Input
+                  variant="secondary"
+
                   {...register("jobRole", { required: "Job role is required" })}
                   placeholder="Or type a custom role"
                   className="mt-1"
@@ -134,6 +138,7 @@ export default function NewEmployeePage() {
               <div className="space-y-2">
                 <Label>Pay Cycle *</Label>
                 <SelectField
+                  variant="secondary"
                   defaultValue="MONTHLY"
                   onChange={(key) => setValue("payCycle", key as EmployeeForm["payCycle"])}
                   options={[
@@ -147,6 +152,7 @@ export default function NewEmployeePage() {
               <div className="space-y-2">
                 <Label>Salary Amount (₹) *</Label>
                 <Input
+                  variant="secondary"
                   type="number"
                   min={0}
                   step={0.01}
@@ -161,7 +167,7 @@ export default function NewEmployeePage() {
             {/* Notes */}
             <div className="space-y-2">
               <Label>Notes</Label>
-              <Input {...register("notes")} placeholder="Any additional notes…" />
+              <Input variant="secondary" {...register("notes")} placeholder="Any additional notes…" />
             </div>
 
             {createMutation.error && (
