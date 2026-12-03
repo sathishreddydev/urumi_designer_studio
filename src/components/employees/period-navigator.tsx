@@ -33,12 +33,12 @@ export function PeriodNavigator({
 
   function renderPeriodControls(isWeekly: boolean, value: string) {
     return (
-      <div className="flex items-center gap-1 rounded-md border px-1 py-0.5">
+      <div className="flex min-h-10 items-center gap-1 rounded-lg border px-1.5 py-1">
         <button
           type="button"
           aria-label={`Previous ${isWeekly ? "week" : "month"}`}
           onClick={() => isWeekly ? onWeekChange(prevPeriod(value, true)) : onMonthChange(prevPeriod(value, false))}
-          className="flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-surface-secondary"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-secondary"
         >
           ‹
         </button>
@@ -49,7 +49,7 @@ export function PeriodNavigator({
           type="button"
           aria-label={`Next ${isWeekly ? "week" : "month"}`}
           onClick={() => isWeekly ? onWeekChange(nextPeriod(value, true)) : onMonthChange(nextPeriod(value, false))}
-          className="flex h-6 w-6 items-center justify-center rounded text-muted hover:bg-surface-secondary"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted hover:bg-surface-secondary"
         >
           ›
         </button>
@@ -58,22 +58,22 @@ export function PeriodNavigator({
   }
 
   return (
-    <div className="flex items-center gap-2 flex-wrap">
+    <div className="flex flex-wrap items-center gap-3">
       <Tabs
         ariaLabel="Attendance period"
         selectedKey={mode}
         onSelectionChange={(key) => onModeChange(key as "weekly" | "monthly")}
-        className="flex flex-wrap items-center gap-2"
+        className="w-fit max-w-full"
         panelClassName="mt-0"
         tabs={[
           {
             key: "weekly",
-            label: "Weekly",
+            label: <span className="whitespace-nowrap">Weekly</span>,
             content: renderPeriodControls(true, weekPeriod),
           },
           {
             key: "monthly",
-            label: "Monthly",
+            label: <span className="whitespace-nowrap">Monthly</span>,
             content: renderPeriodControls(false, monthPeriod),
           },
         ]}
@@ -83,7 +83,7 @@ export function PeriodNavigator({
       <button
         type="button"
         onClick={handleToday}
-        className="text-xs text-accent hover:underline"
+        className="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-accent hover:bg-surface-secondary"
       >
         Today
       </button>

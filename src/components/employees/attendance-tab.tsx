@@ -328,9 +328,8 @@ function AttendanceCell({
       type="button"
       disabled={readOnly}
       onClick={onEdit}
-      className={`mx-auto flex min-h-8 w-full flex-col items-center justify-center rounded px-1 text-[10px] leading-tight ${
-        locked ? "text-muted" : record?.entryMode ? "text-foreground hover:bg-surface-secondary" : "text-muted hover:bg-surface-secondary"
-      } ${compact ? "min-h-5" : ""}`}
+      className={`mx-auto flex min-h-8 w-full flex-col items-center justify-center rounded px-1 text-[10px] leading-tight ${locked ? "text-muted" : record?.entryMode ? "text-foreground hover:bg-surface-secondary" : "text-muted hover:bg-surface-secondary"
+        } ${compact ? "min-h-5" : ""}`}
       title={locked ? "Salary paid — attendance locked" : compact ? "Switch to weekly view to edit attendance" : editable ? "Edit attendance" : readOnlyReason}
     >
       <span>{locked && <LockIcon className="mr-1 inline h-3 w-3" />}{summary}</span>
@@ -410,8 +409,8 @@ function AttendanceCellEditor({
         {workedHours === null
           ? "Enter time to calculate"
           : workedHours === 0
-          ? "0 hours clears this attendance entry"
-          : `${regular.toFixed(regular % 1 ? 1 : 0)}h regular · ${overtime.toFixed(overtime % 1 ? 1 : 0)}h OT`}
+            ? "0 hours clears this attendance entry"
+            : `${regular.toFixed(regular % 1 ? 1 : 0)}h regular · ${overtime.toFixed(overtime % 1 ? 1 : 0)}h OT`}
       </p>
       <Input aria-label="Attendance note" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Note (optional)" className="h-7 rounded text-[10px]" />
       <div className="flex justify-end gap-1">
@@ -560,16 +559,18 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
   });
 
   const isLoading = empLoading || attLoading || paymentsLoading || holidaysLoading;
+  const hasTableError = employeesError || attendanceError || paymentsError || holidaysLoadError;
+  const tableRows = isLoading || hasTableError ? [] : employees;
   const canEditAttendance = isAdmin && !attendanceError && !paymentsError && !paymentsLoading && !holidaysLoadError;
   const editDisabledReason = paymentsLoading
     ? "Checking paid periods"
     : paymentsError
-    ? "Cannot edit until salary payments load"
-    : holidaysLoadError
-    ? "Cannot edit until public holidays load"
-    : attendanceError
-    ? "Cannot edit until attendance loads"
-    : "Only admins can edit attendance";
+      ? "Cannot edit until salary payments load"
+      : holidaysLoadError
+        ? "Cannot edit until public holidays load"
+        : attendanceError
+          ? "Cannot edit until attendance loads"
+          : "Only admins can edit attendance";
 
   return (
     <div className="space-y-4">
@@ -585,124 +586,144 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
       />
 
       <WorkScheduleSettingsPanel isAdmin={isAdmin} />
-      {employeesError && <p className="text-sm text-danger" role="alert">Could not load employees. <button className="underline" onClick={() => refetchEmployees()}>Retry</button></p>}
-      {attendanceError && <p className="text-sm text-danger" role="alert">Could not load attendance. <button className="underline" onClick={() => refetchAttendance()}>Retry</button></p>}
-      {paymentsError && <p className="text-sm text-danger" role="alert">Could not load salary payments, so paid attendance dates cannot be verified. <button className="underline" onClick={() => refetchPayments()}>Retry</button></p>}
-      {holidaysLoadError && <p className="text-sm text-danger" role="alert">Could not load public holidays. <button className="underline" onClick={() => refetchHolidays()}>Retry</button></p>}
-      {holidaysLoadError && (
-        <p className="text-xs text-danger" role="alert">
-          Could not load public holidays. Attendance on a configured holiday will be rejected until this is resolved.
-        </p>
-      )}
 
       {mode === "monthly" && <p className="text-xs text-muted">Month view is a summary. Switch to weekly view to enter or edit hours.</p>}
 
       {/* ── Grid ── */}
-      {isLoading ? (
-        <Card><CardContent className="py-10 text-center text-muted text-sm animate-pulse">Loading…</CardContent></Card>
-      ) : employeesError ? (
-        <Card>
-          <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
-            <p className="text-sm text-danger" role="alert">Could not load employees for attendance.</p>
-            <Button size="sm" variant="outline" onClick={() => refetchEmployees()}>Retry</Button>
-          </CardContent>
-        </Card>
-      ) : employees.length === 0 ? (
-        <Card><CardContent className="py-10 text-center text-muted text-sm">No active employees found.</CardContent></Card>
-      ) : (
-        <Card>
-          <CardContent className="p-0">
-            <DataTable
-              ariaLabel="Employee attendance"
-              rows={employees}
-              getRowKey={(employee) => employee.id}
-              tableClassName="w-full border-collapse text-sm"
-              scrollClassName="overflow-x-auto"
-              rowClassName={(_employee, index) =>
-                `border-b last:border-b-0 ${index % 2 === 0 ? "bg-background" : "bg-surface-secondary/20"}`
-              }
-              columns={[
-                {
-                  id: "employee",
-                  header: "Employee",
-                  isRowHeader: true,
-                  headerClassName: "sticky left-0 z-10 border-r bg-surface-secondary/40 px-3 py-2 text-left",
-                  headerStyle: { minWidth: mode === "weekly" ? "9rem" : "7rem" },
-                  cellClassName: "sticky left-0 z-10 border-r px-3 py-2",
-                  cellStyle: { minWidth: mode === "weekly" ? "9rem" : "7rem" },
-                  renderCell: (employee: any) => (
-                    <>
-                      <Link
-                        href={`/dashboard/employees/${employee.id}`}
-                        className="block truncate font-medium transition-colors hover:text-accent"
-                        style={{ maxWidth: mode === "weekly" ? "8rem" : "6.5rem" }}
-                      >
-                        {employee.name}
-                      </Link>
-                      <p className="max-w-[8rem] truncate text-[10px] text-muted">{employee.jobRole}</p>
-                    </>
-                  ),
+      <DataTable
+        ariaLabel="Employee attendance"
+        rows={tableRows}
+        getRowKey={(employee) => employee.id}
+        tableClassName="w-full border-collapse text-sm"
+        scrollClassName="overflow-x-auto"
+        rowClassName={(_employee, index) =>
+          `border-b last:border-b-0 ${index % 2 === 0 ? "bg-background" : "bg-surface-secondary/20"}`
+        }
+        renderEmptyState={() => {
+          if (isLoading) {
+            return (
+              <div className="py-10 text-center text-muted text-sm animate-pulse">
+                Loading attendance…
+              </div>
+            );
+          }
+
+          if (hasTableError) {
+            return (
+              <div className="flex flex-col items-center gap-3 py-10 text-center" role="alert">
+                {employeesError && (
+                  <div>
+                    <p className="text-sm text-danger">Could not load employees for attendance.</p>
+                    <Button size="sm" variant="outline" onClick={() => refetchEmployees()}>Retry</Button>
+                  </div>
+                )}
+                {attendanceError && (
+                  <div>
+                    <p className="text-sm text-danger">Could not load attendance.</p>
+                    <Button size="sm" variant="outline" onClick={() => refetchAttendance()}>Retry</Button>
+                  </div>
+                )}
+                {paymentsError && (
+                  <div>
+                    <p className="text-sm text-danger">Could not load salary payments, so paid attendance dates cannot be verified.</p>
+                    <Button size="sm" variant="outline" onClick={() => refetchPayments()}>Retry</Button>
+                  </div>
+                )}
+                {holidaysLoadError && (
+                  <div>
+                    <p className="text-sm text-danger">Could not load public holidays. Attendance on a configured holiday will be rejected until this is resolved.</p>
+                    <Button size="sm" variant="outline" onClick={() => refetchHolidays()}>Retry</Button>
+                  </div>
+                )}
+              </div>
+            );
+          }
+
+          return (
+            <div className="py-10 text-center text-muted text-sm">
+              No active employees found.
+            </div>
+          );
+        }}
+        columns={[
+            {
+              id: "employee",
+              header: "Employee",
+              isRowHeader: true,
+              headerClassName: "sticky left-0 z-10 border-r bg-surface-secondary/40 px-3 py-2 text-left",
+              headerStyle: { minWidth: mode === "weekly" ? "9rem" : "7rem" },
+              cellClassName: "sticky left-0 z-10 border-r px-3 py-2",
+              cellStyle: { minWidth: mode === "weekly" ? "9rem" : "7rem" },
+              renderCell: (employee: any) => (
+                <>
+                  <Link
+                    href={`/dashboard/employees/${employee.id}`}
+                    className="block truncate font-medium transition-colors hover:text-accent"
+                    style={{ maxWidth: mode === "weekly" ? "8rem" : "6.5rem" }}
+                  >
+                    {employee.name}
+                  </Link>
+                  <p className="max-w-[8rem] truncate text-[10px] text-muted">{employee.jobRole}</p>
+                </>
+              ),
+            },
+            ...displayDates.map((date): DataTableColumn<any> => {
+              const ymd = toYMD(date);
+              const isToday = ymd === todayYMD;
+              const isSunday = date.getDay() === 0;
+              return {
+                id: ymd,
+                header: (
+                  <>
+                    <div className="text-[10px]">{date.toLocaleDateString("en-IN", { weekday: "short" })}</div>
+                    <div className={mode === "weekly" ? `text-xs ${isToday ? "font-bold" : "font-normal"}` : `text-[10px] ${isToday ? "font-bold" : "font-normal"}`}>
+                      {date.getDate()}
+                    </div>
+                  </>
+                ),
+                headerClassName: `border-r py-2 text-center font-medium ${isToday ? "bg-accent/5 text-accent" : isSunday ? "bg-blue-50/50 text-blue-600" : "text-muted"}`,
+                headerStyle: {
+                  minWidth: mode === "weekly" ? "7rem" : "2.2rem",
+                  padding: mode === "weekly" ? "0.5rem 0.25rem" : "0.5rem 0.1rem",
                 },
-                ...displayDates.map((date): DataTableColumn<any> => {
-                  const ymd = toYMD(date);
-                  const isToday = ymd === todayYMD;
-                  const isSunday = date.getDay() === 0;
-                  return {
-                    id: ymd,
-                    header: (
-                      <>
-                        <div className="text-[10px]">{date.toLocaleDateString("en-IN", { weekday: "short" })}</div>
-                        <div className={mode === "weekly" ? `text-xs ${isToday ? "font-bold" : "font-normal"}` : `text-[10px] ${isToday ? "font-bold" : "font-normal"}`}>
-                          {date.getDate()}
-                        </div>
-                      </>
-                    ),
-                    headerClassName: `border-r py-2 text-center font-medium ${isToday ? "bg-accent/5 text-accent" : isSunday ? "bg-blue-50/50 text-blue-600" : "text-muted"}`,
-                    headerStyle: {
-                      minWidth: mode === "weekly" ? "7rem" : "2.2rem",
-                      padding: mode === "weekly" ? "0.5rem 0.25rem" : "0.5rem 0.1rem",
-                    },
-                    cellClassName: (employee) => {
-                      const locked = isLocked(employee.id, ymd);
-                      const employed = isEmployedOnDate(employee.employmentPeriods ?? [], ymd);
-                      return `border-r text-center ${!employed ? "bg-surface-secondary/40" : locked ? "bg-surface-secondary/60" : isToday ? "bg-accent/5" : isSunday ? "bg-blue-50/30" : ""}`;
-                    },
-                    cellStyle: {
-                      padding: mode === "weekly" ? "0.375rem 0.25rem" : "0.25rem 0.1rem",
-                      minWidth: mode === "weekly" ? "10rem" : "2.2rem",
-                    },
-                    renderCell: (employee: any) => {
-                      const locked = isLocked(employee.id, ymd);
-                      const employed = isEmployedOnDate(employee.employmentPeriods ?? [], ymd);
-                      const cellKey = `${employee.id}|${ymd}`;
-                      return (
-                        <AttendanceCell
-                          record={recMap[cellKey]}
-                          employeeId={employee.id}
-                          date={ymd}
-                          isSunday={isSunday}
-                          compact={mode === "monthly"}
-                          locked={locked}
-                          inactive={!employed}
-                          publicHoliday={holidayMap.get(ymd) ?? null}
-                          editable={canEditAttendance}
-                          readOnlyReason={editDisabledReason}
-                          editing={editingCell === cellKey}
-                          schedule={schedule}
-                          saving={saveMutation.isPending}
-                          onEdit={() => setEditingCell(cellKey)}
-                          onCancel={() => setEditingCell(null)}
-                          onSave={(entry) => saveMutation.mutate(entry)}
-                        />
-                      );
-                    },
-                  };
-                }),
-              ]}
-            />
-          </CardContent>
-        </Card>
-      )}
+                cellClassName: (employee) => {
+                  const locked = isLocked(employee.id, ymd);
+                  const employed = isEmployedOnDate(employee.employmentPeriods ?? [], ymd);
+                  return `border-r text-center ${!employed ? "bg-surface-secondary/40" : locked ? "bg-surface-secondary/60" : isToday ? "bg-accent/5" : isSunday ? "bg-blue-50/30" : ""}`;
+                },
+                cellStyle: {
+                  padding: mode === "weekly" ? "0.375rem 0.25rem" : "0.25rem 0.1rem",
+                  minWidth: mode === "weekly" ? "10rem" : "2.2rem",
+                },
+                renderCell: (employee: any) => {
+                  const locked = isLocked(employee.id, ymd);
+                  const employed = isEmployedOnDate(employee.employmentPeriods ?? [], ymd);
+                  const cellKey = `${employee.id}|${ymd}`;
+                  return (
+                    <AttendanceCell
+                      record={recMap[cellKey]}
+                      employeeId={employee.id}
+                      date={ymd}
+                      isSunday={isSunday}
+                      compact={mode === "monthly"}
+                      locked={locked}
+                      inactive={!employed}
+                      publicHoliday={holidayMap.get(ymd) ?? null}
+                      editable={canEditAttendance}
+                      readOnlyReason={editDisabledReason}
+                      editing={editingCell === cellKey}
+                      schedule={schedule}
+                      saving={saveMutation.isPending}
+                      onEdit={() => setEditingCell(cellKey)}
+                      onCancel={() => setEditingCell(null)}
+                      onSave={(entry) => saveMutation.mutate(entry)}
+                    />
+                  );
+                },
+              };
+            }),
+        ]}
+      />
 
       {/* ── Legend ── */}
       {saveMutation.isError && <p className="text-xs text-danger">{saveMutation.error.message}</p>}

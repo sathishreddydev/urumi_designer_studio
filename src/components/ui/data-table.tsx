@@ -38,6 +38,7 @@ interface DataTableProps<T> {
   rowClassName?: string | ((item: T, index: number) => string | undefined);
   onRowAction?: (item: T, index: number) => void;
   emptyState?: ReactNode;
+  renderEmptyState?: () => ReactNode;
 }
 
 export function DataTable<T>({
@@ -51,6 +52,7 @@ export function DataTable<T>({
   rowClassName,
   onRowAction,
   emptyState,
+  renderEmptyState,
 }: DataTableProps<T>) {
   const rowItems = rows.map((item, index) => ({
     id: String(getRowKey(item, index)),
@@ -79,7 +81,7 @@ export function DataTable<T>({
           </TableHeader>
           <TableBody
             items={rowItems}
-            renderEmptyState={() => emptyState ?? null}
+            renderEmptyState={renderEmptyState ?? (() => emptyState ?? null)}
             className="divide-y divide-border"
           >
             {(row) => (
