@@ -13,6 +13,7 @@ import {
   prevPeriod,
   toYMD,
 } from "./utils";
+import { Button } from "../ui/button";
 
 interface PeriodNavigatorProps {
   mode: "weekly" | "monthly";
@@ -97,24 +98,25 @@ export function PeriodNavigator({
       </Tabs>
 
       <div className="flex w-full items-center gap-2 rounded-2xl border border-border bg-background px-3 shadow-sm sm:w-[340px]">
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           aria-label={`Previous ${isWeekly ? "week" : "month"}`}
           onClick={() => changePeriod("previous")}
-          className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-secondary"
         >
           <ChevronLeft className="size-5" />
-        </button>
+        </Button>
         <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
           <PopoverTrigger asChild>
-            <button
+            <Button
+              variant="ghost"
               type="button"
               aria-label={`Choose ${isWeekly ? "week" : "month"}`}
-              className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-2 py-2 text-base font-semibold text-foreground transition-colors hover:bg-surface-secondary"
             >
               <CalendarDays className="size-5 shrink-0 text-muted" />
               <span className="whitespace-nowrap">{periodLabel(period, isWeekly)}</span>
-            </button>
+            </Button>
           </PopoverTrigger>
           <PopoverContent align="center" className="border border-border bg-background p-2 shadow-lg">
             <Calendar
@@ -125,23 +127,25 @@ export function PeriodNavigator({
             />
           </PopoverContent>
         </Popover>
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           type="button"
           aria-label={`Next ${isWeekly ? "week" : "month"}`}
           onClick={() => changePeriod("next")}
           className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-secondary"
         >
           <ChevronRight className="size-5" />
-        </button>
+        </Button>
       </div>
 
-      <button
+      <Button
+        variant="link"
         type="button"
         onClick={handleToday}
-        className="shrink-0 rounded-2xl bg-accent/10 px-5 text-sm font-semibold text-accent transition-colors hover:bg-accent/15"
       >
         Today
-      </button>
+      </Button>
     </div>
   );
 }

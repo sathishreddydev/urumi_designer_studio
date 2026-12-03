@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectField } from "@/components/ui/select-field";
@@ -56,6 +57,31 @@ type PublicHoliday = {
 
 function formatHours(hours: number): string {
   return Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
+}
+
+function endTimeForWorkedHours(startTime: string, hours: number, breakMinutes: number): string | null {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) || !Number.isFinite(hours) || hours < 0) return null;
+
+  const [startHour, startMinute] = startTime.split(":").map(Number);
+  const endMinutes = startHour * 60 + startMinute + Math.round(hours * 60) + breakMinutes;
+  if (!Number.isFinite(endMinutes) || endMinutes >= 24 * 60) return null;
+
+  return `${String(Math.floor(endMinutes / 60)).padStart(2, "0")}:${String(endMinutes % 60).padStart(2, "0")}`;
+}
+
+function workedHoursForTimeRange(startTime: string, endTime: string, breakMinutes: number): number | null {
+  return calculateWorkedHours({
+    status: "PRESENT",
+    entryMode: "TIME_RANGE",
+    workedHours: null,
+    regularShiftHours: null,
+    checkIn: startTime,
+    checkOut: endTime,
+  }, breakMinutes);
+}
+
+function formatHoursInput(hours: number): string {
+  return String(Math.round(hours * 100) / 100);
 }
 
 function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
@@ -148,31 +174,32 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   if (!isAdmin) return null;
 
   return (
-    <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 text-muted">
-          <Clock3 className="size-5 shrink-0 text-accent" />
-          <span className="whitespace-nowrap text-sm font-medium">Default Shift:</span>
+    <Card>
+      <CardContent className="p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 text-muted">
+            <Clock3 className="size-5 shrink-0 text-accent" />
+            <span className="whitespace-nowrap text-sm font-medium">Default Shift:</span>
+          </div>
+          <span className="rounded-xl bg-surface-secondary px-3 py-2 text-sm font-semibold text-foreground">
+            {settings.shiftStart} – {settings.shiftEnd}
+          </span>
+          <span className="rounded-xl bg-surface-secondary px-3 py-2 text-sm font-medium text-muted">
+            {settings.breakMinutes}m unpaid break
+          </span>
+          <span className="rounded-xl bg-accent/10 px-3 py-2 text-sm font-semibold text-accent">
+            {getRegularShiftHours(settings)}h regular / day
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setOpen(true)}
+          >
+            <SlidersHorizontal className="mr-2 size-4" />
+            Work schedule
+          </Button>
         </div>
-        <span className="rounded-xl bg-surface-secondary px-3 py-2 text-sm font-semibold text-foreground">
-          {settings.shiftStart} – {settings.shiftEnd}
-        </span>
-        <span className="rounded-xl bg-surface-secondary px-3 py-2 text-sm font-medium text-muted">
-          {settings.breakMinutes}m unpaid break
-        </span>
-        <span className="rounded-xl bg-accent/10 px-3 py-2 text-sm font-semibold text-accent">
-          {getRegularShiftHours(settings)}h regular / day
-        </span>
-        <Button
-          size="sm"
-          variant="outline"
-          className="ml-auto h-11 shrink-0 rounded-full px-5"
-          onClick={() => setOpen(true)}
-        >
-          <SlidersHorizontal className="mr-2 size-4" />
-          Work schedule
-        </Button>
-      </div>
+      </CardContent>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl p-0">
           <div className="space-y-6 p-6">
@@ -194,26 +221,27 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
                 <div className="space-y-1.5">
                   <Label className="text-xs" htmlFor="work-shift-start">Shift start</Label>
                   <Input
+                    variant="secondary"
                     id="work-shift-start"
                     type="time"
                     value={shiftStart}
                     onChange={(event) => setShiftStart(event.target.value)}
-                    className="h-11 rounded-xl"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs" htmlFor="work-shift-end">Shift end</Label>
                   <Input
+                    variant="secondary"
                     id="work-shift-end"
                     type="time"
                     value={shiftEnd}
                     onChange={(event) => setShiftEnd(event.target.value)}
-                    className="h-11 rounded-xl"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs" htmlFor="work-break">Unpaid break</Label>
                   <SelectField
+                    variant="secondary"
                     value={String(breakMinutes)}
                     onChange={(value) => setBreakMinutes(Number(value))}
                     triggerId="work-break"
@@ -250,22 +278,22 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
                 <div className="space-y-1.5">
                   <Label className="text-xs" htmlFor="public-holiday-date">Date</Label>
                   <Input
+                    variant="secondary"
                     id="public-holiday-date"
                     type="date"
                     value={holidayDate}
                     onChange={(event) => setHolidayDate(event.target.value)}
-                    className="h-11 rounded-xl"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs" htmlFor="public-holiday-name">Holiday name</Label>
                   <Input
+                    variant="secondary"
                     id="public-holiday-name"
                     value={holidayName}
                     maxLength={100}
                     onChange={(event) => setHolidayName(event.target.value)}
                     placeholder="e.g. Diwali"
-                    className="h-11 rounded-xl"
                   />
                 </div>
                 <Button
@@ -315,13 +343,15 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </Card>
   );
 }
 
 function AttendanceCell({
   record,
   employeeName,
+  employeeId,
+  date,
   isSunday,
   compact,
   locked,
@@ -330,10 +360,15 @@ function AttendanceCell({
   editable,
   readOnlyReason,
   schedule,
-  onEdit,
+  editing,
+  onEditingChange,
+  saving,
+  onSave,
 }: {
   record: any;
+  employeeId: string;
   employeeName: string;
+  date: string;
   isSunday: boolean;
   compact: boolean;
   locked: boolean;
@@ -342,7 +377,10 @@ function AttendanceCell({
   editable: boolean;
   readOnlyReason: string;
   schedule: WorkScheduleSettings;
-  onEdit: () => void;
+  editing: boolean;
+  onEditingChange: (open: boolean) => void;
+  saving: boolean;
+  onSave: (record: AttendanceSaveRecord) => void;
 }) {
   if (inactive) return <span className="text-xs text-muted/50">—</span>;
   if (publicHoliday) {
@@ -384,34 +422,55 @@ function AttendanceCell({
   const readOnly = compact || locked || !editable;
   const isEmpty = !record?.entryMode && !record?.status;
   return (
-    <button
-      type="button"
-      disabled={readOnly}
-      onClick={onEdit}
-      className="mx-auto flex min-h-10 w-full items-center justify-center rounded-md px-1 transition-colors disabled:cursor-not-allowed"
-      title={locked ? "Salary paid — attendance locked" : compact ? "Switch to weekly view to edit attendance" : editable ? isEmpty ? "Log attendance" : "Edit attendance" : readOnlyReason}
-    >
-      {isEmpty && !readOnly ? (
-        <span className="inline-flex min-w-20 items-center justify-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/50 hover:bg-accent/5 hover:text-accent">
-          <Plus className="size-3.5" />
-          Log
-        </span>
-      ) : hasHoursRecord ? (
-        <span
-          className={`inline-flex min-w-16 items-center justify-center rounded-full px-3 py-1.5 text-xs font-semibold ${hasOvertime
-            ? "bg-amber-100 text-amber-800"
-            : "bg-emerald-100 text-emerald-700"
-            }`}
+    <Popover open={editing} onOpenChange={onEditingChange}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          disabled={readOnly}
+          className="mx-auto flex min-h-10 w-full items-center justify-center rounded-md px-1 transition-colors disabled:cursor-not-allowed"
+          title={locked ? "Salary paid — attendance locked" : compact ? "Switch to weekly view to edit attendance" : editable ? isEmpty ? "Log attendance" : "Edit attendance" : readOnlyReason}
         >
-          {summary}
-        </span>
-      ) : (
-        <span className={`text-xs ${locked ? "text-muted" : "text-foreground"}`}>
-          {locked && <LockIcon className="mr-1 inline size-3" />}
-          {summary}
-        </span>
-      )}
-    </button>
+          {isEmpty && !readOnly ? (
+            <span className="inline-flex min-w-20 items-center justify-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/50 hover:bg-accent/5 hover:text-accent">
+              <Plus className="size-3.5" />
+              Log
+            </span>
+          ) : hasHoursRecord ? (
+            <span
+              className={`inline-flex min-w-16 items-center justify-center rounded-full px-3 py-1.5 text-xs font-semibold ${hasOvertime
+                ? "bg-amber-100 text-amber-800"
+                : "bg-emerald-100 text-emerald-700"
+                }`}
+            >
+              {summary}
+            </span>
+          ) : (
+            <span className={`text-xs ${locked ? "text-muted" : "text-foreground"}`}>
+              {locked && <LockIcon className="mr-1 inline size-3" />}
+              {summary}
+            </span>
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="max-h-[85vh] w-[calc(100vw-2rem)] max-w-md overflow-y-auto border border-border bg-background p-0 shadow-lg"
+      >
+        {editing && (
+          <AttendanceCellEditor
+            key={record?.id ?? "new"}
+            record={record}
+            employeeId={employeeId}
+            employeeName={employeeName}
+            date={date}
+            schedule={schedule}
+            saving={saving}
+            onCancel={() => onEditingChange(false)}
+            onSave={onSave}
+          />
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -434,145 +493,167 @@ function AttendanceCellEditor({
   onCancel: () => void;
   onSave: (record: AttendanceSaveRecord) => void;
 }) {
-  const [entryMode, setEntryMode] = useState<AttendanceEntryMode>(record?.entryMode ?? "HOURS");
-  const [hours, setHours] = useState(record?.entryMode === "HOURS" ? String(record.workedHours ?? "") : "");
-  const [checkIn, setCheckIn] = useState(record?.checkIn ?? schedule.shiftStart);
-  const [checkOut, setCheckOut] = useState(record?.checkOut ?? schedule.shiftEnd);
+  const initialCheckIn = record?.checkIn ?? schedule.shiftStart;
+  const initialCheckOut = record?.checkOut ?? (
+    record?.entryMode === "HOURS" && record.workedHours !== null && record.workedHours !== undefined
+      ? endTimeForWorkedHours(initialCheckIn, Number(record.workedHours), schedule.breakMinutes) ?? schedule.shiftEnd
+      : schedule.shiftEnd
+  );
+  const initialHours = record?.entryMode === "HOURS" && record.workedHours !== null && record.workedHours !== undefined
+    ? Number(record.workedHours)
+    : record?.entryMode === "TIME_RANGE" && record.workedHours !== null && record.workedHours !== undefined
+      ? Number(record.workedHours)
+      : workedHoursForTimeRange(initialCheckIn, initialCheckOut, schedule.breakMinutes);
+  const [hours, setHours] = useState(initialHours === null ? "" : formatHoursInput(initialHours));
+  const [checkIn, setCheckIn] = useState(initialCheckIn);
+  const [checkOut, setCheckOut] = useState(initialCheckOut);
   const [notes, setNotes] = useState(record?.notes ?? "");
 
-  const workedHours = calculateWorkedHours({
-    status: "PRESENT",
-    entryMode,
-    workedHours: entryMode === "HOURS" && hours !== "" ? Number(hours) : null,
-    regularShiftHours: null,
-    checkIn: entryMode === "TIME_RANGE" ? checkIn : null,
-    checkOut: entryMode === "TIME_RANGE" ? checkOut : null,
-  }, schedule.breakMinutes);
+  const timeOptions = useMemo(() => {
+    const times = new Set<string>();
+    for (let minutes = 0; minutes < 24 * 60; minutes += 15) {
+      times.add(`${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`);
+    }
+    if (checkIn) times.add(checkIn);
+    if (checkOut) times.add(checkOut);
+
+    return Array.from(times).sort().map((time) => {
+      const [hour, minute] = time.split(":").map(Number);
+      const displayTime = new Date(2000, 0, 1, hour, minute).toLocaleTimeString("en-IN", {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      return { id: time, textValue: displayTime, content: displayTime };
+    });
+  }, [checkIn, checkOut]);
+
+  const workedHours = workedHoursForTimeRange(checkIn, checkOut, schedule.breakMinutes);
   const regularHours = getRegularShiftHours(schedule);
   const regular = workedHours === null ? 0 : Math.min(workedHours, regularHours);
   const overtime = workedHours === null ? 0 : Math.max(workedHours - regularHours, 0);
-  const canSave = workedHours !== null;
+  const canSave = workedHours !== null && checkIn !== "" && checkOut > checkIn;
+
+  function handleHoursChange(value: string) {
+    setHours(value);
+    if (value === "") {
+      setCheckOut("");
+      return;
+    }
+
+    const nextEndTime = endTimeForWorkedHours(checkIn, Number(value), schedule.breakMinutes);
+    setCheckOut(nextEndTime ?? "");
+  }
+
+  function handleStartTimeChange(value: string) {
+    setCheckIn(value);
+    if (hours !== "") {
+      const nextEndTime = endTimeForWorkedHours(value, Number(hours), schedule.breakMinutes);
+      setCheckOut(nextEndTime ?? "");
+    }
+  }
+
+  function handleEndTimeChange(value: string) {
+    setCheckOut(value);
+    const nextHours = workedHoursForTimeRange(checkIn, value, schedule.breakMinutes);
+    setHours(nextHours === null ? "" : formatHoursInput(nextHours));
+  }
 
   function save() {
+    const isZeroHours = workedHours === 0;
     onSave({
       employeeId,
       date,
       status: "PRESENT",
-      entryMode,
-      ...(entryMode === "HOURS" ? { workedHours: Number(hours) } : { checkIn, checkOut }),
+      entryMode: isZeroHours ? "HOURS" : "TIME_RANGE",
+      ...(isZeroHours ? { workedHours: 0 } : { checkIn, checkOut }),
       notes: notes || undefined,
     });
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md p-0">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (canSave && !saving) save();
-          }}
-        >
-          <div className="space-y-5 p-6">
-            <DialogHeader className="pb-0">
-              <DialogTitle>{record ? "Edit attendance" : "Log attendance"}</DialogTitle>
-              <DialogDescription>
-                {employeeName} · {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </DialogDescription>
-            </DialogHeader>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (canSave && !saving) save();
+      }}
+    >
+      <div className="space-y-5 p-6">
+        <header>
+          <h2 className="text-base font-semibold">{record ? "Edit attendance" : "Log attendance"}</h2>
+          <p className="text-sm text-muted">
+            {employeeName} · {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </p>
+        </header>
 
-            <div className="grid grid-cols-2 gap-2 rounded-xl bg-surface-secondary p-1">
-              {(["HOURS", "TIME_RANGE"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setEntryMode(value)}
-                  className={`h-10 rounded-lg px-3 text-sm font-medium transition-colors ${entryMode === value
-                    ? "bg-background text-accent shadow-sm"
-                    : "text-muted hover:text-foreground"
-                    }`}
-                >
-                  {value === "HOURS" ? "Hours" : "Start–End"}
-                </button>
-              ))}
-            </div>
+        <label className="block space-y-2 text-sm font-medium" htmlFor="attendance-hours-worked">
+          Hours worked <span className="font-normal text-muted">(excluding lunch)</span>
+          <Input
+            id="attendance-hours-worked"
+            type="number"
+            min="0"
+            max="24"
+            step="0.25"
+            value={hours}
+            onChange={(event) => handleHoursChange(event.target.value)}
+            className="h-11 rounded-xl"
+          />
+        </label>
 
-            {entryMode === "HOURS" ? (
-              <label className="block space-y-2 text-sm font-medium">
-                Hours worked <span className="font-normal text-muted">(excluding lunch)</span>
-                <Input
-                  type="number"
-                  min="0"
-                  max="24"
-                  step="0.25"
-                  value={hours}
-                  onChange={(event) => setHours(event.target.value)}
-                  className="h-11 rounded-xl"
-                />
-              </label>
-            ) : (
-              <div className="grid grid-cols-2 gap-3">
-                <label className="space-y-2 text-sm font-medium">
-                  Start time
-                  <Input
-                    aria-label="Start time"
-                    type="time"
-                    value={checkIn}
-                    onChange={(event) => setCheckIn(event.target.value)}
-                    className="h-11 rounded-xl"
-                  />
-                </label>
-                <label className="space-y-2 text-sm font-medium">
-                  End time
-                  <Input
-                    aria-label="End time"
-                    type="time"
-                    value={checkOut}
-                    onChange={(event) => setCheckOut(event.target.value)}
-                    className="h-11 rounded-xl"
-                  />
-                </label>
-              </div>
-            )}
+        <div className="grid grid-cols-2 gap-3">
+          <SelectField
+            label="Start time"
+            triggerId="attendance-start-time"
+            value={checkIn}
+            onChange={handleStartTimeChange}
+            options={timeOptions}
+            className="gap-2"
+          />
+          <SelectField
+            label="End time"
+            triggerId="attendance-end-time"
+            value={checkOut}
+            onChange={handleEndTimeChange}
+            options={timeOptions.filter((option) => option.id > checkIn)}
+            className="gap-2"
+          />
+        </div>
 
-            <div className="rounded-xl bg-surface-secondary/70 px-4 py-3 text-sm">
-              {workedHours === null
-                ? <span className="text-muted">Enter time to calculate.</span>
-                : workedHours === 0
-                  ? <span className="text-amber-700">0 hours clears this attendance entry.</span>
-                  : (
-                    <span className="font-medium text-foreground">
-                      {regular.toFixed(regular % 1 ? 1 : 0)}h regular
-                      {overtime > 0 && ` · ${overtime.toFixed(overtime % 1 ? 1 : 0)}h overtime`}
-                    </span>
-                  )}
-            </div>
+        <div className="rounded-xl bg-surface-secondary/70 px-4 py-3 text-sm">
+          {workedHours === null
+            ? <span className="text-muted">Enter time to calculate.</span>
+            : workedHours === 0
+              ? <span className="text-amber-700">0 hours clears this attendance entry.</span>
+              : (
+                <span className="font-medium text-foreground">
+                  {regular.toFixed(regular % 1 ? 1 : 0)}h regular
+                  {overtime > 0 && ` · ${overtime.toFixed(overtime % 1 ? 1 : 0)}h overtime`}
+                </span>
+              )}
+        </div>
 
-            <Input
-              aria-label="Attendance note"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="Note (optional)"
-              className="h-11 rounded-xl"
-            />
+        <Input
+          aria-label="Attendance note"
+          value={notes}
+          onChange={(event) => setNotes(event.target.value)}
+          placeholder="Note (optional)"
+          className="h-11 rounded-xl"
+        />
 
-            <DialogFooter className="flex-row gap-3 border-t pt-4">
-              <Button type="button" variant="outline" className="h-10 flex-1 rounded-xl" onClick={onCancel}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={!canSave || saving} className="h-10 flex-1 rounded-xl">
-                {saving ? "Saving…" : "Save"}
-              </Button>
-            </DialogFooter>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+        <div className="flex flex-row gap-3 border-t pt-4">
+          <Button type="button" variant="outline" className="h-10 flex-1 rounded-xl" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={!canSave || saving} className="h-10 flex-1 rounded-xl">
+            {saving ? "Saving…" : "Save"}
+          </Button>
+        </div>
+      </div>
+    </form>
   );
 }
 
@@ -878,7 +959,9 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
                 return (
                   <AttendanceCell
                     record={recMap[cellKey]}
+                    employeeId={employee.id}
                     employeeName={employee.name}
+                    date={ymd}
                     isSunday={isSunday}
                     compact={mode === "monthly"}
                     locked={locked}
@@ -887,11 +970,22 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
                     editable={canEditAttendance}
                     readOnlyReason={editDisabledReason}
                     schedule={schedule}
-                    onEdit={() => setEditingCell({
-                      employeeId: employee.id,
-                      employeeName: employee.name,
-                      date: ymd,
-                    })}
+                    editing={editingCell?.employeeId === employee.id && editingCell?.date === ymd}
+                    onEditingChange={(open) => {
+                      if (open) {
+                        setEditingCell({
+                          employeeId: employee.id,
+                          employeeName: employee.name,
+                          date: ymd,
+                        });
+                      } else {
+                        setEditingCell((current) =>
+                          current?.employeeId === employee.id && current?.date === ymd ? null : current
+                        );
+                      }
+                    }}
+                    saving={saveMutation.isPending}
+                    onSave={(entry) => saveMutation.mutate(entry)}
                   />
                 );
               },
@@ -899,20 +993,6 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
           }),
         ]}
       />
-
-      {editingCell && (
-        <AttendanceCellEditor
-          key={`${editingCell.employeeId}|${editingCell.date}|${recMap[`${editingCell.employeeId}|${editingCell.date}`]?.id ?? "new"}`}
-          record={recMap[`${editingCell.employeeId}|${editingCell.date}`]}
-          employeeId={editingCell.employeeId}
-          employeeName={editingCell.employeeName}
-          date={editingCell.date}
-          schedule={schedule}
-          saving={saveMutation.isPending}
-          onCancel={() => setEditingCell(null)}
-          onSave={(entry) => saveMutation.mutate(entry)}
-        />
-      )}
 
       {/* ── Legend ── */}
       {saveMutation.isError && <p className="text-xs text-danger">{saveMutation.error.message}</p>}
