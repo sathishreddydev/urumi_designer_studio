@@ -644,7 +644,7 @@ export default function OrderDetailPage() {
               {showAddOutfit && (
                 <div
                   key={outfitFormKey}
-                  className="bg-surface-secondary/40 p-4 border rounded-full space-y-4 my-2"
+                  className="bg-surface-secondary/40 p-4 border rounded-lg space-y-4 my-2"
                 >
                   <p className="text-sm font-semibold leading-5 border-b pb-2">
                     New Outfit Details
@@ -690,7 +690,7 @@ export default function OrderDetailPage() {
                 (order.outfits || []).map((outfit: any) => (
                   <div
                     key={outfit.id}
-                    className="border rounded-full p-4 space-y-3 bg-surface hover:border-accent transition-colors"
+                    className="border rounded-lg p-4 space-y-3 bg-surface hover:border-accent transition-colors"
                   >
                     {/* Card header: name left, price + status right */}
                     <div className="flex items-start justify-between gap-3">
