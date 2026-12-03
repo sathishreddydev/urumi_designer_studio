@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Dropdown, Label } from "@heroui/react";
+import { Dropdown } from "@heroui/react";
 import {
   AlertTriangle,
   Check,
@@ -508,11 +508,11 @@ export function StudiosList() {
                             >
                               <Dropdown.Item id="edit" textValue="Edit Studio">
                                 <Pencil className="h-4 w-4 text-neutral-500" />
-                                <Label>Edit Studio</Label>
+                                <span>Edit Studio</span>
                               </Dropdown.Item>
                               <Dropdown.Item id="admin" textValue="Set Admin">
                                 <ShieldCheck className="h-4 w-4 text-neutral-500" />
-                                <Label>Set Admin</Label>
+                                <span>Set Admin</span>
                               </Dropdown.Item>
                             </Dropdown.Menu>
                           </Dropdown.Popover>

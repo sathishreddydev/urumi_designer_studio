@@ -1118,7 +1118,7 @@ export default function OutfitDetailPage() {
               </div>
 
               {/* Add-on rows */}
-              {(outfit.addOns as any[] || []).map((a: any) => (
+              {((outfit.addOns || []) as any[]).map((a: any) => (
                 <div key={a.id} className="flex justify-between items-start py-0.5 pl-3 border-l-2 border-blue-200 dark:border-blue-800">
                   <div className="text-muted">
                     <span className="font-medium text-foreground">{a.name}</span>

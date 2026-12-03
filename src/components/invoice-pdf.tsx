@@ -377,7 +377,7 @@ export function InvoicePDFDocument({ data }: { data: InvoicePDFData }) {
             {(outfit.addOns || []).map((addOn, ai) => (
               <View
                 key={addOn.id}
-                style={i === outfits.length - 1 && ai === (outfit.addOns!.length - 1) ? S.tableRowLast : S.tableRow}
+                style={i === outfits.length - 1 && ai === (outfit.addOns || []).length - 1 ? S.tableRowLast : S.tableRow}
               >
                 <Text style={S.colNo} />
                 <Text style={{ ...S.colName, color: "#666666", fontSize: 9 }}>
