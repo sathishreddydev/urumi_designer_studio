@@ -683,14 +683,14 @@ export default function OrderDetailPage() {
 
               {/* Outfits List */}
               {(order.outfits || []).length === 0 ? (
-                <div className="py-8 text-center text-sm text-muted border-2 border-dashed rounded-lg">
+                <div className="py-8 text-center text-sm text-muted border-2 border-dashed rounded-md">
                   No outfits added to this order yet.
                 </div>
               ) : (
                 (order.outfits || []).map((outfit: any) => (
                   <div
                     key={outfit.id}
-                    className="border rounded-lg p-4 space-y-3 bg-surface hover:border-accent transition-colors"
+                    className="border rounded-md p-4 space-y-3 bg-surface hover:border-accent transition-colors"
                   >
                     {/* Card header: name left, price + status right */}
                     <div className="flex items-start justify-between gap-3">
