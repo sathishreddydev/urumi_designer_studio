@@ -3,13 +3,19 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectField } from "@/components/ui/select-field";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  LockIcon,
-} from "lucide-react";
+import { Clock3, LockIcon, Plus, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -46,6 +52,10 @@ type PublicHoliday = {
   date: string;
   name: string;
 };
+
+function formatHours(hours: number): string {
+  return Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
+}
 
 function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   const queryClient = useQueryClient();
@@ -137,100 +147,173 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
   if (!isAdmin) return null;
 
   return (
-    <div className="rounded-md border bg-background px-3 py-2">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted">
-          Normal shift: <span className="font-medium text-foreground">{settings.shiftStart}–{settings.shiftEnd}</span>
-          {" · "}{settings.breakMinutes} min unpaid break
-          {" · "}{getRegularShiftHours(settings)} regular hours/day
-        </p>
-        <Button size="sm" variant="outline" onClick={() => setOpen((value) => !value)}>
-          {open ? "Close schedule" : "Work schedule"}
+    <div className="rounded-2xl border border-border bg-background p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center gap-2 text-muted">
+          <Clock3 className="size-5 shrink-0 text-accent" />
+          <span className="whitespace-nowrap text-sm font-medium">Default Shift:</span>
+        </div>
+        <span className="rounded-xl bg-surface-secondary px-3 py-2 text-sm font-semibold text-foreground">
+          {settings.shiftStart} – {settings.shiftEnd}
+        </span>
+        <span className="rounded-xl bg-surface-secondary px-3 py-2 text-sm font-medium text-muted">
+          {settings.breakMinutes}m unpaid break
+        </span>
+        <span className="rounded-xl bg-accent/10 px-3 py-2 text-sm font-semibold text-accent">
+          {getRegularShiftHours(settings)}h regular / day
+        </span>
+        <Button
+          size="sm"
+          variant="outline"
+          className="ml-auto h-11 shrink-0 rounded-full px-5"
+          onClick={() => setOpen(true)}
+        >
+          <SlidersHorizontal className="mr-2 size-4" />
+          Work schedule
         </Button>
       </div>
-      {open && (
-        <div className="mt-3 space-y-4 border-t pt-3">
-          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1.2fr_auto] sm:items-end">
-            <div className="space-y-1">
-              <Label className="text-xs" htmlFor="work-shift-start">Shift start</Label>
-              <Input id="work-shift-start" type="time" value={shiftStart} onChange={(event) => setShiftStart(event.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs" htmlFor="work-shift-end">Shift end</Label>
-              <Input id="work-shift-end" type="time" value={shiftEnd} onChange={(event) => setShiftEnd(event.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label className="text-xs" htmlFor="work-break">Unpaid break</Label>
-              <SelectField
-                value={String(breakMinutes)}
-                onChange={(value) => setBreakMinutes(Number(value))}
-                triggerId="work-break"
-                options={[
-                  { id: "30", textValue: "30 minutes", content: "30 minutes" },
-                  { id: "60", textValue: "1 hour", content: "1 hour" },
-                ]}
-              />
-            </div>
-            <Button size="sm" disabled={saveMutation.isPending || getRegularShiftHours({ shiftStart, shiftEnd, breakMinutes }) <= 0} onClick={() => saveMutation.mutate()}>
-              {saveMutation.isPending ? "Saving…" : "Save schedule"}
-            </Button>
-            {saveMutation.isError && <p className="text-xs text-danger sm:col-span-4">{saveMutation.error.message}</p>}
-          </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl p-0">
+          <div className="space-y-6 p-6">
+            <DialogHeader className="pb-0">
+              <DialogTitle>Work schedule</DialogTitle>
+              <DialogDescription>
+                Set the default shift and manage public holidays.
+              </DialogDescription>
+            </DialogHeader>
 
-          <div className="space-y-2 border-t pt-3">
-            <div>
-              <p className="text-sm font-medium">Public holidays</p>
-              <p className="text-xs text-muted">Employees receive normal scheduled-day pay. Public holidays on Sundays are unpaid.</p>
-            </div>
-            <div className="grid gap-2 sm:grid-cols-[1fr_2fr_auto]">
-              <div className="space-y-1">
-                <Label className="text-xs" htmlFor="public-holiday-date">Date</Label>
-                <Input id="public-holiday-date" type="date" value={holidayDate} onChange={(event) => setHolidayDate(event.target.value)} />
+            <section className="space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold">Default shift</h3>
+                <p className="text-xs text-muted">
+                  The unpaid break is excluded from daily worked hours.
+                </p>
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs" htmlFor="public-holiday-name">Holiday name</Label>
-                <Input id="public-holiday-name" value={holidayName} maxLength={100} onChange={(event) => setHolidayName(event.target.value)} placeholder="e.g. Diwali" />
+              <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1.2fr]">
+                <div className="space-y-1.5">
+                  <Label className="text-xs" htmlFor="work-shift-start">Shift start</Label>
+                  <Input
+                    id="work-shift-start"
+                    type="time"
+                    value={shiftStart}
+                    onChange={(event) => setShiftStart(event.target.value)}
+                    className="h-11 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs" htmlFor="work-shift-end">Shift end</Label>
+                  <Input
+                    id="work-shift-end"
+                    type="time"
+                    value={shiftEnd}
+                    onChange={(event) => setShiftEnd(event.target.value)}
+                    className="h-11 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs" htmlFor="work-break">Unpaid break</Label>
+                  <SelectField
+                    value={String(breakMinutes)}
+                    onChange={(value) => setBreakMinutes(Number(value))}
+                    triggerId="work-break"
+                    options={[
+                      { id: "30", textValue: "30 minutes", content: "30 minutes" },
+                      { id: "60", textValue: "1 hour", content: "1 hour" },
+                    ]}
+                  />
+                </div>
               </div>
-              <Button
-                size="sm"
-                className="self-end"
-                disabled={!holidayDate || !holidayName.trim() || saveHolidayMutation.isPending}
-                onClick={() => saveHolidayMutation.mutate()}
-              >
-                {saveHolidayMutation.isPending ? "Saving…" : "Add holiday"}
+              {saveMutation.isError && (
+                <p className="text-sm text-danger" role="alert">{saveMutation.error.message}</p>
+              )}
+              <div className="flex justify-end border-b pb-5">
+                <Button
+                  size="sm"
+                  className="h-10 rounded-xl px-4"
+                  disabled={saveMutation.isPending || getRegularShiftHours({ shiftStart, shiftEnd, breakMinutes }) <= 0}
+                  onClick={() => saveMutation.mutate()}
+                >
+                  {saveMutation.isPending ? "Saving…" : "Save schedule"}
+                </Button>
+              </div>
+            </section>
+
+            <section className="space-y-4">
+              <div>
+                <h3 className="text-sm font-semibold">Public holidays</h3>
+                <p className="text-xs text-muted">
+                  Employees receive normal scheduled-day pay. Public holidays on Sundays are unpaid.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
+                <div className="space-y-1.5">
+                  <Label className="text-xs" htmlFor="public-holiday-date">Date</Label>
+                  <Input
+                    id="public-holiday-date"
+                    type="date"
+                    value={holidayDate}
+                    onChange={(event) => setHolidayDate(event.target.value)}
+                    className="h-11 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs" htmlFor="public-holiday-name">Holiday name</Label>
+                  <Input
+                    id="public-holiday-name"
+                    value={holidayName}
+                    maxLength={100}
+                    onChange={(event) => setHolidayName(event.target.value)}
+                    placeholder="e.g. Diwali"
+                    className="h-11 rounded-xl"
+                  />
+                </div>
+                <Button
+                  size="sm"
+                  className="h-11 rounded-xl px-4"
+                  disabled={!holidayDate || !holidayName.trim() || saveHolidayMutation.isPending}
+                  onClick={() => saveHolidayMutation.mutate()}
+                >
+                  {saveHolidayMutation.isPending ? "Saving…" : "Add holiday"}
+                </Button>
+              </div>
+              {(holidaysError || saveHolidayMutation.isError || deleteHolidayMutation.isError) && (
+                <p className="text-sm text-danger" role="alert">
+                  {holidaysError ? "Failed to load public holidays." : saveHolidayMutation.error?.message ?? deleteHolidayMutation.error?.message}
+                </p>
+              )}
+              {publicHolidays.length > 0 && (
+                <ul className="max-h-48 divide-y overflow-y-auto rounded-xl border border-border">
+                  {publicHolidays.map((holiday) => {
+                    const sunday = new Date(`${holiday.date}T00:00:00.000Z`).getUTCDay() === 0;
+                    return (
+                      <li key={holiday.date} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                        <span>
+                          <span className="font-medium">{holiday.name}</span>
+                          <span className="text-muted"> · {holiday.date}{sunday ? " · Sunday (unpaid)" : ""}</span>
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={deleteHolidayMutation.isPending}
+                          onClick={() => deleteHolidayMutation.mutate(holiday.date)}
+                        >
+                          Remove
+                        </Button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            <DialogFooter className="border-t pt-4">
+              <Button variant="outline" className="rounded-xl px-5" onClick={() => setOpen(false)}>
+                Close
               </Button>
-            </div>
-            {(holidaysError || saveHolidayMutation.isError || deleteHolidayMutation.isError) && (
-              <p className="text-xs text-danger" role="alert">
-                {holidaysError ? "Failed to load public holidays." : saveHolidayMutation.error?.message ?? deleteHolidayMutation.error?.message}
-              </p>
-            )}
-            {publicHolidays.length > 0 && (
-              <ul className="max-h-40 divide-y overflow-y-auto rounded border">
-                {publicHolidays.map((holiday) => {
-                  const sunday = new Date(`${holiday.date}T00:00:00.000Z`).getUTCDay() === 0;
-                  return (
-                    <li key={holiday.date} className="flex items-center justify-between gap-2 px-2 py-1.5 text-xs">
-                      <span>
-                        <span className="font-medium">{holiday.name}</span>
-                        <span className="text-muted"> · {holiday.date}{sunday ? " · Sunday (unpaid)" : ""}</span>
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        disabled={deleteHolidayMutation.isPending}
-                        onClick={() => deleteHolidayMutation.mutate(holiday.date)}
-                      >
-                        Remove
-                      </Button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            </DialogFooter>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
@@ -238,6 +321,7 @@ function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
 function AttendanceCell({
   record,
   employeeId,
+  employeeName,
   date,
   isSunday,
   compact,
@@ -255,6 +339,7 @@ function AttendanceCell({
 }: {
   record: any;
   employeeId: string;
+  employeeName: string;
   date: string;
   isSunday: boolean;
   compact: boolean;
@@ -295,6 +380,7 @@ function AttendanceCell({
         key={`${employeeId}-${date}-${record?.id ?? "new"}`}
         record={record}
         employeeId={employeeId}
+        employeeName={employeeName}
         date={date}
         schedule={schedule}
         saving={saving}
@@ -305,13 +391,13 @@ function AttendanceCell({
   }
 
   let summary = "Enter";
-  let detail = "";
+  let hasHoursRecord = false;
+  let hasOvertime = false;
   if (record?.entryMode && savedHours !== null) {
     const savedRegularHours = Number(record.regularShiftHours) > 0 ? Number(record.regularShiftHours) : regularHoursPerDay;
-    const regular = Math.min(savedHours, savedRegularHours);
-    const overtime = Math.max(savedHours - savedRegularHours, 0);
-    summary = `${isSunday ? "Sun " : ""}${regular.toFixed(regular % 1 ? 1 : 0)}h`;
-    detail = overtime > 0 ? `OT ${overtime.toFixed(overtime % 1 ? 1 : 0)}h` : "Regular";
+    hasHoursRecord = true;
+    hasOvertime = savedHours > savedRegularHours;
+    summary = `${formatHours(savedHours)}h`;
   } else if (record?.status === "ABSENT") {
     summary = "Absent";
   } else if (record?.status === "HOLIDAY") {
@@ -323,17 +409,36 @@ function AttendanceCell({
   }
 
   const readOnly = compact || locked || !editable;
+  const isEmpty = !record?.entryMode && !record?.status;
   return (
     <button
       type="button"
       disabled={readOnly}
       onClick={onEdit}
-      className={`mx-auto flex min-h-8 w-full flex-col items-center justify-center rounded px-1 text-[10px] leading-tight ${locked ? "text-muted" : record?.entryMode ? "text-foreground hover:bg-surface-secondary" : "text-muted hover:bg-surface-secondary"
-        } ${compact ? "min-h-5" : ""}`}
-      title={locked ? "Salary paid — attendance locked" : compact ? "Switch to weekly view to edit attendance" : editable ? "Edit attendance" : readOnlyReason}
+      className="mx-auto flex min-h-10 w-full items-center justify-center rounded-md px-1 transition-colors disabled:cursor-not-allowed"
+      title={locked ? "Salary paid — attendance locked" : compact ? "Switch to weekly view to edit attendance" : editable ? isEmpty ? "Log attendance" : "Edit attendance" : readOnlyReason}
     >
-      <span>{locked && <LockIcon className="mr-1 inline h-3 w-3" />}{summary}</span>
-      {detail && !compact && <span className={detail.startsWith("OT") ? "font-medium text-amber-700" : "text-muted"}>{detail}</span>}
+      {isEmpty && !readOnly ? (
+        <span className="inline-flex min-w-20 items-center justify-center gap-1 rounded-full border border-dashed border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/50 hover:bg-accent/5 hover:text-accent">
+          <Plus className="size-3.5" />
+          Log
+        </span>
+      ) : hasHoursRecord ? (
+        <span
+          className={`inline-flex min-w-16 items-center justify-center rounded-full px-3 py-1.5 text-xs font-semibold ${
+            hasOvertime
+              ? "bg-amber-100 text-amber-800"
+              : "bg-emerald-100 text-emerald-700"
+          }`}
+        >
+          {summary}
+        </span>
+      ) : (
+        <span className={`text-xs ${locked ? "text-muted" : "text-foreground"}`}>
+          {locked && <LockIcon className="mr-1 inline size-3" />}
+          {summary}
+        </span>
+      )}
     </button>
   );
 }
@@ -341,6 +446,7 @@ function AttendanceCell({
 function AttendanceCellEditor({
   record,
   employeeId,
+  employeeName,
   date,
   schedule,
   saving,
@@ -349,6 +455,7 @@ function AttendanceCellEditor({
 }: {
   record: any;
   employeeId: string;
+  employeeName: string;
   date: string;
   schedule: WorkScheduleSettings;
   saving: boolean;
@@ -386,38 +493,115 @@ function AttendanceCellEditor({
   }
 
   return (
-    <div className="min-w-36 space-y-1.5 rounded border bg-background p-2 text-left shadow-sm">
-      <div className="grid grid-cols-2 gap-1">
-        {(["HOURS", "TIME_RANGE"] as const).map((value) => (
-          <button key={value} type="button" onClick={() => setEntryMode(value)} className={`rounded border px-1 py-1 text-[9px] ${entryMode === value ? "border-accent bg-accent/10 font-semibold text-accent" : "text-muted"}`}>
-            {value === "HOURS" ? "Hours" : "Start–End"}
-          </button>
-        ))}
-      </div>
-      {entryMode === "HOURS" ? (
-        <label className="block text-[9px] text-muted">
-          Hours worked, excluding lunch
-          <Input type="number" min="0" max="24" step="0.25" value={hours} onChange={(event) => setHours(event.target.value)} className="mt-0.5 h-7 rounded" />
-        </label>
-      ) : (
-        <div className="grid grid-cols-2 gap-1">
-          <label className="text-[9px] text-muted">Start<Input aria-label="Start time" type="time" value={checkIn} onChange={(event) => setCheckIn(event.target.value)} className="mt-0.5 h-7 rounded px-1 text-[10px]" /></label>
-          <label className="text-[9px] text-muted">End<Input aria-label="End time" type="time" value={checkOut} onChange={(event) => setCheckOut(event.target.value)} className="mt-0.5 h-7 rounded px-1 text-[10px]" /></label>
-        </div>
-      )}
-      <p className="text-[9px] font-medium text-foreground">
-        {workedHours === null
-          ? "Enter time to calculate"
-          : workedHours === 0
-            ? "0 hours clears this attendance entry"
-            : `${regular.toFixed(regular % 1 ? 1 : 0)}h regular · ${overtime.toFixed(overtime % 1 ? 1 : 0)}h OT`}
-      </p>
-      <Input aria-label="Attendance note" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Note (optional)" className="h-7 rounded text-[10px]" />
-      <div className="flex justify-end gap-1">
-        <button type="button" onClick={onCancel} className="rounded px-2 py-1 text-[10px] text-muted">Cancel</button>
-        <button type="button" disabled={!canSave || saving} onClick={save} className="rounded bg-accent px-2 py-1 text-[10px] text-accent-foreground disabled:opacity-50">{saving ? "Saving…" : "Save"}</button>
-      </div>
-    </div>
+    <Dialog open onOpenChange={(open) => !open && onCancel()}>
+      <DialogContent className="w-[calc(100vw-2rem)] max-w-md p-0">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (canSave && !saving) save();
+          }}
+        >
+          <div className="space-y-5 p-6">
+            <DialogHeader className="pb-0">
+              <DialogTitle>{record ? "Edit attendance" : "Log attendance"}</DialogTitle>
+              <DialogDescription>
+                {employeeName} · {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="grid grid-cols-2 gap-2 rounded-xl bg-surface-secondary p-1">
+              {(["HOURS", "TIME_RANGE"] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setEntryMode(value)}
+                  className={`h-10 rounded-lg px-3 text-sm font-medium transition-colors ${
+                    entryMode === value
+                      ? "bg-background text-accent shadow-sm"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  {value === "HOURS" ? "Hours" : "Start–End"}
+                </button>
+              ))}
+            </div>
+
+            {entryMode === "HOURS" ? (
+              <label className="block space-y-2 text-sm font-medium">
+                Hours worked <span className="font-normal text-muted">(excluding lunch)</span>
+                <Input
+                  type="number"
+                  min="0"
+                  max="24"
+                  step="0.25"
+                  value={hours}
+                  onChange={(event) => setHours(event.target.value)}
+                  className="h-11 rounded-xl"
+                />
+              </label>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <label className="space-y-2 text-sm font-medium">
+                  Start time
+                  <Input
+                    aria-label="Start time"
+                    type="time"
+                    value={checkIn}
+                    onChange={(event) => setCheckIn(event.target.value)}
+                    className="h-11 rounded-xl"
+                  />
+                </label>
+                <label className="space-y-2 text-sm font-medium">
+                  End time
+                  <Input
+                    aria-label="End time"
+                    type="time"
+                    value={checkOut}
+                    onChange={(event) => setCheckOut(event.target.value)}
+                    className="h-11 rounded-xl"
+                  />
+                </label>
+              </div>
+            )}
+
+            <div className="rounded-xl bg-surface-secondary/70 px-4 py-3 text-sm">
+              {workedHours === null
+                ? <span className="text-muted">Enter time to calculate.</span>
+                : workedHours === 0
+                  ? <span className="text-amber-700">0 hours clears this attendance entry.</span>
+                  : (
+                    <span className="font-medium text-foreground">
+                      {regular.toFixed(regular % 1 ? 1 : 0)}h regular
+                      {overtime > 0 && ` · ${overtime.toFixed(overtime % 1 ? 1 : 0)}h overtime`}
+                    </span>
+                  )}
+            </div>
+
+            <Input
+              aria-label="Attendance note"
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
+              placeholder="Note (optional)"
+              className="h-11 rounded-xl"
+            />
+
+            <DialogFooter className="flex-row gap-3 border-t pt-4">
+              <Button type="button" variant="outline" className="h-10 flex-1 rounded-xl" onClick={onCancel}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!canSave || saving} className="h-10 flex-1 rounded-xl">
+                {saving ? "Saving…" : "Save"}
+              </Button>
+            </DialogFooter>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -428,6 +612,7 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
   const [mode, setMode] = useState<"weekly" | "monthly">("weekly");
   const [weekPeriod, setWeekPeriod] = useState(currentWeekMonday());
   const [monthPeriod, setMonthPeriod] = useState(currentYearMonth());
+  const [employeeSearch, setEmployeeSearch] = useState("");
 
   const isWeek = mode === "weekly";
   const period = isWeek ? weekPeriod : monthPeriod;
@@ -449,6 +634,13 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
   const employees: any[] = (empData?.employees ?? []).filter((employee: any) =>
     displayDates.some((date) => isEmployedOnDate(employee.employmentPeriods ?? [], toYMD(date)))
   );
+  const filteredEmployees = useMemo(() => {
+    const query = employeeSearch.trim().toLowerCase();
+    if (!query) return employees;
+    return employees.filter((employee: any) =>
+      `${employee.name ?? ""} ${employee.jobRole ?? ""}`.toLowerCase().includes(query)
+    );
+  }, [employees, employeeSearch]);
   const { data: savedSchedule } = useQuery<WorkScheduleSettings>({
     queryKey: ["employee-payroll-settings"],
     queryFn: async () => {
@@ -560,7 +752,7 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
 
   const isLoading = empLoading || attLoading || paymentsLoading || holidaysLoading;
   const hasTableError = employeesError || attendanceError || paymentsError || holidaysLoadError;
-  const tableRows = isLoading || hasTableError ? [] : employees;
+  const tableRows = isLoading || hasTableError ? [] : filteredEmployees;
   const canEditAttendance = isAdmin && !attendanceError && !paymentsError && !paymentsLoading && !holidaysLoadError;
   const editDisabledReason = paymentsLoading
     ? "Checking paid periods"
@@ -584,6 +776,17 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
         onWeekChange={setWeekPeriod}
         onMonthChange={setMonthPeriod}
       />
+
+      <div className="relative w-full">
+        <Search className="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-muted" />
+        <Input
+          aria-label="Search employee or role"
+          placeholder="Search employee or role..."
+          value={employeeSearch}
+          onChange={(event) => setEmployeeSearch(event.target.value)}
+          className="h-14 w-full rounded-2xl border border-border bg-background pl-12 shadow-sm"
+        />
+      </div>
 
       <WorkScheduleSettingsPanel isAdmin={isAdmin} />
 
@@ -641,7 +844,9 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
 
           return (
             <div className="py-10 text-center text-muted text-sm">
-              No active employees found.
+              {employeeSearch.trim()
+                ? `No employees found for "${employeeSearch.trim()}".`
+                : "No active employees found."}
             </div>
           );
         }}
@@ -703,6 +908,7 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
                     <AttendanceCell
                       record={recMap[cellKey]}
                       employeeId={employee.id}
+                      employeeName={employee.name}
                       date={ymd}
                       isSunday={isSunday}
                       compact={mode === "monthly"}
