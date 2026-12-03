@@ -80,14 +80,14 @@ export function PeriodNavigator({
           >
             <Tabs.Tab
               id="weekly"
-              className="h-10 w-auto min-w-[6.25rem] whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted data-[selected=true]:text-white"
+              className="w-auto min-w-[6.25rem] whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted data-[selected=true]:text-white"
             >
               Weekly
               <Tabs.Indicator className="rounded-lg bg-accent shadow-none" />
             </Tabs.Tab>
             <Tabs.Tab
               id="monthly"
-              className="h-10 w-auto min-w-[6.25rem] whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted data-[selected=true]:text-white"
+              className="w-auto min-w-[6.25rem] whitespace-nowrap rounded-lg px-4 text-sm font-medium text-muted data-[selected=true]:text-white"
             >
               Monthly
               <Tabs.Indicator className="rounded-lg bg-accent shadow-none" />
@@ -96,7 +96,7 @@ export function PeriodNavigator({
         </Tabs.ListContainer>
       </Tabs>
 
-      <div className="flex h-14 w-full items-center gap-2 rounded-2xl border border-border bg-background px-3 shadow-sm sm:w-[340px]">
+      <div className="flex w-full items-center gap-2 rounded-2xl border border-border bg-background px-3 shadow-sm sm:w-[340px]">
         <button
           type="button"
           aria-label={`Previous ${isWeekly ? "week" : "month"}`}
@@ -138,7 +138,7 @@ export function PeriodNavigator({
       <button
         type="button"
         onClick={handleToday}
-        className="h-14 shrink-0 rounded-2xl bg-accent/10 px-5 text-sm font-semibold text-accent transition-colors hover:bg-accent/15"
+        className="shrink-0 rounded-2xl bg-accent/10 px-5 text-sm font-semibold text-accent transition-colors hover:bg-accent/15"
       >
         Today
       </button>
