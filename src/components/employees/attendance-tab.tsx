@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SelectField } from "@/components/ui/select-field";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Clock3, LockIcon, Plus, Search, SlidersHorizontal } from "lucide-react";
@@ -54,7 +55,7 @@ type PublicHoliday = {
 };
 
 function formatHours(hours: number): string {
-  return Number.isInteger(hours) ? String(hours) : hours.toFixed(1);
+  return String(Number(hours.toFixed(2)));
 }
 
 function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
@@ -330,11 +331,8 @@ function AttendanceCell({
   publicHoliday,
   editable,
   readOnlyReason,
-  editing,
   schedule,
   saving,
-  onEdit,
-  onCancel,
   onSave,
 }: {
   record: any;
@@ -348,13 +346,11 @@ function AttendanceCell({
   publicHoliday: PublicHoliday | null;
   editable: boolean;
   readOnlyReason: string;
-  editing: boolean;
   schedule: WorkScheduleSettings;
   saving: boolean;
-  onEdit: () => void;
-  onCancel: () => void;
-  onSave: (record: AttendanceSaveRecord) => void;
+  onSave: (record: AttendanceSaveRecord, onSuccess: () => void) => void;
 }) {
+  const [open, setOpen] = useState(false);
   if (inactive) return <span className="text-xs text-muted/50">—</span>;
   if (publicHoliday) {
     const sunday = isSunday;
@@ -373,22 +369,6 @@ function AttendanceCell({
   const savedHours = record?.entryMode
     ? calculateWorkedHours(record, schedule.breakMinutes)
     : null;
-
-  if (editing && editable && !locked && !compact) {
-    return (
-      <AttendanceCellEditor
-        key={`${employeeId}-${date}-${record?.id ?? "new"}`}
-        record={record}
-        employeeId={employeeId}
-        employeeName={employeeName}
-        date={date}
-        schedule={schedule}
-        saving={saving}
-        onCancel={onCancel}
-        onSave={onSave}
-      />
-    );
-  }
 
   let summary = "Enter";
   let hasHoursRecord = false;
@@ -410,11 +390,11 @@ function AttendanceCell({
 
   const readOnly = compact || locked || !editable;
   const isEmpty = !record?.entryMode && !record?.status;
-  return (
+  const cellButton = (
     <button
       type="button"
       disabled={readOnly}
-      onClick={onEdit}
+      onClick={() => setOpen(true)}
       className="mx-auto flex min-h-10 w-full items-center justify-center rounded-md px-1 transition-colors disabled:cursor-not-allowed"
       title={locked ? "Salary paid — attendance locked" : compact ? "Switch to weekly view to edit attendance" : editable ? isEmpty ? "Log attendance" : "Edit attendance" : readOnlyReason}
     >
@@ -441,6 +421,30 @@ function AttendanceCell({
       )}
     </button>
   );
+
+  if (readOnly) return cellButton;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>{cellButton}</PopoverTrigger>
+      <PopoverContent
+        align="center"
+        sideOffset={8}
+        className="z-50 w-[22.5rem] max-w-[calc(100vw-2rem)] border border-border bg-background p-0 shadow-xl"
+      >
+        <AttendanceCellEditor
+          record={record}
+          employeeId={employeeId}
+          employeeName={employeeName}
+          date={date}
+          schedule={schedule}
+          saving={saving}
+          onClose={() => setOpen(false)}
+          onSave={onSave}
+        />
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 function AttendanceCellEditor({
@@ -450,7 +454,7 @@ function AttendanceCellEditor({
   date,
   schedule,
   saving,
-  onCancel,
+  onClose,
   onSave,
 }: {
   record: any;
@@ -459,149 +463,124 @@ function AttendanceCellEditor({
   date: string;
   schedule: WorkScheduleSettings;
   saving: boolean;
-  onCancel: () => void;
-  onSave: (record: AttendanceSaveRecord) => void;
+  onClose: () => void;
+  onSave: (record: AttendanceSaveRecord, onSuccess: () => void) => void;
 }) {
-  const [entryMode, setEntryMode] = useState<AttendanceEntryMode>(record?.entryMode ?? "HOURS");
-  const [hours, setHours] = useState(record?.entryMode === "HOURS" ? String(record.workedHours ?? "") : "");
-  const [checkIn, setCheckIn] = useState(record?.checkIn ?? schedule.shiftStart);
-  const [checkOut, setCheckOut] = useState(record?.checkOut ?? schedule.shiftEnd);
-  const [notes, setNotes] = useState(record?.notes ?? "");
-
-  const workedHours = calculateWorkedHours({
-    status: "PRESENT",
-    entryMode,
-    workedHours: entryMode === "HOURS" && hours !== "" ? Number(hours) : null,
-    regularShiftHours: null,
-    checkIn: entryMode === "TIME_RANGE" ? checkIn : null,
-    checkOut: entryMode === "TIME_RANGE" ? checkOut : null,
-  }, schedule.breakMinutes);
+  const existingHours = record?.entryMode
+    ? calculateWorkedHours(record, schedule.breakMinutes)
+    : null;
+  const [hours, setHours] = useState(existingHours === null ? "" : String(existingHours));
   const regularHours = getRegularShiftHours(schedule);
-  const regular = workedHours === null ? 0 : Math.min(workedHours, regularHours);
-  const overtime = workedHours === null ? 0 : Math.max(workedHours - regularHours, 0);
-  const canSave = workedHours !== null;
 
-  function save() {
+  function saveHours(workedHours: number) {
     onSave({
       employeeId,
       date,
       status: "PRESENT",
-      entryMode,
-      ...(entryMode === "HOURS" ? { workedHours: Number(hours) } : { checkIn, checkOut }),
-      notes: notes || undefined,
-    });
+      entryMode: "HOURS",
+      workedHours,
+    }, onClose);
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="w-[calc(100vw-2rem)] max-w-md p-0">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (canSave && !saving) save();
-          }}
+    <div className="space-y-3.5 p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-base font-semibold text-foreground">{employeeName}</h3>
+          <p className="text-sm text-muted">
+            {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+            })}
+          </p>
+        </div>
+        <Button
+          type="button"
+          size="icon"
+          variant="ghost"
+          aria-label="Close attendance editor"
+          className="-mr-2 -mt-2 size-8 shrink-0 rounded-full text-muted"
+          onClick={onClose}
         >
-          <div className="space-y-5 p-6">
-            <DialogHeader className="pb-0">
-              <DialogTitle>{record ? "Edit attendance" : "Log attendance"}</DialogTitle>
-              <DialogDescription>
-                {employeeName} · {new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </DialogDescription>
-            </DialogHeader>
+          <span aria-hidden="true" className="text-xl leading-none">×</span>
+        </Button>
+      </div>
 
-            <div className="grid grid-cols-2 gap-2 rounded-xl bg-surface-secondary p-1">
-              {(["HOURS", "TIME_RANGE"] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => setEntryMode(value)}
-                  className={`h-10 rounded-lg px-3 text-sm font-medium transition-colors ${
-                    entryMode === value
-                      ? "bg-background text-accent shadow-sm"
-                      : "text-muted hover:text-foreground"
-                  }`}
-                >
-                  {value === "HOURS" ? "Hours" : "Start–End"}
-                </button>
-              ))}
-            </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button
+          type="button"
+          disabled={saving || regularHours <= 0}
+          className="h-12 rounded-2xl bg-emerald-100 text-sm font-semibold text-emerald-700 hover:bg-emerald-200"
+          onClick={() => saveHours(regularHours)}
+        >
+          Full ({formatHours(regularHours)}h)
+        </Button>
+        <Button
+          type="button"
+          disabled={saving || regularHours <= 0}
+          variant="secondary"
+          className="h-12 rounded-2xl text-sm font-semibold"
+          onClick={() => saveHours(regularHours / 2)}
+        >
+          Half ({formatHours(regularHours / 2)}h)
+        </Button>
+        <Button
+          type="button"
+          disabled={saving || regularHours <= 0 || regularHours + 2 > 24}
+          className="h-12 rounded-2xl bg-yellow-100 text-sm font-semibold text-yellow-800 hover:bg-yellow-200"
+          onClick={() => saveHours(regularHours + 2)}
+        >
+          +2h OT ({formatHours(regularHours + 2)}h)
+        </Button>
+        <Button
+          type="button"
+          disabled={saving}
+          className="h-12 rounded-2xl bg-pink-100 text-sm font-semibold text-pink-800 hover:bg-pink-200"
+          onClick={() => onSave({ employeeId, date, status: "ABSENT" }, onClose)}
+        >
+          Absent (0h)
+        </Button>
+      </div>
 
-            {entryMode === "HOURS" ? (
-              <label className="block space-y-2 text-sm font-medium">
-                Hours worked <span className="font-normal text-muted">(excluding lunch)</span>
-                <Input
-                  type="number"
-                  min="0"
-                  max="24"
-                  step="0.25"
-                  value={hours}
-                  onChange={(event) => setHours(event.target.value)}
-                  className="h-11 rounded-xl"
-                />
-              </label>
-            ) : (
-              <div className="grid grid-cols-2 gap-3">
-                <label className="space-y-2 text-sm font-medium">
-                  Start time
-                  <Input
-                    aria-label="Start time"
-                    type="time"
-                    value={checkIn}
-                    onChange={(event) => setCheckIn(event.target.value)}
-                    className="h-11 rounded-xl"
-                  />
-                </label>
-                <label className="space-y-2 text-sm font-medium">
-                  End time
-                  <Input
-                    aria-label="End time"
-                    type="time"
-                    value={checkOut}
-                    onChange={(event) => setCheckOut(event.target.value)}
-                    className="h-11 rounded-xl"
-                  />
-                </label>
-              </div>
-            )}
+      <div className="border-t border-border pt-3.5">
+        <Label className="mb-2 block text-sm font-medium text-muted" htmlFor={`custom-hours-${employeeId}-${date}`}>
+          Custom hours
+        </Label>
+        <div className="flex gap-2">
+          <Input
+            id={`custom-hours-${employeeId}-${date}`}
+            aria-label="Custom hours"
+            type="number"
+            min="0.25"
+            max="24"
+            step="0.25"
+            value={hours}
+            onChange={(event) => setHours(event.target.value)}
+            placeholder="e.g. 9.5"
+            className="h-11 min-w-0 flex-1 rounded-2xl"
+          />
+          <Button
+            type="button"
+            disabled={saving || !hours || !Number.isFinite(Number(hours)) || Number(hours) <= 0 || Number(hours) > 24}
+            className="h-11 rounded-2xl bg-purple-700 px-5 text-white hover:bg-purple-800"
+            onClick={() => saveHours(Number(hours))}
+          >
+            {saving ? "Saving…" : "Save"}
+          </Button>
+        </div>
+      </div>
 
-            <div className="rounded-xl bg-surface-secondary/70 px-4 py-3 text-sm">
-              {workedHours === null
-                ? <span className="text-muted">Enter time to calculate.</span>
-                : workedHours === 0
-                  ? <span className="text-amber-700">0 hours clears this attendance entry.</span>
-                  : (
-                    <span className="font-medium text-foreground">
-                      {regular.toFixed(regular % 1 ? 1 : 0)}h regular
-                      {overtime > 0 && ` · ${overtime.toFixed(overtime % 1 ? 1 : 0)}h overtime`}
-                    </span>
-                  )}
-            </div>
-
-            <Input
-              aria-label="Attendance note"
-              value={notes}
-              onChange={(event) => setNotes(event.target.value)}
-              placeholder="Note (optional)"
-              className="h-11 rounded-xl"
-            />
-
-            <DialogFooter className="flex-row gap-3 border-t pt-4">
-              <Button type="button" variant="outline" className="h-10 flex-1 rounded-xl" onClick={onCancel}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={!canSave || saving} className="h-10 flex-1 rounded-xl">
-                {saving ? "Saving…" : "Save"}
-              </Button>
-            </DialogFooter>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <Button
+        type="button"
+        variant="ghost"
+        disabled={saving || !record}
+        className="h-8 w-full text-sm font-medium text-muted hover:text-foreground"
+        onClick={() => saveHours(0)}
+      >
+        Clear entry
+      </Button>
+    </div>
   );
 }
 
@@ -731,8 +710,6 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
     return m;
   }, [attendanceData]);
 
-  const [editingCell, setEditingCell] = useState<string | null>(null);
-
   const saveMutation = useMutation({
     mutationFn: async (record: AttendanceSaveRecord) => {
       const res = await fetch("/api/employees/attendance/bulk", {
@@ -744,7 +721,6 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
       if (!res.ok) throw new Error(result.error?.formErrors?.[0] ?? "Failed to save attendance");
     },
     onSuccess: () => {
-      setEditingCell(null);
       queryClient.invalidateQueries({ queryKey: ["attendance-range"] });
       queryClient.invalidateQueries({ queryKey: ["payroll"] });
     },
@@ -917,12 +893,9 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
                       publicHoliday={holidayMap.get(ymd) ?? null}
                       editable={canEditAttendance}
                       readOnlyReason={editDisabledReason}
-                      editing={editingCell === cellKey}
                       schedule={schedule}
                       saving={saveMutation.isPending}
-                      onEdit={() => setEditingCell(cellKey)}
-                      onCancel={() => setEditingCell(null)}
-                      onSave={(entry) => saveMutation.mutate(entry)}
+                      onSave={(entry, onSuccess) => saveMutation.mutate(entry, { onSuccess })}
                     />
                   );
                 },
