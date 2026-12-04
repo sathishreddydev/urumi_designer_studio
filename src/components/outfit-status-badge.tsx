@@ -82,14 +82,13 @@ export { SHORT_STATUS_LABELS };
 
 // ─── Semantic status groupings ────────────────────────────────────────────────
 
-/** Statuses from which completion photos can be uploaded. */
+/** Statuses from which completion photos can be uploaded before delivery. */
 export const COMPLETION_STATUSES = [
   "PRODUCTION_COMPLETED",
   "TRIAL",
   "ALTERATION",
   "QC",
   "READY_FOR_DELIVERY",
-  "DELIVERED",
 ] as const;
 
 /** Statuses at which the outfit is locked for production — no material changes. */

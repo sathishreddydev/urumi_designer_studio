@@ -337,6 +337,7 @@ export default function OrderDetailPage() {
         const compressed = await compressImage(file);
         const formData = new FormData();
         formData.append("file", compressed);
+        formData.append("outfitId", createdOutfit.id);
         const uploadRes = await fetch("/api/upload", { method: "POST", body: formData });
         if (!uploadRes.ok) {
           const err = await uploadRes.json().catch(() => ({}));

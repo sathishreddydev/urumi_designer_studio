@@ -106,6 +106,7 @@ export function OutfitTypeSelect({
     return (
       <div className="relative">
         <Input
+          variant="secondary"
           ref={inputRef}
           value={customText}
           onChange={handleCustomInput}
@@ -116,7 +117,7 @@ export function OutfitTypeSelect({
           // hidden input to carry the name for uncontrolled forms
         />
         {name && (
-          <input type="hidden" name={name} value={customText} />
+          <Input type="hidden" name={name} value={customText} variant="secondary" />
         )}
         {!disabled && (
           <button
@@ -144,6 +145,7 @@ export function OutfitTypeSelect({
       onChange={(val) => val !== null && handleSelectChange(String(val))}
       className="w-full"
       placeholder="Select outfit type"
+      variant="secondary"
     >
       <Select.Trigger className="font-[inherit] text-sm leading-5 w-full">
         <Select.Value />

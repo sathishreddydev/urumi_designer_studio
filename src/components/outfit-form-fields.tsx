@@ -10,6 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { SelectField } from "@/components/ui/select-field";
 import { OutfitTypeSelect } from "@/components/outfit-type-select";
 import { CameraCaptureModal } from "@/components/camera-capture-modal";
+import { formatStatus } from "@/lib/utils";
 
 // ─── Shared types ─────────────────────────────────────────────────────────────
 
@@ -88,7 +89,9 @@ interface OutfitFormFieldsProps {
   designers?: StaffOption[];
   masters?: StaffOption[];
 
-  /** Lock core fields (name/type/price) when outfit is in production */
+  /** Current status, used to explain why core fields are locked */
+  status?: string;
+  /** Lock core fields (name/type/price) */
   coreFieldsLocked?: boolean;
   /** Hides delete affordance etc — used in "new outfit" context */
   isEditMode?: boolean;
@@ -99,6 +102,7 @@ interface OutfitFormFieldsProps {
 export function OutfitFormFields({
   value,
   onChange,
+  status,
   showStaffAssignment = false,
   designers = [],
   masters = [],
@@ -107,6 +111,7 @@ export function OutfitFormFields({
 }: OutfitFormFieldsProps) {
   const [cameraOpen, setCameraOpen] = useState(false);
   const fabricUploadRef = useRef<HTMLInputElement>(null);
+  const isDelivered = status === "DELIVERED";
 
   // Stable blob URL management
   const blobUrlsRef = useRef<string[]>([]);
@@ -127,11 +132,12 @@ export function OutfitFormFields({
     field: K,
     val: OutfitFormValue[K],
   ) {
+    if (isDelivered) return;
     onChange({ ...value, [field]: val });
   }
 
   function addImages(files: FileList | null) {
-    if (!files) return;
+    if (!files || isDelivered) return;
     const valid = Array.from(files).filter((f) =>
       ["image/jpeg", "image/png", "image/webp", "image/jpg"].includes(f.type),
     );
@@ -139,6 +145,7 @@ export function OutfitFormFields({
   }
 
   function removeImage(idx: number) {
+    if (isDelivered) return;
     onChange({
       ...value,
       fabricImages: value.fabricImages.filter((_, i) => i !== idx),
@@ -166,13 +173,14 @@ export function OutfitFormFields({
       {/* Lock notice */}
       {coreFieldsLocked && (
         <p className="text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded px-2 py-1.5">
-          This outfit is in production — name, type, price and other core fields
-          are locked. You can still edit add-ons below.
+          {isDelivered
+            ? "This outfit is delivered and read-only. Add-ons and customer material photos can no longer be changed."
+            : `This outfit is ${status ? formatStatus(status).toLowerCase() : "locked"} — name, type, price and other core fields are locked. You can still edit add-ons below.`}
         </p>
       )}
 
       {/* Core fields grid */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-surface-secondary/30 p-2.5"
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg"
       >
         {/* Name */}
         <div className="space-y-1.5">
@@ -184,6 +192,7 @@ export function OutfitFormFields({
             onChange={(e) => set("name", e.target.value)}
             placeholder="e.g., Heavy Silk Blouse"
             disabled={coreFieldsLocked}
+            variant="secondary"
           />
         </div>
 
@@ -207,6 +216,7 @@ export function OutfitFormFields({
             onChange={(e) => set("occasion", e.target.value)}
             placeholder="e.g. Wedding Reception"
             disabled={coreFieldsLocked}
+            variant="secondary"
           />
         </div>
 
@@ -224,6 +234,7 @@ export function OutfitFormFields({
               onChange={(e) => set("price", e.target.value)}
               placeholder="0.00"
               disabled={coreFieldsLocked}
+              variant="secondary"
             />
           </div>
         </div>
@@ -233,6 +244,7 @@ export function OutfitFormFields({
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">Assigned Designer</Label>
             <SelectField
+              variant="secondary"
               value={value.designerId || "none"}
               onChange={(key) => set("designerId", key === "none" ? "" : key)}
               isDisabled={coreFieldsLocked}
@@ -254,6 +266,7 @@ export function OutfitFormFields({
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">Assigned Master</Label>
             <SelectField
+              variant="secondary"
               value={value.masterId || "none"}
               onChange={(key) => set("masterId", key === "none" ? "" : key)}
               isDisabled={coreFieldsLocked}
@@ -278,6 +291,7 @@ export function OutfitFormFields({
               set("maggamRequired", Boolean(checked))
             }
             disabled={coreFieldsLocked}
+            variant="secondary"
           />
           <label
             htmlFor="maggam"
@@ -324,15 +338,17 @@ export function OutfitFormFields({
             <Plus className="h-3.5 w-3.5 text-accent" />
             Add-ons (Sourced Items)
           </Label>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => set("addOns", [...(value.addOns ?? []), emptyAddOn()])}
-          >
-            <Plus className="h-3.5 w-3.5 mr-1" />
-            Add Item
-          </Button>
+          {!isDelivered && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => set("addOns", [...(value.addOns ?? []), emptyAddOn()])}
+            >
+              <Plus className="h-3.5 w-3.5 mr-1" />
+              Add Item
+            </Button>
+          )}
         </div>
         <p className="text-xs text-muted">
           Items sourced externally (e.g., dupatta) with separate pricing
@@ -342,39 +358,45 @@ export function OutfitFormFields({
             {(value.addOns ?? []).map((addOn, idx) => (
               <div
                 key={addOn.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-lg border bg-surface-secondary/30 p-2.5"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2"
               >
                 <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
                   <Input
                     placeholder="Item name"
                     value={addOn.name}
                     onChange={(e) => updateAddOn(idx, "name", e.target.value)}
-                    className="h-9 min-w-0 text-sm"
+                    disabled={isDelivered}
+                    variant="secondary"                    
                   />
                   <Input
                     placeholder="Price"
                     type="number"
                     value={addOn.price}
                     onChange={(e) => updateAddOn(idx, "price", e.target.value)}
-                    className="h-9 min-w-0 text-sm"
-                  />
+                    disabled={isDelivered}
+                    variant="secondary"
+                   />
                   <Input
                     placeholder="Notes (optional)"
                     value={addOn.notes}
                     onChange={(e) => updateAddOn(idx, "notes", e.target.value)}
+                    disabled={isDelivered}
+                    variant="secondary"
                     className="h-9 min-w-0 text-sm sm:col-span-2"
                   />
                 </div>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="ghost"
-                  aria-label={`Remove add-on ${idx + 1}`}
-                  className="mt-0.5 h-9 w-9 shrink-0 text-muted hover:text-danger"
-                  onClick={() => removeAddOn(idx)}
-                >
-                  <X className="h-3.5 w-3.5" />
-                </Button>
+                {!isDelivered && (
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={`Remove add-on ${idx + 1}`}
+                    className="mt-0.5 h-9 w-9 shrink-0 text-muted hover:text-danger"
+                    onClick={() => removeAddOn(idx)}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                )}
               </div>
             ))}
           </div>
@@ -390,9 +412,11 @@ export function OutfitFormFields({
           Customer Material Images
         </Label>
         <p className="text-xs text-muted">
-          {isEditMode
-            ? "Add new photos or view existing material images."
-            : "Upload photos of the customer's fabric material (optional)."}
+          {isDelivered
+            ? "Material photos are read-only after delivery."
+            : isEditMode
+              ? "Add new photos or view existing material images."
+              : "Upload photos of the customer's fabric material (optional)."}
         </p>
 
         {/* Existing refs in edit mode */}
@@ -428,6 +452,7 @@ export function OutfitFormFields({
                 />
                 <button
                   type="button"
+                  disabled={isDelivered}
                   onClick={() => removeImage(imgIdx)}
                   className="absolute top-0 right-0 bg-danger text-danger-foreground rounded-bl p-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                 >
@@ -439,46 +464,49 @@ export function OutfitFormFields({
         )}
 
         {/* Upload + camera */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => fabricUploadRef.current?.click()}
-          >
-            <ImagePlus className="h-3.5 w-3.5" />
-            {value.fabricImages.length > 0 ||
-              (value.existingFabricRefs || []).length > 0
-              ? "Add More"
-              : "Upload Material Photos"}
-          </Button>
-          <input
-            ref={fabricUploadRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            multiple
-            className="hidden"
-            onChange={(e) => {
-              addImages(e.target.files);
-              e.currentTarget.value = "";
-            }}
-          />
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setCameraOpen(true)}
-          >
-            <Camera className="h-3.5 w-3.5 mr-1.5" />
-            Take Photo
-          </Button>
-        </div>
+        {!isDelivered && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => fabricUploadRef.current?.click()}
+            >
+              <ImagePlus className="h-3.5 w-3.5" />
+              {value.fabricImages.length > 0 ||
+                (value.existingFabricRefs || []).length > 0
+                ? "Add More"
+                : "Upload Material Photos"}
+            </Button>
+            <input
+              ref={fabricUploadRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                addImages(e.target.files);
+                e.currentTarget.value = "";
+              }}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setCameraOpen(true)}
+            >
+              <Camera className="h-3.5 w-3.5 mr-1.5" />
+              Take Photo
+            </Button>
+          </div>
+        )}
       </div>
 
       <CameraCaptureModal
-        open={cameraOpen}
+        open={cameraOpen && !isDelivered}
         onClose={() => setCameraOpen(false)}
         onCapture={(file) => {
+          if (isDelivered) return;
           onChange({ ...value, fabricImages: [...value.fabricImages, file] });
           setCameraOpen(false);
         }}

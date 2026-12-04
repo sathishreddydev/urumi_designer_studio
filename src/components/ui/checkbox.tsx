@@ -15,6 +15,7 @@ export interface CheckboxProps {
   className?: string;
   children?: React.ReactNode;
   "aria-label"?: string;
+  variant?: "primary" | "secondary"
 }
 
 function Checkbox({
@@ -24,6 +25,7 @@ function Checkbox({
   disabled,
   className,
   children,
+  variant = "primary",
   ...props
 }: CheckboxProps) {
   return (
@@ -33,6 +35,7 @@ function Checkbox({
       onChange={onCheckedChange}
       isDisabled={disabled}
       className={className}
+      variant={variant}
       {...props}
     >
       <HeroCheckbox.Content>

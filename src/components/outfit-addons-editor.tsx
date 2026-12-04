@@ -77,23 +77,24 @@ export function OutfitAddOnsEditor({
                   placeholder="Item name"
                   value={addOn.name}
                   onChange={(e) => updateAddOn(idx, "name", e.target.value)}
-                  className="h-8 text-xs"
                   disabled={disabled}
+                  variant="secondary"
                 />
                 <Input
                   placeholder="Price"
                   type="number"
                   value={addOn.price}
                   onChange={(e) => updateAddOn(idx, "price", e.target.value)}
-                  className="h-8 text-xs"
                   disabled={disabled}
+                  variant="secondary"
                 />
                 <Input
                   placeholder="Notes (optional)"
                   value={addOn.notes}
                   onChange={(e) => updateAddOn(idx, "notes", e.target.value)}
-                  className="h-8 text-xs col-span-2"
                   disabled={disabled}
+                  variant="secondary"
+                  className="h-9 min-w-0 text-sm sm:col-span-2"
                 />
               </div>
               {!disabled && (

@@ -385,8 +385,12 @@ export default function OutfitDetailPage() {
         throw new Error("File too large. Please use an image under 20MB.");
       }
       const compressed = await compressImage(file);
+      if (!outfit?.id) {
+        throw new Error("Outfit not found.");
+      }
       const formData = new FormData();
       formData.append("file", compressed);
+      formData.append("outfitId", outfit.id);
       const uploadRes = await fetch("/api/upload", {
         method: "POST",
         body: formData,
@@ -597,136 +601,136 @@ export default function OutfitDetailPage() {
               className="border rounded-lg bg-surface px-3 sm:px-4"
             >
               <Accordion.Heading>
-              <Accordion.Trigger className="hover:no-underline py-2">
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <ImageIcon className="h-4 w-4 text-accent shrink-0" />
-                  {role === "MASTER"
-                    ? "Approved References"
-                    : "Visual References"}
-                  <Badge variant="outline" className="ml-1 text-[10px]">
-                    {/* Count only PATTERN + MAGGAM refs — FABRIC lives in Customer Material */}
-                    {
-                      (outfit.references || []).filter(
-                        (r: any) => r.type === "PATTERN" || r.type === "MAGGAM",
-                      ).length
-                    }
-                  </Badge>
-                </div>
-                <Accordion.Indicator>
+                <Accordion.Trigger className="hover:no-underline py-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <ImageIcon className="h-4 w-4 text-accent shrink-0" />
+                    {role === "MASTER"
+                      ? "Approved References"
+                      : "Visual References"}
+                    <Badge variant="outline" className="ml-1 text-[10px]">
+                      {/* Count only PATTERN + MAGGAM refs — FABRIC lives in Customer Material */}
+                      {
+                        (outfit.references || []).filter(
+                          (r: any) => r.type === "PATTERN" || r.type === "MAGGAM",
+                        ).length
+                      }
+                    </Badge>
+                  </div>
+                  <Accordion.Indicator>
                     <ChevronDown className="h-4 w-4" />
-                </Accordion.Indicator>
-              </Accordion.Trigger>
+                  </Accordion.Indicator>
+                </Accordion.Trigger>
               </Accordion.Heading>
               <Accordion.Panel>
-              <Accordion.Body className="pt-2 pb-4 space-y-6">
-                {role === "MASTER" ? (
-                  // MASTER view — read-only, shows only LOCKED references (already filtered by API)
-                  <>
-                    {patternRefs.length === 0 && maggamRefs.length === 0 ? (
-                      <p className="text-sm text-muted text-center py-4 border border-dashed rounded-lg">
-                        No approved references yet. The designer will lock
-                        references before production starts.
-                      </p>
-                    ) : (
-                      <>
-                        {patternRefs.length > 0 && (
-                          <ReferenceSection
-                            title="Pattern References"
-                            type="PATTERN"
-                            references={patternRefs}
-                            canUpload={false}
-                            canSelect={false}
-                            canLock={false}
-                            isUploading={false}
-                            onUpload={() => { }}
-                            onSelect={() => { }}
-                            onLock={() => { }}
-                            onUnlock={() => { }}
-                            onDelete={() => { }}
-                            onLockSingle={() => { }}
-                            onUnlockSingle={() => { }}
-                          />
-                        )}
-                        {maggamRefs.length > 0 && (
-                          <ReferenceSection
-                            title="Maggam References"
-                            type="MAGGAM"
-                            references={maggamRefs}
-                            canUpload={false}
-                            canSelect={false}
-                            canLock={false}
-                            isUploading={false}
-                            onUpload={() => { }}
-                            onSelect={() => { }}
-                            onLock={() => { }}
-                            onUnlock={() => { }}
-                            onDelete={() => { }}
-                            onLockSingle={() => { }}
-                            onUnlockSingle={() => { }}
-                          />
-                        )}
-                      </>
-                    )}
-                  </>
-                ) : (
-                  // Designer / Admin view — full upload/lock controls
-                  <>
-                    <ReferenceSection
-                      title="Pattern References"
-                      type="PATTERN"
-                      references={patternRefs}
-                      canUpload={!isLocked && can("upload", "reference")}
-                      canSelect={!isLocked && can("select", "reference")}
-                      canLock={!isLocked && can("lock", "reference")}
-                      isUploading={uploadingType === "PATTERN"}
-                      onUpload={(file) =>
-                        uploadRefMutation.mutate({ file, type: "PATTERN" })
-                      }
-                      onSelect={() => { }}
-                      onLock={() =>
-                        lockRefsMutation.mutate({ type: "PATTERN" })
-                      }
-                      onUnlock={() =>
-                        unlockRefsMutation.mutate({ type: "PATTERN" })
-                      }
-                      onDelete={(refId) => deleteRefMutation.mutate(refId)}
-                      onLockSingle={(refId) => lockSingleMutation.mutate(refId)}
-                      onUnlockSingle={(refId) =>
-                        unlockSingleMutation.mutate(refId)
-                      }
-                    />
-
-                    {outfit.maggamRequired && (
+                <Accordion.Body className="pt-2 pb-4 space-y-6">
+                  {role === "MASTER" ? (
+                    // MASTER view — read-only, shows only LOCKED references (already filtered by API)
+                    <>
+                      {patternRefs.length === 0 && maggamRefs.length === 0 ? (
+                        <p className="text-sm text-muted text-center py-4 border border-dashed rounded-lg">
+                          No approved references yet. The designer will lock
+                          references before production starts.
+                        </p>
+                      ) : (
+                        <>
+                          {patternRefs.length > 0 && (
+                            <ReferenceSection
+                              title="Pattern References"
+                              type="PATTERN"
+                              references={patternRefs}
+                              canUpload={false}
+                              canSelect={false}
+                              canLock={false}
+                              isUploading={false}
+                              onUpload={() => { }}
+                              onSelect={() => { }}
+                              onLock={() => { }}
+                              onUnlock={() => { }}
+                              onDelete={() => { }}
+                              onLockSingle={() => { }}
+                              onUnlockSingle={() => { }}
+                            />
+                          )}
+                          {maggamRefs.length > 0 && (
+                            <ReferenceSection
+                              title="Maggam References"
+                              type="MAGGAM"
+                              references={maggamRefs}
+                              canUpload={false}
+                              canSelect={false}
+                              canLock={false}
+                              isUploading={false}
+                              onUpload={() => { }}
+                              onSelect={() => { }}
+                              onLock={() => { }}
+                              onUnlock={() => { }}
+                              onDelete={() => { }}
+                              onLockSingle={() => { }}
+                              onUnlockSingle={() => { }}
+                            />
+                          )}
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    // Designer / Admin view — full upload/lock controls
+                    <>
                       <ReferenceSection
-                        title="Maggam References"
-                        type="MAGGAM"
-                        references={maggamRefs}
+                        title="Pattern References"
+                        type="PATTERN"
+                        references={patternRefs}
                         canUpload={!isLocked && can("upload", "reference")}
                         canSelect={!isLocked && can("select", "reference")}
                         canLock={!isLocked && can("lock", "reference")}
-                        isUploading={uploadingType === "MAGGAM"}
+                        isUploading={uploadingType === "PATTERN"}
                         onUpload={(file) =>
-                          uploadRefMutation.mutate({ file, type: "MAGGAM" })
+                          uploadRefMutation.mutate({ file, type: "PATTERN" })
                         }
                         onSelect={() => { }}
                         onLock={() =>
-                          lockRefsMutation.mutate({ type: "MAGGAM" })
+                          lockRefsMutation.mutate({ type: "PATTERN" })
                         }
                         onUnlock={() =>
-                          unlockRefsMutation.mutate({ type: "MAGGAM" })
+                          unlockRefsMutation.mutate({ type: "PATTERN" })
                         }
                         onDelete={(refId) => deleteRefMutation.mutate(refId)}
-                        onLockSingle={(refId) =>
-                          lockSingleMutation.mutate(refId)
-                        }
+                        onLockSingle={(refId) => lockSingleMutation.mutate(refId)}
                         onUnlockSingle={(refId) =>
                           unlockSingleMutation.mutate(refId)
                         }
                       />
-                    )}
-                  </>
-                )}
-              </Accordion.Body>
+
+                      {outfit.maggamRequired && (
+                        <ReferenceSection
+                          title="Maggam References"
+                          type="MAGGAM"
+                          references={maggamRefs}
+                          canUpload={!isLocked && can("upload", "reference")}
+                          canSelect={!isLocked && can("select", "reference")}
+                          canLock={!isLocked && can("lock", "reference")}
+                          isUploading={uploadingType === "MAGGAM"}
+                          onUpload={(file) =>
+                            uploadRefMutation.mutate({ file, type: "MAGGAM" })
+                          }
+                          onSelect={() => { }}
+                          onLock={() =>
+                            lockRefsMutation.mutate({ type: "MAGGAM" })
+                          }
+                          onUnlock={() =>
+                            unlockRefsMutation.mutate({ type: "MAGGAM" })
+                          }
+                          onDelete={(refId) => deleteRefMutation.mutate(refId)}
+                          onLockSingle={(refId) =>
+                            lockSingleMutation.mutate(refId)
+                          }
+                          onUnlockSingle={(refId) =>
+                            unlockSingleMutation.mutate(refId)
+                          }
+                        />
+                      )}
+                    </>
+                  )}
+                </Accordion.Body>
               </Accordion.Panel>
             </Accordion.Item>
 
@@ -737,137 +741,137 @@ export default function OutfitDetailPage() {
                 className="border rounded-lg bg-surface px-3 sm:px-4"
               >
                 <Accordion.Heading>
-                <Accordion.Trigger className="hover:no-underline py-2">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Layers className="h-4 w-4 text-accent shrink-0" />
-                    Material Dependencies
-                    <Badge variant="outline" className="ml-1 text-[10px]">
-                      {(outfit.dependencies || []).length}
-                    </Badge>
-                  </div>
-                  <Accordion.Indicator>
-                    <ChevronDown className="h-4 w-4" />
-                  </Accordion.Indicator>
-                </Accordion.Trigger>
+                  <Accordion.Trigger className="hover:no-underline py-2">
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <Layers className="h-4 w-4 text-accent shrink-0" />
+                      Material Dependencies
+                      <Badge variant="outline" className="ml-1 text-[10px]">
+                        {(outfit.dependencies || []).length}
+                      </Badge>
+                    </div>
+                    <Accordion.Indicator>
+                      <ChevronDown className="h-4 w-4" />
+                    </Accordion.Indicator>
+                  </Accordion.Trigger>
                 </Accordion.Heading>
                 <Accordion.Panel>
-                <Accordion.Body className="pt-2 pb-4 space-y-4">
-                  {!isLocked && can("create", "dependency") && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const form = new FormData(e.currentTarget);
-                        addDependencyMutation.mutate({
-                          type: form.get("type"),
-                          notes: form.get("notes"),
-                        });
-                        e.currentTarget.reset();
-                      }}
-                      className="flex flex-col gap-2 sm:flex-row sm:items-end"
-                    >
-                      <div className="sm:w-40 shrink-0 space-y-1">
-                        <Label className="text-xs">Raise Dependency</Label>
-                        <DependencyTypeSelect name="type" required />
-                      </div>
-                      <Input
-                        name="notes"
-                        placeholder="Notes"
-                        className="flex-1 h-9 rounded-lg"
-                        variant="secondary"
-                      />
-                      <LoadingButton
-                        size="sm"
-                        type="submit"
-                        loading={addDependencyMutation.isPending}
-                        loadingText="Raising..."
+                  <Accordion.Body className="pt-2 pb-4 space-y-4">
+                    {!isLocked && can("create", "dependency") && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const form = new FormData(e.currentTarget);
+                          addDependencyMutation.mutate({
+                            type: form.get("type"),
+                            notes: form.get("notes"),
+                          });
+                          e.currentTarget.reset();
+                        }}
+                        className="flex flex-col gap-2 sm:flex-row sm:items-end"
                       >
-                        Raise
-                      </LoadingButton>
-                    </form>
-                  )}
-
-                  {(outfit.dependencies || []).length === 0 ? (
-                    <div className="py-6 text-center text-sm text-muted border rounded-lg">
-                      <CheckCircle className="h-5 w-5 mx-auto mb-1 text-green-500" />
-                      No dependencies raised
-                    </div>
-                  ) : (
-                    <div className="space-y-2">
-                      {(outfit.dependencies || []).map((dep: any) => (
-                        <div
-                          key={dep.id}
-                          className="flex items-center justify-between gap-3 py-2"
+                        <div className="sm:w-40 shrink-0 space-y-1">
+                          <Label className="text-xs">Raise Dependency</Label>
+                          <DependencyTypeSelect name="type" required />
+                        </div>
+                        <Input
+                          name="notes"
+                          placeholder="Notes"
+                          className="flex-1 h-9 rounded-lg"
+                          variant="secondary"
+                        />
+                        <LoadingButton
+                          size="sm"
+                          type="submit"
+                          loading={addDependencyMutation.isPending}
+                          loadingText="Raising..."
                         >
-                          <div className="flex min-w-0 items-center gap-2">
-                            {dep.status === "AVAILABLE" ? (
-                              <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
-                            ) : dep.status === "BLOCKED" ? (
-                              <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
-                            ) : (
-                              <Clock className="h-4 w-4 shrink-0 text-yellow-500" />
-                            )}
-                            <div className="min-w-0">
-                              <p className="text-sm font-medium">
-                                {dep.type.replace(/_/g, " ")}
-                              </p>
-                              {dep.notes && (
-                                <p className="text-xs text-muted">
-                                  {dep.notes}
-                                </p>
+                          Raise
+                        </LoadingButton>
+                      </form>
+                    )}
+
+                    {(outfit.dependencies || []).length === 0 ? (
+                      <div className="py-6 text-center text-sm text-muted border rounded-lg">
+                        <CheckCircle className="h-5 w-5 mx-auto mb-1 text-green-500" />
+                        No dependencies raised
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {(outfit.dependencies || []).map((dep: any) => (
+                          <div
+                            key={dep.id}
+                            className="flex items-center justify-between gap-3 py-2"
+                          >
+                            <div className="flex min-w-0 items-center gap-2">
+                              {dep.status === "AVAILABLE" ? (
+                                <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
+                              ) : dep.status === "BLOCKED" ? (
+                                <AlertTriangle className="h-4 w-4 shrink-0 text-red-500" />
+                              ) : (
+                                <Clock className="h-4 w-4 shrink-0 text-yellow-500" />
                               )}
+                              <div className="min-w-0">
+                                <p className="text-sm font-medium">
+                                  {dep.type.replace(/_/g, " ")}
+                                </p>
+                                {dep.notes && (
+                                  <p className="text-xs text-muted">
+                                    {dep.notes}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2">
+                              {dep.status !== "AVAILABLE" &&
+                                !isLocked &&
+                                can("update", "dependency") && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                      fetch(
+                                        `/api/outfits/${params.id}/dependencies`,
+                                        {
+                                          method: "PATCH",
+                                          headers: {
+                                            "Content-Type": "application/json",
+                                          },
+                                          body: JSON.stringify({
+                                            dependencyId: dep.id,
+                                            status: "AVAILABLE",
+                                          }),
+                                        },
+                                      ).then(() => {
+                                        queryClient.invalidateQueries({
+                                          queryKey: ["outfit", params.id],
+                                        });
+                                        queryClient.invalidateQueries({
+                                          queryKey: [
+                                            "outfit-transitions",
+                                            params.id,
+                                          ],
+                                        });
+                                      });
+                                    }}
+                                  >
+                                    Resolve
+                                  </Button>
+                                )}
+                              <Badge
+                                variant={
+                                  dep.status === "AVAILABLE"
+                                    ? "default"
+                                    : "secondary"
+                                }
+                              >
+                                {dep.status}
+                              </Badge>
                             </div>
                           </div>
-                          <div className="flex shrink-0 items-center gap-2">
-                            {dep.status !== "AVAILABLE" &&
-                              !isLocked &&
-                              can("update", "dependency") && (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => {
-                                    fetch(
-                                      `/api/outfits/${params.id}/dependencies`,
-                                      {
-                                        method: "PATCH",
-                                        headers: {
-                                          "Content-Type": "application/json",
-                                        },
-                                        body: JSON.stringify({
-                                          dependencyId: dep.id,
-                                          status: "AVAILABLE",
-                                        }),
-                                      },
-                                    ).then(() => {
-                                      queryClient.invalidateQueries({
-                                        queryKey: ["outfit", params.id],
-                                      });
-                                      queryClient.invalidateQueries({
-                                        queryKey: [
-                                          "outfit-transitions",
-                                          params.id,
-                                        ],
-                                      });
-                                    });
-                                  }}
-                                >
-                                  Resolve
-                                </Button>
-                              )}
-                            <Badge
-                              variant={
-                                dep.status === "AVAILABLE"
-                                  ? "default"
-                                  : "secondary"
-                              }
-                            >
-                              {dep.status}
-                            </Badge>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </Accordion.Body>
+                        ))}
+                      </div>
+                    )}
+                  </Accordion.Body>
                 </Accordion.Panel>
               </Accordion.Item>
             )}
@@ -879,27 +883,27 @@ export default function OutfitDetailPage() {
                 className="border rounded-lg bg-surface px-3 sm:px-4"
               >
                 <Accordion.Heading>
-                <Accordion.Trigger className="hover:no-underline py-3">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <FileText className="h-4 w-4 text-accent shrink-0" />
-                    Design & Fitting Instructions
-                  </div>
-                  <Accordion.Indicator>
-                    <ChevronDown className="h-4 w-4" />
-                  </Accordion.Indicator>
-                </Accordion.Trigger>
+                  <Accordion.Trigger className="hover:no-underline py-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <FileText className="h-4 w-4 text-accent shrink-0" />
+                      Design & Fitting Instructions
+                    </div>
+                    <Accordion.Indicator>
+                      <ChevronDown className="h-4 w-4" />
+                    </Accordion.Indicator>
+                  </Accordion.Trigger>
                 </Accordion.Heading>
                 <Accordion.Panel>
-                <Accordion.Body className="pt-2 pb-4">
-                  <DesignNotesSection
-                    outfit={outfit}
-                    updateMutation={updateMutation}
-                    readOnly={role === "MASTER"}
-                    isLocked={isLocked}
-                    voiceNotes={voiceNotes}
-                    onVoiceNotesChange={(updated) => setVoiceNotes(updated)}
-                  />
-                </Accordion.Body>
+                  <Accordion.Body className="pt-2 pb-4">
+                    <DesignNotesSection
+                      outfit={outfit}
+                      updateMutation={updateMutation}
+                      readOnly={role === "MASTER"}
+                      isLocked={isLocked}
+                      voiceNotes={voiceNotes}
+                      onVoiceNotesChange={(updated) => setVoiceNotes(updated)}
+                    />
+                  </Accordion.Body>
                 </Accordion.Panel>
               </Accordion.Item>
             )}
@@ -910,46 +914,46 @@ export default function OutfitDetailPage() {
               className="border rounded-lg bg-surface px-3 sm:px-4"
             >
               <Accordion.Heading>
-              <Accordion.Trigger className="hover:no-underline py-3">
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <History className="h-4 w-4 text-accent shrink-0" />
-                  Production Timeline
-                </div>
-                <Accordion.Indicator>
-                  <ChevronDown className="h-4 w-4" />
-                </Accordion.Indicator>
-              </Accordion.Trigger>
+                <Accordion.Trigger className="hover:no-underline py-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <History className="h-4 w-4 text-accent shrink-0" />
+                    Production Timeline
+                  </div>
+                  <Accordion.Indicator>
+                    <ChevronDown className="h-4 w-4" />
+                  </Accordion.Indicator>
+                </Accordion.Trigger>
               </Accordion.Heading>
               <Accordion.Panel>
-              <Accordion.Body className="pt-2 pb-4">
-                {(outfit.productionLogs || []).length === 0 ? (
-                  <div className="py-6 text-center text-sm text-muted border rounded-lg">
-                    No activity recorded yet
-                  </div>
-                ) : (
-                  <div className="space-y-3 pl-2">
-                    {(outfit.productionLogs || []).map((log: any) => (
-                      <div
-                        key={log.id}
-                        className="flex gap-3 items-start text-sm"
-                      >
-                        <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
-                        <div>
-                          <OutfitStatusBadge status={log.status} responsive={false} />
-                          {log.notes && (
-                            <p className="text-xs text-muted mt-1">
-                              {log.notes}
+                <Accordion.Body className="pt-2 pb-4">
+                  {(outfit.productionLogs || []).length === 0 ? (
+                    <div className="py-6 text-center text-sm text-muted border rounded-lg">
+                      No activity recorded yet
+                    </div>
+                  ) : (
+                    <div className="space-y-3 pl-2">
+                      {(outfit.productionLogs || []).map((log: any) => (
+                        <div
+                          key={log.id}
+                          className="flex gap-3 items-start text-sm"
+                        >
+                          <div className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-accent" />
+                          <div>
+                            <OutfitStatusBadge status={log.status} responsive={false} />
+                            {log.notes && (
+                              <p className="text-xs text-muted mt-1">
+                                {log.notes}
+                              </p>
+                            )}
+                            <p className="text-[10px] text-muted mt-0.5">
+                              {formatDate(log.createdAt)}
                             </p>
-                          )}
-                          <p className="text-[10px] text-muted mt-0.5">
-                            {formatDate(log.createdAt)}
-                          </p>
+                          </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </Accordion.Body>
+                      ))}
+                    </div>
+                  )}
+                </Accordion.Body>
               </Accordion.Panel>
             </Accordion.Item>
 
@@ -960,39 +964,39 @@ export default function OutfitDetailPage() {
                 className={`border rounded-lg bg-surface px-3 sm:px-4 ${outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0 ? "border-amber-400" : ""}`}
               >
                 <Accordion.Heading>
-                <Accordion.Trigger className="hover:no-underline py-3">
-                  <div className="flex items-center gap-2 text-sm font-semibold">
-                    <Camera className="h-4 w-4 text-accent shrink-0" />
-                    Completion Photos
-                    <Badge variant="outline" className="ml-2 text-xs">
-                      {completionRefs.length}
-                    </Badge>
-                    {outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0 && (
-                      <span className="text-[10px] bg-amber-100 text-amber-700 rounded-full px-1.5 py-0.5 font-medium">
-                        Required
-                      </span>
-                    )}
-                  </div>
-                  <Accordion.Indicator>
-                    <ChevronDown className="h-4 w-4" />
-                  </Accordion.Indicator>
-                </Accordion.Trigger>
+                  <Accordion.Trigger className="hover:no-underline py-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold">
+                      <Camera className="h-4 w-4 text-accent shrink-0" />
+                      Completion Photos
+                      <Badge variant="outline" className="ml-2 text-xs">
+                        {completionRefs.length}
+                      </Badge>
+                      {outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0 && (
+                        <span className="text-[10px] bg-amber-100 text-amber-700 rounded-full px-1.5 py-0.5 font-medium">
+                          Required
+                        </span>
+                      )}
+                    </div>
+                    <Accordion.Indicator>
+                      <ChevronDown className="h-4 w-4" />
+                    </Accordion.Indicator>
+                  </Accordion.Trigger>
                 </Accordion.Heading>
                 <Accordion.Panel>
-                <Accordion.Body className="pt-2 pb-4">
-                  <CompletionPhotosSection
-                    references={completionRefs}
-                    canUpload={canUploadCompletion}
-                    isUploading={uploadingType === "COMPLETION"}
-                    onUpload={(file) =>
-                      uploadRefMutation.mutate({
-                        file,
-                        type: "COMPLETION",
-                      })
-                    }
-                    onDelete={(refId) => deleteRefMutation.mutate(refId)}
-                  />
-                </Accordion.Body>
+                  <Accordion.Body className="pt-2 pb-4">
+                    <CompletionPhotosSection
+                      references={completionRefs}
+                      canUpload={canUploadCompletion}
+                      isUploading={uploadingType === "COMPLETION"}
+                      onUpload={(file) =>
+                        uploadRefMutation.mutate({
+                          file,
+                          type: "COMPLETION",
+                        })
+                      }
+                      onDelete={(refId) => deleteRefMutation.mutate(refId)}
+                    />
+                  </Accordion.Body>
                 </Accordion.Panel>
               </Accordion.Item>
             )}
@@ -1215,33 +1219,33 @@ export default function OutfitDetailPage() {
               className="rounded-lg border bg-surface px-4"
             >
               <Accordion.Heading>
-              <Accordion.Trigger className="hover:no-underline py-3">
-                <div className="flex items-center gap-2 text-sm font-semibold">
-                  <ImageIcon className="h-4 w-4 text-accent shrink-0" />
-                  Customer Material
-                  {fabricRefs.length > 0 && (
-                    <Badge variant="outline" className="ml-1 text-xs">
-                      {fabricRefs.length}
-                    </Badge>
-                  )}
-                </div>
-                <Accordion.Indicator>
-                  <ChevronDown className="h-4 w-4" />
-                </Accordion.Indicator>
-              </Accordion.Trigger>
+                <Accordion.Trigger className="hover:no-underline py-3">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <ImageIcon className="h-4 w-4 text-accent shrink-0" />
+                    Customer Material
+                    {fabricRefs.length > 0 && (
+                      <Badge variant="outline" className="ml-1 text-xs">
+                        {fabricRefs.length}
+                      </Badge>
+                    )}
+                  </div>
+                  <Accordion.Indicator>
+                    <ChevronDown className="h-4 w-4" />
+                  </Accordion.Indicator>
+                </Accordion.Trigger>
               </Accordion.Heading>
               <Accordion.Panel>
-              <Accordion.Body className="pb-4">
-                <CustomerMaterialSection
-                  references={fabricRefs}
-                  canUpload={canManageCustomerMaterial}
-                  isUploading={uploadingType === "FABRIC"}
-                  onUpload={(file) =>
-                    uploadRefMutation.mutate({ file, type: "FABRIC" })
-                  }
-                  onDelete={(refId) => deleteRefMutation.mutate(refId)}
-                />
-              </Accordion.Body>
+                <Accordion.Body className="pb-4">
+                  <CustomerMaterialSection
+                    references={fabricRefs}
+                    canUpload={canManageCustomerMaterial}
+                    isUploading={uploadingType === "FABRIC"}
+                    onUpload={(file) =>
+                      uploadRefMutation.mutate({ file, type: "FABRIC" })
+                    }
+                    onDelete={(refId) => deleteRefMutation.mutate(refId)}
+                  />
+                </Accordion.Body>
               </Accordion.Panel>
             </Accordion.Item>
           </Accordion>
@@ -2538,7 +2542,7 @@ function AddOnsEditor({
                   placeholder="Item name (e.g. Dupatta)"
                   value={row.name}
                   onChange={(e) => update(idx, "name", e.target.value)}
-                  className="h-8 text-xs"
+                  variant="secondary"
                 />
                 <div className="relative">
                   <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted">₹</span>
@@ -2548,14 +2552,15 @@ function AddOnsEditor({
                     min="0"
                     value={row.price}
                     onChange={(e) => update(idx, "price", e.target.value)}
-                    className="h-8 text-xs pl-6"
+                    variant="secondary"
                   />
                 </div>
                 <Input
                   placeholder="Notes (optional)"
                   value={row.notes}
                   onChange={(e) => update(idx, "notes", e.target.value)}
-                  className="h-8 text-xs col-span-2"
+                  variant="secondary"
+                  className="h-9 min-w-0 text-sm sm:col-span-2"
                 />
               </div>
               <Button

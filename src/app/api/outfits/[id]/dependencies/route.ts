@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { dependencies } from "@/lib/db/schema";
 import { eq, ne, count, and } from "drizzle-orm";
 import { withPermission, withAuth } from "@/lib/api-guard";
+import { getOutfitMutationBlock } from "@/lib/outfit-mutation-guard";
 
 // GET — viewable by all authenticated staff
 export const GET = withAuth(async (_request, { params }) => {
@@ -21,6 +22,9 @@ export const POST = withPermission(
   { resource: "dependency", action: "create" },
   async (request, { params, session }) => {
     const { id } = await params;
+    const mutationBlock = await getOutfitMutationBlock(id);
+    if (mutationBlock) return mutationBlock;
+
     const body = await request.json();
 
     const [dependency] = await db
@@ -50,6 +54,10 @@ export const POST = withPermission(
 export const PATCH = withPermission(
   { resource: "dependency", action: "update" },
   async (request, { params, session }) => {
+    const { id } = await params;
+    const mutationBlock = await getOutfitMutationBlock(id);
+    if (mutationBlock) return mutationBlock;
+
     const body = await request.json();
 
     await db
@@ -58,7 +66,6 @@ export const PATCH = withPermission(
       .where(eq(dependencies.id, body.dependencyId));
 
     // Check if all dependencies are resolved
-    const { id } = await params;
     const [pendingResult] = await db
       .select({ count: count() })
       .from(dependencies)

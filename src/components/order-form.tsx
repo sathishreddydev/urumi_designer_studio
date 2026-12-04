@@ -35,6 +35,7 @@ import {
   OutfitFormValue,
   emptyOutfitFormValue,
 } from "@/components/outfit-form-fields";
+import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 
 // Statuses where outfit fields are still editable
 const EDITABLE_STATUSES = [
@@ -355,6 +356,7 @@ export default function OrderForm({
       const compressed = await compressImage(file);
       const formData = new FormData();
       formData.append("file", compressed);
+      formData.append("outfitId", outfitId);
       const uploadRes = await fetch("/api/upload", { method: "POST", body: formData });
       if (!uploadRes.ok) {
         const err = await uploadRes.json().catch(() => ({}));
@@ -366,11 +368,19 @@ export default function OrderForm({
         continue;
       }
       const { url, filename } = await uploadRes.json();
-      await fetch(`/api/outfits/${outfitId}/references`, {
+      const referenceRes = await fetch(`/api/outfits/${outfitId}/references`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "FABRIC", url, filename }),
       });
+      if (!referenceRes.ok) {
+        const err = await referenceRes.json().catch(() => ({}));
+        toast({
+          title: "Upload failed",
+          description: err?.error ?? `Could not save "${file.name}". Please try again.`,
+          variant: "destructive",
+        });
+      }
     }
   }
 
@@ -614,7 +624,7 @@ export default function OrderForm({
             await uploadFabricImages(created.id, outfit.fabricImages);
           }
         } else if (!outfit.isNew && !outfit.isDeleted && outfit.id && isEditable) {
-          await fetch(`/api/outfits/${outfit.id}`, {
+          const outfitRes = await fetch(`/api/outfits/${outfit.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -623,12 +633,22 @@ export default function OrderForm({
               ...outfitPayload(outfit),
             }),
           });
+          if (!outfitRes.ok) {
+            const error = await outfitRes.json().catch(() => ({}));
+            throw new Error(error.error || "Could not update outfit");
+          }
           if (outfit.fabricImages.length > 0) {
             await uploadFabricImages(outfit.id, outfit.fabricImages);
           }
-        } else if (!outfit.isNew && !outfit.isDeleted && outfit.id && !isEditable) {
-          // Outfit is in production — only add-ons are still editable
-          await fetch(`/api/outfits/${outfit.id}`, {
+        } else if (
+          !outfit.isNew &&
+          !outfit.isDeleted &&
+          outfit.id &&
+          !isEditable &&
+          outfit.status !== "DELIVERED"
+        ) {
+          // Non-delivered locked outfits only allow add-on changes.
+          const outfitRes = await fetch(`/api/outfits/${outfit.id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -642,6 +662,10 @@ export default function OrderForm({
                 })),
             }),
           });
+          if (!outfitRes.ok) {
+            const error = await outfitRes.json().catch(() => ({}));
+            throw new Error(error.error || "Could not update outfit");
+          }
         }
       }
     },
@@ -841,7 +865,7 @@ export default function OrderForm({
                         <Badge variant="secondary" className="text-xs">New</Badge>
                       )}
                       {isEditMode && !isEditable && (
-                        <Badge variant="destructive" className="text-xs">In Production</Badge>
+                        <OutfitStatusBadge status={outfit.status || "DRAFT"} className="text-xs" />
                       )}
                       <CardTitle className="font-bold text-slate-900 truncate">
                         {outfit.name || `Outfit Item ${displayIndex}`}
@@ -866,6 +890,7 @@ export default function OrderForm({
                       showStaffAssignment={isAdminOrStoreManager}
                       designers={designers}
                       masters={masters}
+                      status={outfit.status}
                       coreFieldsLocked={isEditMode && !isEditable}
                       isEditMode={isEditMode}
                     />

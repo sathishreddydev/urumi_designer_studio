@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { referenceImages, orders } from "@/lib/db/schema";
 import { eq, inArray, and } from "drizzle-orm";
 import { withPermission, withAuth } from "@/lib/api-guard";
+import { getOutfitMutationBlock } from "@/lib/outfit-mutation-guard";
 
 // GET — all authenticated users can read (Master sees only LOCKED)
 export const GET = withAuth(async (_request, { params, session }) => {
@@ -27,6 +28,9 @@ export const POST = withPermission(
   { resource: "reference", action: "upload" },
   async (request, { params, session }) => {
     const { id } = await params;
+    const mutationBlock = await getOutfitMutationBlock(id);
+    if (mutationBlock) return mutationBlock;
+
     const body = await request.json();
 
     const [reference] = await db
@@ -54,6 +58,10 @@ export const POST = withPermission(
 export const PATCH = withPermission(
   { resource: "reference", action: "select" },
   async (request, { params, session }) => {
+    const { id } = await params;
+    const mutationBlock = await getOutfitMutationBlock(id);
+    if (mutationBlock) return mutationBlock;
+
     const body = await request.json();
 
     if (body.action === "select") {
@@ -64,7 +72,6 @@ export const PATCH = withPermission(
     }
 
     if (body.action === "lock") {
-      const { id } = await params;
       await db
         .update(referenceImages)
         .set({ status: "LOCKED", updatedAt: new Date() })
@@ -82,7 +89,6 @@ export const PATCH = withPermission(
     }
 
     if (body.action === "unlock") {
-      const { id } = await params;
       await db
         .update(referenceImages)
         .set({ status: "DRAFT", notes: null, updatedAt: new Date() })
@@ -128,7 +134,7 @@ export const PATCH = withPermission(
         .where(eq(referenceImages.id, body.id));
 
       // If outfit has moved past WAITING_FOR_REFERENCES, move it back
-      const { id: oid } = await params;
+      const oid = id;
       const { outfits: outfitsTable } = await import("@/lib/db/schema");
       const [outfit] = await db
         .select({ status: outfitsTable.status, orderId: outfitsTable.orderId })
@@ -150,8 +156,7 @@ export const PATCH = withPermission(
 
     // Emit event for any reference change
     const { eventBus } = await import("@/lib/events");
-    const { id: outfitId } = await params;
-    eventBus.emit({ type: "reference_updated", outfitId, userId: session.id, timestamp: Date.now() });
+    eventBus.emit({ type: "reference_updated", outfitId: id, userId: session.id, timestamp: Date.now() });
 
     return NextResponse.json({ success: true });
   }

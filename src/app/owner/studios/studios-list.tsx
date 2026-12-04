@@ -18,10 +18,19 @@ import {
   Search,
   ShieldCheck,
   Store,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Pagination } from "@/components/pagination";
 import { StudioFilters } from "./studio-filters";
 import { StudioAdminDialog } from "./studio-admin-dialog";
@@ -40,6 +49,7 @@ interface Studio {
 
 interface ApiResponse {
   error?: string;
+  success?: boolean;
   studios?: Studio[];
   total?: number;
   studio?: Studio;
@@ -108,6 +118,9 @@ export function StudiosList() {
     healthFilter !== "all";
 
   const [adminTarget, setAdminTarget] = useState<Studio | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Studio | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedStudios, setExpandedStudios] = useState<Set<string>>(new Set());
 
@@ -242,6 +255,37 @@ export function StudiosList() {
     }
   }
 
+  async function handleDeleteStudio() {
+    if (!deleteTarget) return;
+
+    const studio = deleteTarget;
+    setDeleteError("");
+    setDeletingId(studio.id);
+    try {
+      const response = await fetch(
+        `/api/owner/studios/${encodeURIComponent(studio.id)}`,
+        { method: "DELETE" }
+      );
+      if (response.status === 401) {
+        router.replace("/owner/login");
+        return;
+      }
+
+      const result = await readApiResponse(response);
+      if (!response.ok) throw new Error(result.error || "Could not delete studio");
+      if (result.success !== true) {
+        throw new Error("The studios API did not confirm the deletion.");
+      }
+
+      setDeleteTarget(null);
+      await queryClient.invalidateQueries({ queryKey: ["owner", "studios"] });
+    } catch (error) {
+      setDeleteError(error instanceof Error ? error.message : "Could not delete studio");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <main className="w-full space-y-6">
       <header className="flex items-center justify-between gap-2 sm:gap-3">
@@ -356,7 +400,7 @@ export function StudiosList() {
           <>
             <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-950">
               {filteredStudios.map((studio) => {
-                const busy = updatingIds.has(studio.id);
+                const busy = updatingIds.has(studio.id) || deletingId === studio.id;
                 const expired =
                   studio.deactivateAt !== null &&
                   new Date(studio.deactivateAt).getTime() <= now;
@@ -503,6 +547,9 @@ export function StudiosList() {
                                   );
                                 } else if (key === "admin") {
                                   setAdminTarget(studio);
+                                } else if (key === "delete") {
+                                  setDeleteError("");
+                                  setDeleteTarget(studio);
                                 }
                               }}
                             >
@@ -513,6 +560,10 @@ export function StudiosList() {
                               <Dropdown.Item id="admin" textValue="Set Admin">
                                 <ShieldCheck className="h-4 w-4 text-neutral-500" />
                                 <span>Set Admin</span>
+                              </Dropdown.Item>
+                              <Dropdown.Item id="delete" textValue="Delete Studio">
+                                <Trash2 className="h-4 w-4 text-danger" />
+                                <span className="text-danger">Delete Studio</span>
                               </Dropdown.Item>
                             </Dropdown.Menu>
                           </Dropdown.Popover>
@@ -611,6 +662,19 @@ export function StudiosList() {
                       >
                         Set Admin
                       </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => {
+                          setDeleteError("");
+                          setDeleteTarget(studio);
+                        }}
+                        className="flex-1 rounded-lg border-danger/30 px-3 py-2 text-xs text-danger dark:border-danger/40 sm:flex-initial sm:py-1.5"
+                      >
+                        Delete
+                      </Button>
                     </div>
                   </li>
                 );
@@ -630,6 +694,62 @@ export function StudiosList() {
         studio={adminTarget}
         onClose={() => setAdminTarget(null)}
       />
+      <Dialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && deletingId === null) {
+            setDeleteTarget(null);
+            setDeleteError("");
+          }
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete studio?</DialogTitle>
+            <DialogDescription>
+              This permanently removes{" "}
+              <span className="font-medium text-foreground">{deleteTarget?.name}</span>{" "}
+              from the studio registry. This action cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          {deleteError && (
+            <p role="alert" className="text-sm text-danger">
+              {deleteError}
+            </p>
+          )}
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={deletingId !== null}
+              onClick={() => {
+                setDeleteTarget(null);
+                setDeleteError("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deletingId !== null}
+              onClick={handleDeleteStudio}
+            >
+              {deletingId !== null ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting…
+                </>
+              ) : (
+                <>
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete studio
+                </>
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

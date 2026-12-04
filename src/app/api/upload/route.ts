@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sanitizeFilename } from "@/lib/utils";
 import { getTenantContext } from "@/lib/tenant-registry/context";
 import { withPermission } from "@/lib/api-guard";
+import { getOutfitMutationBlock } from "@/lib/outfit-mutation-guard";
 
 export const POST = withPermission(
   { resource: "reference", action: "upload" },
@@ -12,6 +13,15 @@ export const POST = withPermission(
 
     if (!file) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
+    }
+
+    const outfitIdValue = formData.get("outfitId");
+    if (outfitIdValue !== null) {
+      if (typeof outfitIdValue !== "string" || !outfitIdValue.trim()) {
+        return NextResponse.json({ error: "Invalid outfit ID" }, { status: 400 });
+      }
+      const mutationBlock = await getOutfitMutationBlock(outfitIdValue);
+      if (mutationBlock) return mutationBlock;
     }
 
     // Validate file type

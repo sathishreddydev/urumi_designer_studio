@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { referenceImages, outfits, orders } from "@/lib/db/schema";
 import { withPermission } from "@/lib/api-guard";
 import { getTenantContext } from "@/lib/tenant-registry/context";
+import { getOutfitMutationBlock } from "@/lib/outfit-mutation-guard";
 
 export const DELETE = withPermission(
   { resource: "reference", action: "update" },
@@ -20,6 +21,9 @@ export const DELETE = withPermission(
     if (!ref) {
       return NextResponse.json({ error: "Reference not found" }, { status: 404 });
     }
+
+    const mutationBlock = await getOutfitMutationBlock(ref.outfitId);
+    if (mutationBlock) return mutationBlock;
 
     // Cannot delete LOCKED references
     if (ref.status === "LOCKED") {

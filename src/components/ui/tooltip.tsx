@@ -37,21 +37,10 @@ export function Tooltip({
 export const TooltipTrigger = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & { asChild?: boolean }
->(({ children, asChild, ...props }, ref) => (
-  <HeroTooltip.Trigger
-    ref={ref}
-    {...(asChild && React.isValidElement(children)
-      ? {
-          render: (triggerProps) =>
-            React.cloneElement(
-              children as React.ReactElement<React.HTMLAttributes<HTMLDivElement>>,
-              triggerProps
-            ),
-        }
-      : {})}
-    {...props}
-  >
-    {asChild ? undefined : children}
+>(({ children, asChild: _asChild, ...props }, ref) => (
+  // HeroUI v3 Tooltip.Trigger wraps children directly — no render/asChild pattern needed
+  <HeroTooltip.Trigger ref={ref} {...props}>
+    {children}
   </HeroTooltip.Trigger>
 ));
 TooltipTrigger.displayName = "TooltipTrigger";

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { outfits, referenceImages, dependencies, productionLogs, orders, customers, users, customerMeasurements } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
 import { withPermission } from "@/lib/api-guard";
+import { getOutfitMutationBlock } from "@/lib/outfit-mutation-guard";
 
 export const GET = withPermission(
   { resource: "outfit", action: "read" },
@@ -93,6 +94,9 @@ export const PATCH = withPermission(
   { resource: "outfit", action: "update" },
   async (request, { params, session }) => {
     const { id } = await params;
+    const mutationBlock = await getOutfitMutationBlock(id);
+    if (mutationBlock) return mutationBlock;
+
     const body = await request.json();
 
     // Master can only update assigned outfits
@@ -213,9 +217,19 @@ export const DELETE = withPermission(
 
     // Get orderId + customerId before deleting for event emission
     const [outfit] = await db
-      .select({ orderId: outfits.orderId })
+      .select({ orderId: outfits.orderId, status: outfits.status })
       .from(outfits)
       .where(eq(outfits.id, id));
+
+    if (!outfit) {
+      return NextResponse.json({ error: "Outfit not found" }, { status: 404 });
+    }
+    if (outfit.status === "DELIVERED") {
+      return NextResponse.json(
+        { error: "Delivered outfits cannot be modified." },
+        { status: 409 }
+      );
+    }
 
     let deletedOutfitCustomerId: string | undefined;
     if (outfit?.orderId) {
