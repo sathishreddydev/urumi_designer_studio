@@ -188,7 +188,7 @@ export default function CustomerPortalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf8f7] text-foreground">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <header
         className={`${mobileScreen.view === "order-detail" ? "md:sticky md:top-0" : "sticky top-0"} z-30 border-b bg-background/95 shadow-sm backdrop-blur-xl transition-transform duration-200 md:translate-y-0 ${
