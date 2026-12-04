@@ -4,7 +4,6 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { Badge } from "@/components/ui/badge";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { Separator } from "@/components/ui/separator";
@@ -35,6 +34,7 @@ export default function InvoicePage() {
   const params = useParams();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
+  const [expandedOutfits, setExpandedOutfits] = React.useState<Set<string>>(new Set());
 
   const from = searchParams.get("from");
   const customerId = searchParams.get("customerId");
@@ -51,6 +51,15 @@ export default function InvoicePage() {
       return res.json();
     },
   });
+
+  // Initialise all outfits with add-ons as expanded by default
+  React.useEffect(() => {
+    if (!data?.outfits) return;
+    const withAddons = (data.outfits as any[])
+      .filter((outfit) => outfit.addOns?.length > 0)
+      .map((outfit) => outfit.id);
+    setExpandedOutfits(new Set(withAddons));
+  }, [data?.outfits]);
 
   const generateMutation = useMutation({
     mutationFn: async () => {
@@ -112,102 +121,14 @@ export default function InvoicePage() {
 
   const { order, outfits, payments, totalPaid, outfitTotal, balance, invoice } = data;
   const settledPayments = (payments || []).filter((p: any) => !p.status || p.status === "SETTLED");
-  type InvoiceTableRow =
-    | { id: string; kind: "outfit"; outfit: any; index: number }
-    | { id: string; kind: "addon"; addOn: any }
-    | { id: string; kind: "subtotal"; total: number };
-  const invoiceRows: InvoiceTableRow[] = outfits.flatMap((outfit: any, index: number) => [
-    { id: `outfit-${outfit.id}`, kind: "outfit" as const, outfit, index },
-    ...(outfit.addOns || []).map((addOn: any) => ({
-      id: `addon-${addOn.id}`,
-      kind: "addon" as const,
-      addOn,
-    })),
-  ]);
-  if (outfitTotal > 0) {
-    invoiceRows.push({ id: "subtotal", kind: "subtotal", total: outfitTotal });
+
+  function toggleOutfit(id: string) {
+    setExpandedOutfits((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
   }
-  const invoiceColumns: DataTableColumn<InvoiceTableRow>[] = [
-    {
-      id: "number",
-      header: "#",
-      headerClassName: "w-8 py-2.5 text-xs uppercase tracking-wide",
-      cellClassName: (row) => row.kind === "outfit"
-        ? "py-3 text-muted"
-        : row.kind === "subtotal"
-          ? "hidden"
-          : "py-1.5",
-      renderCell: (row) => row.kind === "outfit"
-        ? row.index + 1
-        : null,
-    },
-    {
-      id: "item",
-      header: "Item",
-      isRowHeader: true,
-      headerClassName: "py-2.5 text-xs uppercase tracking-wide",
-      cellClassName: (row) => row.kind === "outfit"
-        ? "py-3 font-medium"
-        : row.kind === "addon"
-          ? "py-1.5 pl-4 text-xs text-muted"
-          : "py-2 text-right text-xs font-semibold uppercase tracking-wide text-muted",
-      renderCell: (row) => {
-        if (row.kind === "outfit") {
-          return (
-            <>
-              <p className="max-w-[140px] truncate sm:max-w-none">{row.outfit.name}</p>
-              <p className="text-xs text-muted sm:hidden">{row.outfit.type}</p>
-            </>
-          );
-        }
-        if (row.kind === "addon") {
-          return <>↳ {row.addOn.name}{row.addOn.notes ? ` — ${row.addOn.notes}` : ""}</>;
-        }
-        return "Subtotal";
-      },
-    },
-    {
-      id: "type",
-      header: "Type",
-      headerClassName: "hidden py-2.5 text-xs uppercase tracking-wide sm:table-cell",
-      cellClassName: (row) => row.kind === "outfit"
-        ? "hidden py-3 text-muted sm:table-cell"
-        : "hidden",
-      renderCell: (row) => row.kind === "outfit" ? row.outfit.type : null,
-    },
-    {
-      id: "status",
-      header: "Status",
-      headerClassName: "hidden py-2.5 text-xs uppercase tracking-wide sm:table-cell",
-      cellClassName: (row) => row.kind === "outfit"
-        ? "hidden py-3 sm:table-cell"
-        : row.kind === "addon"
-          ? "hidden py-1.5 sm:table-cell"
-          : "hidden",
-      renderCell: (row) => row.kind === "outfit"
-        ? <OutfitStatusBadge status={row.outfit.status} className="text-[10px]" responsive={false} />
-        : null,
-    },
-    {
-      id: "price",
-      header: "Price",
-      headerClassName: "py-2.5 text-right text-xs uppercase tracking-wide",
-      cellClassName: (row) => row.kind === "outfit"
-        ? "py-3 text-right font-medium whitespace-nowrap"
-        : row.kind === "addon"
-          ? "py-1.5 text-right text-xs font-medium whitespace-nowrap"
-          : "pt-3 pb-1 text-right font-bold whitespace-nowrap",
-      renderCell: (row) => {
-        if (row.kind === "outfit") {
-          return Number(row.outfit.price) > 0 ? `₹${Number(row.outfit.price).toLocaleString()}` : "";
-        }
-        if (row.kind === "addon") {
-          return `₹${Number(row.addOn.price).toLocaleString()}`;
-        }
-        return `₹${row.total.toLocaleString()}`;
-      },
-    },
-  ];
 
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-12">
@@ -291,8 +212,8 @@ export default function InvoicePage() {
                   />
                 )}
                 <div>
-                <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{data.studio?.name || "Studio"}</h2>
-                <p className="text-xs text-muted mt-0.5">Custom Outfit Design &amp; Production</p>
+                  <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">{data.studio?.name || "Studio"}</h2>
+                  <p className="text-xs text-muted mt-0.5">Custom Outfit Design &amp; Production</p>
                 </div>
               </div>
               <div className="sm:text-right">
@@ -341,20 +262,75 @@ export default function InvoicePage() {
             </div>
 
             {/* Outfits Table */}
-            <div className="overflow-x-auto -mx-1">
-              <DataTable
-                ariaLabel="Invoice outfits"
-                rows={invoiceRows}
-                columns={invoiceColumns}
-                getRowKey={(row) => row.id}
-                tableClassName="min-w-[320px] text-sm"
-                rowClassName={(row) => row.kind === "addon"
-                  ? "border-border/30 bg-surface-secondary/20"
-                  : row.kind === "subtotal"
-                    ? "border-t-2 border-foreground/20"
-                    : "border-border/50"
-                }
-              />
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-sm min-w-[320px]">
+                <thead className="bg-surface-secondary/50 border-b">
+                  <tr>
+                    <th className="w-6 py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wide">#</th>
+                    <th className="py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wide">Item</th>
+                    <th className="hidden sm:table-cell w-32 py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wide">Type</th>
+                    <th className="hidden lg:table-cell w-36 py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wide">Status</th>
+                    <th className="w-24 py-2.5 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wide">Price</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/50">
+                  {outfits.map((outfit: any, index: number) => {
+                    const addOnCount = (outfit.addOns || []).length;
+                    const isExpanded = expandedOutfits.has(outfit.id);
+                    const hasPrice = Number(outfit.price) > 0;
+
+                    return (
+                      <React.Fragment key={outfit.id}>
+                        {/* Outfit Row */}
+                        <tr className="border-b border-border/50">
+                          <td className="py-3 px-4 text-xs text-muted align-top">{index + 1}</td>
+                          <td className="py-3 px-4 font-medium min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-bold">{outfit.name}</span>
+
+                              <p className="text-xs text-muted sm:hidden w-full">{outfit.type}</p>
+                            </div>
+                          </td>
+                          <td className="hidden sm:table-cell py-3 px-4 text-sm text-muted">{outfit.type}</td>
+                          <td className="hidden lg:table-cell py-3 px-4">
+                            <OutfitStatusBadge status={outfit.status} className="text-[10px]" responsive={false} />
+                          </td>
+                          <td className="py-3 px-4 text-right font-semibold whitespace-nowrap align-top">
+                            {hasPrice ? `₹${Number(outfit.price).toLocaleString()}` : '—'}
+                          </td>
+                        </tr>
+
+                        {/* Add-on Rows (collapsible) */}
+                        {isExpanded && (outfit.addOns || []).map((addOn: any) => (
+                          <tr key={addOn.id} className="border-b border-border/30 bg-surface-secondary/20">
+                            <td className="py-1.5 px-4"></td>
+                            <td className="py-1.5 px-4 pl-8 text-xs text-muted min-w-0">
+                              <span className="break-words">↳ {addOn.name}{addOn.notes ? ` — ${addOn.notes}` : ''}</span>
+                            </td>
+                            <td className="hidden sm:table-cell py-1.5 px-4"></td>
+                            <td className="hidden lg:table-cell py-1.5 px-4"></td>
+                            <td className="py-1.5 px-4 text-right text-xs font-medium whitespace-nowrap text-muted">
+                              ₹{Number(addOn.price).toLocaleString()}
+                            </td>
+                          </tr>
+                        ))}
+                      </React.Fragment>
+                    );
+                  })}
+
+                  {/* Subtotal Row */}
+                  {outfitTotal > 0 && (
+                    <tr className="border-t-2 border-foreground/20">
+                      <td className="pt-3 pb-1 px-4" colSpan={5}>
+                        <div className="flex justify-end items-center gap-6">
+                          <span className="text-xs font-semibold uppercase tracking-wide text-muted">Subtotal</span>
+                          <span className="font-bold whitespace-nowrap">₹{outfitTotal.toLocaleString()}</span>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
 
             {/* Payment History */}
@@ -389,23 +365,21 @@ export default function InvoicePage() {
               </div>
 
               {/* Balance */}
-              <div className={`flex justify-between items-center rounded-lg px-3 py-3 sm:px-4 gap-2 ${
-                balance < 0
+              <div className={`flex justify-between items-center rounded-lg px-3 py-3 sm:px-4 gap-2 ${balance < 0
                   ? "bg-amber-50 dark:bg-amber-950/20"
                   : balance === 0
-                  ? "bg-green-50 dark:bg-green-950/20"
-                  : "bg-red-50 dark:bg-red-950/20"
-              }`}>
+                    ? "bg-green-50 dark:bg-green-950/20"
+                    : "bg-red-50 dark:bg-red-950/20"
+                }`}>
                 <span className="font-bold text-sm sm:text-base">
                   {balance < 0 ? "Overpaid (Credit Due)" : "Balance Due"}
                 </span>
-                <span className={`font-extrabold text-base sm:text-lg whitespace-nowrap ${
-                  balance < 0
+                <span className={`font-extrabold text-base sm:text-lg whitespace-nowrap ${balance < 0
                     ? "text-amber-600"
                     : balance === 0
-                    ? "text-green-600"
-                    : "text-red-600"
-                }`}>
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }`}>
                   {balance < 0
                     ? `₹${Math.abs(balance).toLocaleString()}`
                     : `₹${balance.toLocaleString()}`}

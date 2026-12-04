@@ -483,10 +483,10 @@ export default function OrderDetailPage() {
   if (isOrderPending) {
     return (
       <div className="space-y-4 max-w-7xl mx-auto p-4 animate-pulse">
-        <div className="h-10 bg-surface-secondary rounded-md w-1/3" />
+        <div className="h-10 bg-surface-secondary rounded-lg w-1/3" />
         <div className="grid gap-4 lg:grid-cols-3">
-          <div className="h-64 bg-surface-secondary rounded-md lg:col-span-2" />
-          <div className="h-64 bg-surface-secondary rounded-md" />
+          <div className="h-64 bg-surface-secondary rounded-lg lg:col-span-2" />
+          <div className="h-64 bg-surface-secondary rounded-lg" />
         </div>
       </div>
     );
@@ -684,14 +684,14 @@ export default function OrderDetailPage() {
 
               {/* Outfits List */}
               {(order.outfits || []).length === 0 ? (
-                <div className="py-8 text-center text-sm text-muted border-2 border-dashed rounded-md">
+                <div className="py-8 text-center text-sm text-muted border-2 border-dashed rounded-lg">
                   No outfits added to this order yet.
                 </div>
               ) : (
                 (order.outfits || []).map((outfit: any) => (
                   <div
                     key={outfit.id}
-                    className="border rounded-md p-4 space-y-3 bg-surface hover:border-accent transition-colors"
+                    className="border rounded-lg p-4 space-y-3 bg-surface hover:border-accent transition-colors"
                   >
                     {/* Card header: name left, price + status right */}
                     <div className="flex items-start justify-between gap-3">
@@ -735,11 +735,11 @@ export default function OrderDetailPage() {
                       return (
                         <div className="text-xs space-y-1.5 border-t pt-2">
                           {!hasAnyPrice ? (
-                            <div className="rounded-md border border-violet-100 bg-violet-50/80 px-3 py-2 dark:border-violet-900/50 dark:bg-violet-950/20">
+                            <div className="rounded-lg border border-violet-100 bg-violet-50/80 px-3 py-2 dark:border-violet-900/50 dark:bg-violet-950/20">
                               <span className="text-muted italic">Price not set</span>
                             </div>
                           ) : (
-                            <div className="space-y-1.5 rounded-md border border-violet-100 bg-violet-50/80 px-3 py-2 dark:border-violet-900/50 dark:bg-violet-950/20">
+                            <div className="space-y-1.5 rounded-lg border border-violet-100 bg-violet-50/80 px-3 py-2 dark:border-violet-900/50 dark:bg-violet-950/20">
                               {outfitPrice > 0 && (
                                 <div className="flex justify-between">
                                   <span className="text-muted">Outfit Price</span>

@@ -839,12 +839,12 @@ export default function CustomerDetailPage({
               )}
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-[11px] text-muted bg-surface-secondary/50 rounded px-2 py-1.5">
+              <p className="text-[11px] text-muted rounded px-2 py-1.5">
                 Body dimensions only. Garment-specific lengths &amp; neck depths are entered on each outfit. <strong>All values in inches.</strong>
               </p>
 
               {(showMeasurementForm) ? (
-                <div className="space-y-5 border p-3 rounded-md bg-background">
+                <div className="space-y-5">
 
                   {/* ── VOICE INPUT ── */}
                   <MeasurementVoiceInput
@@ -962,6 +962,7 @@ export default function CustomerDetailPage({
                             <Label className="text-xs text-muted">{field}</Label>
                             <div className="relative">
                               <Input
+                                variant="secondary"
                                 value={measurementValues[field] ?? ""}
                                 onChange={(e) =>
                                   setMeasurementValues((prev) => ({ ...prev, [field]: e.target.value }))
@@ -996,6 +997,7 @@ export default function CustomerDetailPage({
                           </div>
                           <div className="relative">
                             <Input
+                              variant="secondary"
                               value={value}
                               onChange={(e) =>
                                 setMeasurementValues((prev) => ({ ...prev, [key]: e.target.value }))
@@ -1017,6 +1019,7 @@ export default function CustomerDetailPage({
                       onChange={(e) => setNewField(e.target.value)}
                       placeholder="Custom field (e.g. Bicep)"
                       className="h-10 text-sm"
+                      variant="secondary"
                       onKeyDown={(e) => {
                         if (e.key === "Enter") { e.preventDefault(); handleAddField(); }
                       }}

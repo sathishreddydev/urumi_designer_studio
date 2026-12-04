@@ -166,7 +166,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
           <div className="space-y-4">
             {navSections.map((section) => (
               <div key={section.label}>
-                <p className="px-3 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-wide text-default-400">
+                <p className="px-3 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-small text-muted">
                   {section.label}
                 </p>
                 <div className="space-y-1">
@@ -180,8 +180,8 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
                         href={item.href}
                         onClick={() => setOpen(false)}
                         className={cn(
-                          "flex items-center gap-3 rounded-full px-3 py-2.5 text-sm font-medium transition-colors hover:bg-default-100 hover:text-default-700",
-                          isActive ? "bg-accent/10 text-accent" : "text-default-600"
+                          "flex items-center gap-3 rounded-full px-3 py-2 text-xs font-medium transition-colors hover:bg-muted/10",
+                          isActive && "bg-accent/10 text-accent hover:bg-accent/10"
                         )}
                       >
                         <span className="shrink-0">{item.icon}</span>
@@ -201,8 +201,10 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
               {userName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold tracking-tight text-default-800">{userName}</p>
-              <p className="text-xs font-medium tracking-wide uppercase text-default-400">{role.toLowerCase()}</p>
+              <p className="truncate text-sm font-medium tracking-tight">{userName}</p>
+              <p className="text-xs font-medium text-muted">
+                {role.toLowerCase()}
+              </p>
               {role === "ADMIN" && deactivateAt && (
                 <p className="text-xs font-medium text-warning-600">
                   Deactivates {new Date(deactivateAt).toLocaleDateString()}

@@ -913,7 +913,7 @@ export default function OrderForm({
             </CardHeader>
             <CardContent className="space-y-3">
               {isEditMode ? (
-                <div className="rounded-md border p-3 bg-surface-secondary/40 flex items-center justify-between">
+                <div className="rounded-lg border p-3 bg-surface-secondary/40 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium">{order.customer?.name}</p>
                     <p className="text-xs text-muted">
@@ -922,8 +922,9 @@ export default function OrderForm({
                   </div>
                   <Badge variant="secondary">{order.orderNumber}</Badge>
                 </div>
+                
               ) : (preselectedCustomerId || consultationId) && selectedCustomer ? (
-                <div className="rounded-md border p-3 bg-surface-secondary/40 flex items-center justify-between">
+                <div className="rounded-lg border p-3 bg-surface-secondary/40 flex items-center justify-between">
                   <div>
                     <p className="text-sm font-medium">{selectedCustomer.name}</p>
                     <p className="text-xs text-muted">
@@ -936,6 +937,7 @@ export default function OrderForm({
                 <div className="space-y-1.5">
                   <Label className="text-xs font-semibold">Select Customer *</Label>
                   <SelectField
+                    variant='secondary'
                     value={customerId}
                     onChange={setCustomerId}
                     placeholder="Search or select customer..."
@@ -1050,7 +1052,7 @@ export default function OrderForm({
 
 
               {/* Financial Summary */}
-              <div className="space-y-3 bg-surface-secondary/30 p-3 rounded-lg border">
+              <div className="space-y-3 p-3 rounded-lg border">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-muted">Estimated Total</span>
                   <span className="font-semibold text-sm">₹{estimatedTotal.toLocaleString()}</span>
@@ -1085,6 +1087,7 @@ export default function OrderForm({
                         )}
                         <div className="grid min-w-0 grid-cols-[7rem_minmax(0,1fr)] gap-2">
                           <SelectField
+                            variant="secondary"
                             value={advanceMethod}
                             onChange={setAdvanceMethod}
                             placeholder="Method"
@@ -1105,6 +1108,7 @@ export default function OrderForm({
                             min={0}
                             max={isEditMode ? remainingBalance : undefined}
                             className="min-w-0 w-full"
+                            variant="secondary"
                           />
                         </div>
                       </div>
@@ -1123,11 +1127,12 @@ export default function OrderForm({
               </div>
 
               {/* Notes */}
-              <div className="space-y-1.5 rounded-lg border bg-surface-secondary/30 p-2.5">
+              <div className="space-y-1.5">
                 <Label className="text-xs font-semibold">
                   {isConsultationMode ? "Consultation Notes" : "Order Notes"}
                 </Label>
                 <Textarea
+                  variant="secondary"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Special instructions, design requests, etc."
