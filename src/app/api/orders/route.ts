@@ -20,7 +20,7 @@ export const GET = withPermission(
     const search = searchParams.get("search") || "";
     const status = searchParams.get("status") || "";
     const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
+    const limit = parseInt(searchParams.get("limit") || "25");
     const offset = (page - 1) * limit;
 
     const conditions: any[] = [];

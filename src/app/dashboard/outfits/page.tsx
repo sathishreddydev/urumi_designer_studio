@@ -1,78 +1,75 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { format } from "date-fns";
-import { Card, CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FilterChip } from "@/components/filter-chip";
-import { Pagination } from "@/components/pagination";
-import { Calendar as CalendarIcon, AlertTriangle, Search, Clock } from "lucide-react";
+import { Calendar as CalendarIcon, AlertTriangle, Clock } from "lucide-react";
 import { ImageViewer } from "@/components/image-viewer";
 import { formatStatus } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
-import { PRIORITY_OPTIONS } from "@/components/outfit-form-fields";
 import { formatStatusShort, ALL_OUTFIT_STATUSES } from "@/components/outfit-status-badge";
 import { DesktopOutfitTable } from "./_components/desktop-outfit-table";
 import { MobileOutfitList } from "./_components/mobile-outfit-list";
 import type { OutfitListItem } from "./_components/outfit-list-types";
 import { SearchInput } from "@/components/ui/searchInput";
 
-const LIMIT = 20;
+const DEFAULT_LIMIT = 25;
 
 export default function OutfitsPage() {
-  const router = useRouter();
-  const pathname = usePathname();
+  const router       = useRouter();
+  const pathname     = usePathname();
   const searchParams = useSearchParams();
   const { isMaster } = usePermissions();
 
-  // Initialise all filters from URL params so back-navigation restores state
-  // Status is stored lowercase in the URL (e.g. production_ready) but kept uppercase internally
+  // ── Filter state (initialised from URL) ────────────────────────────────────
   const [status, setStatus] = useState(
     (searchParams.get("status") || "")
       .split(",")
-      .map((value) => value.toUpperCase())
-      .filter((value) => value && value !== "ALL")
+      .map((v) => v.toUpperCase())
+      .filter((v) => v && v !== "ALL")
       .join(",")
   );
-  const [search, setSearch] = useState(searchParams.get("search") || "");
-  const [deadline, setDeadline] = useState(searchParams.get("deadline") || "");
+  const [search,         setSearch]         = useState(searchParams.get("search") || "");
+  const [deadline,       setDeadline]       = useState(searchParams.get("deadline") || "");
   const [priorityFilter, setPriorityFilter] = useState(searchParams.get("priority") || "");
-  const [customDate, setCustomDate] = useState<Date | undefined>(
+  const [customDate,     setCustomDate]     = useState<Date | undefined>(
     searchParams.get("customDate") ? new Date(searchParams.get("customDate")!) : undefined
   );
-  const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
+  const [page,  setPage]  = useState(Number(searchParams.get("page"))  || 1);
+  const [limit, setLimit] = useState(Number(searchParams.get("limit")) || DEFAULT_LIMIT);
 
-  // Sync filters → URL (replace so back button still works correctly)
+  // ── URL sync ────────────────────────────────────────────────────────────────
   const syncToUrl = useCallback((overrides: Record<string, string | undefined> = {}) => {
     const next: Record<string, string> = {
-      status: overrides.status !== undefined ? overrides.status : status,
-      search: overrides.search !== undefined ? overrides.search : search,
-      deadline: overrides.deadline !== undefined ? overrides.deadline : deadline,
-      priority: overrides.priority !== undefined ? overrides.priority : priorityFilter,
+      status:     overrides.status     !== undefined ? overrides.status     : status,
+      search:     overrides.search     !== undefined ? overrides.search     : search,
+      deadline:   overrides.deadline   !== undefined ? overrides.deadline   : deadline,
+      priority:   overrides.priority   !== undefined ? overrides.priority   : priorityFilter,
       customDate: overrides.customDate !== undefined ? overrides.customDate : (customDate?.toISOString() ?? ""),
-      page: overrides.page !== undefined ? overrides.page : String(page),
+      page:       overrides.page       !== undefined ? overrides.page       : String(page),
+      limit:      overrides.limit      !== undefined ? overrides.limit      : String(limit),
     };
     const params = new URLSearchParams();
-    // Store status lowercase in URL
     if (next.status && next.status !== "all") params.set("status", next.status.toLowerCase());
-    if (next.search) params.set("search", next.search);
-    if (next.deadline) params.set("deadline", next.deadline);
-    if (next.priority) params.set("priority", next.priority);
+    if (next.search)     params.set("search", next.search);
+    if (next.deadline)   params.set("deadline", next.deadline);
+    if (next.priority)   params.set("priority", next.priority);
     if (next.customDate) params.set("customDate", next.customDate);
     if (Number(next.page) > 1) params.set("page", next.page);
+    if (Number(next.limit) !== DEFAULT_LIMIT) params.set("limit", next.limit);
     const qs = params.toString();
     router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
-  }, [status, search, deadline, priorityFilter, customDate, page, pathname, router]);
+  }, [status, search, deadline, priorityFilter, customDate, page, limit, pathname, router]);
 
-  // Image viewer state
+  // ── Image viewer ────────────────────────────────────────────────────────────
   const [viewerImages, setViewerImages] = useState<{ id: string; url: string }[]>([]);
-  const [viewerOpen, setViewerOpen] = useState(false);
-  const [viewerIndex, setViewerIndex] = useState(0);
+  const [viewerOpen,   setViewerOpen]   = useState(false);
+  const [viewerIndex,  setViewerIndex]  = useState(0);
 
   function openViewer(images: { id: string; url: string }[], index = 0) {
     setViewerImages(images);
@@ -80,14 +77,20 @@ export default function OutfitsPage() {
     setViewerOpen(true);
   }
 
-  const queryKey = ["outfits", status, search, deadline, priorityFilter, customDate?.toISOString(), page];
+  // ── Data fetching ───────────────────────────────────────────────────────────
+  const queryKey = useMemo(
+    () => ["outfits", status, search, deadline, priorityFilter, customDate?.toISOString(), page, limit],
+    [status, search, deadline, priorityFilter, customDate, page, limit]
+  );
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isFetching, error } = useQuery({
     queryKey,
+    // Keep stale data visible during page/filter transitions
+    placeholderData: (prev) => prev,
     queryFn: async () => {
       const params = new URLSearchParams();
       if (status && status !== "all") params.set("status", status);
-      if (search) params.set("search", search);
+      if (search)         params.set("search", search);
       if (priorityFilter) params.set("priority", priorityFilter);
       if (deadline) {
         params.set("deadline", deadline);
@@ -95,75 +98,75 @@ export default function OutfitsPage() {
         params.set("deadline", "custom");
         params.set("deadlineDate", customDate.toISOString());
       }
-      params.set("page", String(page));
-      params.set("limit", String(LIMIT));
+      params.set("page",  String(page));
+      params.set("limit", String(limit));
       const res = await fetch(`/api/outfits?${params}`);
-      if (!res.ok) throw new Error("Failed to fetch");
+      if (!res.ok) throw new Error("Failed to fetch outfits");
       return res.json();
     },
   });
 
-  const outfits: OutfitListItem[] = data?.outfits || [];
-  const total = data?.total || 0;
-  const hasFilters = status || search || deadline || customDate || priorityFilter;
+  const outfits    = (data?.outfits ?? []) as OutfitListItem[];
+  const total      = data?.total ?? 0;
+  const hasFilters = !!(status || search || deadline || customDate || priorityFilter);
+  const typedError = error as Error | null;
 
-  // ── Filter setters that also update the URL ──────────────────────────────
+  // ── Filter setters ──────────────────────────────────────────────────────────
   function handleStatus(v: string) {
     const selected = status.split(",").filter(Boolean);
-    const next = selected.includes(v)
-      ? selected.filter((item) => item !== v)
-      : [...selected, v];
+    const next     = selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v];
     const nextStatus = next.join(",");
     setStatus(nextStatus);
     setPage(1);
     syncToUrl({ status: nextStatus, page: "1" });
   }
-  function clearStatus() {
-    setStatus("");
-    setPage(1);
-    syncToUrl({ status: "", page: "1" });
+  function clearStatus() { setStatus(""); setPage(1); syncToUrl({ status: "", page: "1" }); }
+  function handleSearch(v: string)       { setSearch(v);         setPage(1); syncToUrl({ search: v, page: "1" }); }
+  function handleDeadline(v: string)     { setDeadline(v); setCustomDate(undefined); setPage(1); syncToUrl({ deadline: v, customDate: "", page: "1" }); }
+  function handlePriority(v: string)     { setPriorityFilter(v); setPage(1); syncToUrl({ priority: v, page: "1" }); }
+  function handleCustomDate(d: Date | undefined) {
+    setCustomDate(d); setDeadline(""); setPage(1);
+    syncToUrl({ customDate: d?.toISOString() ?? "", deadline: "", page: "1" });
   }
-  function handleSearch(v: string) { setSearch(v); setPage(1); syncToUrl({ search: v, page: "1" }); }
-  function handleDeadline(v: string) { setDeadline(v); setCustomDate(undefined); setPage(1); syncToUrl({ deadline: v, customDate: "", page: "1" }); }
-  function handlePriority(v: string) { setPriorityFilter(v); setPage(1); syncToUrl({ priority: v, page: "1" }); }
-  function handleCustomDate(d: Date | undefined) { setCustomDate(d); setDeadline(""); setPage(1); syncToUrl({ customDate: d?.toISOString() ?? "", deadline: "", page: "1" }); }
-  function handlePage(p: number) { setPage(p); syncToUrl({ page: String(p) }); }
-
+  function handlePageChange(p: number)   { setPage(p); syncToUrl({ page: String(p) }); }
+  function handlePageSizeChange(size: number) {
+    setLimit(size); setPage(1);
+    syncToUrl({ limit: String(size), page: "1" });
+  }
   function clearAll() {
     setStatus(""); setSearch(""); setDeadline(""); setCustomDate(undefined); setPriorityFilter(""); setPage(1);
     router.replace(pathname, { scroll: false });
   }
 
-  // Build the current filtered URL to pass as returnTo on outfit detail navigation
-  function buildReturnUrl() {
+  const buildReturnUrl = useCallback(() => {
     const params = new URLSearchParams();
     if (status && status !== "all") params.set("status", status.toLowerCase());
-    if (search) params.set("search", search);
-    if (deadline) params.set("deadline", deadline);
+    if (search)         params.set("search", search);
+    if (deadline)       params.set("deadline", deadline);
     if (priorityFilter) params.set("priority", priorityFilter);
-    if (customDate) params.set("customDate", customDate.toISOString());
-    if (page > 1) params.set("page", String(page));
+    if (customDate)     params.set("customDate", customDate.toISOString());
+    if (page > 1)       params.set("page", String(page));
+    if (limit !== DEFAULT_LIMIT) params.set("limit", String(limit));
     const qs = params.toString();
     return `/dashboard/outfits${qs ? `?${qs}` : ""}`;
-  }
+  }, [status, search, deadline, priorityFilter, customDate, page, limit]);
 
+  // ── UI helpers ──────────────────────────────────────────────────────────────
   const DEADLINE_PILLS = [
-    { value: "overdue", label: "Overdue", icon: <AlertTriangle className="h-3 w-3" />, className: "text-red-600 border-red-300 bg-red-50 hover:bg-red-100 data-[active=true]:bg-red-600 data-[active=true]:text-white data-[active=true]:border-red-600" },
-    { value: "today", label: "Today", icon: <Clock className="h-3 w-3" />, className: "text-amber-600 border-amber-300 bg-amber-50 hover:bg-amber-100 data-[active=true]:bg-amber-500 data-[active=true]:text-white data-[active=true]:border-amber-500" },
-    { value: "tomorrow", label: "Tomorrow", icon: <CalendarIcon className="h-3 w-3" />, className: "text-blue-600 border-blue-300 bg-blue-50 hover:bg-blue-100 data-[active=true]:bg-blue-600 data-[active=true]:text-white data-[active=true]:border-blue-600" },
-    { value: "week", label: "This Week", icon: <CalendarIcon className="h-3 w-3" />, className: "text-violet-600 border-violet-300 bg-violet-50 hover:bg-violet-100 data-[active=true]:bg-violet-600 data-[active=true]:text-white data-[active=true]:border-violet-600" },
+    { value: "overdue",  label: "Overdue",   icon: <AlertTriangle className="h-3 w-3" />, className: "text-red-600 border-red-300 bg-red-50 hover:bg-red-100 data-[active=true]:bg-red-600 data-[active=true]:text-white data-[active=true]:border-red-600" },
+    { value: "today",    label: "Today",     icon: <Clock className="h-3 w-3" />,         className: "text-amber-600 border-amber-300 bg-amber-50 hover:bg-amber-100 data-[active=true]:bg-amber-500 data-[active=true]:text-white data-[active=true]:border-amber-500" },
+    { value: "tomorrow", label: "Tomorrow",  icon: <CalendarIcon className="h-3 w-3" />,  className: "text-blue-600 border-blue-300 bg-blue-50 hover:bg-blue-100 data-[active=true]:bg-blue-600 data-[active=true]:text-white data-[active=true]:border-blue-600" },
+    { value: "week",     label: "This Week", icon: <CalendarIcon className="h-3 w-3" />,  className: "text-violet-600 border-violet-300 bg-violet-50 hover:bg-violet-100 data-[active=true]:bg-violet-600 data-[active=true]:text-white data-[active=true]:border-violet-600" },
   ];
 
+  const selectedStatuses = status.split(",").filter((v) => v && v !== "ALL");
 
-  const selectedStatuses = status.split(",").filter((value) => value && value !== "ALL");
   const statusFilter = (
     <Popover>
       <PopoverTrigger asChild>
         <FilterChip
           showClearIcon={selectedStatuses.length > 0}
-          onClick={() => {
-            if (selectedStatuses.length > 0) clearStatus();
-          }}
+          onClick={() => { if (selectedStatuses.length > 0) clearStatus(); }}
           aria-label="Filter by status"
           active={selectedStatuses.length > 0}
         >
@@ -174,10 +177,7 @@ export default function OutfitsPage() {
               : `${selectedStatuses.length} statuses`}
         </FilterChip>
       </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        className="flex max-h-[min(50vh,18rem)] w-64 flex-col overflow-hidden rounded-xl p-0"
-      >
+      <PopoverContent align="end" className="flex max-h-[min(50vh,18rem)] w-64 flex-col overflow-hidden rounded-xl p-0">
         <div className="sticky top-0 z-10 flex shrink-0 items-center justify-between border-b bg-background px-2 py-1.5">
           <p className="text-xs font-semibold text-muted">Filter by status</p>
           {selectedStatuses.length > 0 && (
@@ -204,20 +204,21 @@ export default function OutfitsPage() {
     </Popover>
   );
 
+  // ── Render ──────────────────────────────────────────────────────────────────
   return (
     <div className="space-y-4">
+
+      {/* Header + filters — always visible, never re-mounts */}
       <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
         <div className="flex items-center justify-between gap-5">
           <div className="shrink-0">
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">Outfits</h1>
             <p className="text-xs text-muted">{total} total</p>
           </div>
-
-
           <SearchInput
             placeholder="Search outfits..."
-            onChange={(value) => handleSearch(value)}
             value={search}
+            onChange={(value) => handleSearch(value)}
           />
         </div>
 
@@ -226,11 +227,7 @@ export default function OutfitsPage() {
             <FilterChip
               active={!deadline && !customDate && !priorityFilter && (!status || status === "all")}
               onClick={() => {
-                setDeadline("");
-                setCustomDate(undefined);
-                setPriorityFilter("");
-                setStatus("");
-                setPage(1);
+                setDeadline(""); setCustomDate(undefined); setPriorityFilter(""); setStatus(""); setPage(1);
                 syncToUrl({ deadline: "", customDate: "", priority: "", status: "", page: "1" });
               }}
             >
@@ -269,7 +266,9 @@ export default function OutfitsPage() {
                 <Calendar mode="single" selected={customDate} onSelect={(d) => handleCustomDate(d)} initialFocus />
               </PopoverContent>
             </Popover>
+
             {statusFilter}
+
             {hasFilters && (
               <button onClick={clearAll} className="text-xs text-muted underline underline-offset-2">
                 Clear filters
@@ -279,44 +278,44 @@ export default function OutfitsPage() {
         </div>
       </div>
 
-      {/* Content */}
-      {isLoading ? (
-        <div className="space-y-2">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-14 animate-pulse rounded-lg bg-surface-secondary" />
-          ))}
-        </div>
-      ) : outfits.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm text-muted">
-            {hasFilters ? "No outfits match your filters" : "No outfits found"}
-          </CardContent>
-        </Card>
-      ) : (
-        <>
-          {/* Responsive outfit lists */}
-          <DesktopOutfitTable
-            outfits={outfits}
-            isMaster={isMaster}
-            listQueryKey={queryKey}
-            onSelectOutfit={(outfit) =>
-              router.push(`/dashboard/outfits/${outfit.id}?from=outfits&returnTo=${encodeURIComponent(buildReturnUrl())}`)
-            }
-            onOpenMaterial={(images) => openViewer(images, 0)}
-          />
-          <MobileOutfitList
-            outfits={outfits}
-            isMaster={isMaster}
-            listQueryKey={queryKey}
-            getOutfitHref={(outfit) =>
-              `/dashboard/outfits/${outfit.id}?from=outfits&returnTo=${encodeURIComponent(buildReturnUrl())}`
-            }
-            onOpenMaterial={(images) => openViewer(images, 0)}
-          />
+      {/* Desktop — always mounted */}
+      <DesktopOutfitTable
+        outfits={outfits}
+        total={total}
+        page={page}
+        limit={limit}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        error={typedError}
+        hasFilters={hasFilters}
+        isMaster={isMaster}
+        listQueryKey={queryKey}
+        onSelectOutfit={(outfit) =>
+          router.push(`/dashboard/outfits/${outfit.id}?from=outfits&returnTo=${encodeURIComponent(buildReturnUrl())}`)
+        }
+        onOpenMaterial={(images) => openViewer(images, 0)}
+        onPageChange={handlePageChange}
+        onPageSizeChange={handlePageSizeChange}
+      />
 
-          <Pagination page={page} total={total} limit={LIMIT} onPageChange={handlePage} />
-        </>
-      )}
+      {/* Mobile — always mounted */}
+      <MobileOutfitList
+        outfits={outfits}
+        total={total}
+        page={page}
+        limit={limit}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        error={typedError}
+        hasFilters={hasFilters}
+        isMaster={isMaster}
+        listQueryKey={queryKey}
+        getOutfitHref={(outfit) =>
+          `/dashboard/outfits/${outfit.id}?from=outfits&returnTo=${encodeURIComponent(buildReturnUrl())}`
+        }
+        onOpenMaterial={(images) => openViewer(images, 0)}
+        onPageChange={handlePageChange}
+      />
 
       <ImageViewer
         images={viewerImages}

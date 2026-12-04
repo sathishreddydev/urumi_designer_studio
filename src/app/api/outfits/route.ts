@@ -16,7 +16,7 @@ export const GET = withPermission(
     const deadline = searchParams.get("deadline") || ""; // "overdue" | "today" | "tomorrow" | "week"
     const priorityFilter = searchParams.get("priority") || ""; // "1" = Next, "2" = Today
     const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
+    const limit = parseInt(searchParams.get("limit") || "25");
     const offset = (page - 1) * limit;
 
     // ── Deadline range helpers ──────────────────────────────────────────────

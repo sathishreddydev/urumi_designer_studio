@@ -4,7 +4,10 @@ import { useEffect, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { AppEvent } from "@/lib/events";
 
-const POLL_INTERVAL_MS = 4000; // poll every 4 seconds
+const POLL_INTERVAL_MS = 6000; // poll every 6 seconds
+
+// Module-level flag to prevent duplicate polling loops (React StrictMode double-mount)
+let pollingActive = false;
 
 /**
  * Polls /api/events?since=<timestamp> on an interval and auto-invalidates
@@ -17,6 +20,10 @@ export function useRealtime() {
   const lastTimestampRef = useRef<number>(Date.now());
 
   useEffect(() => {
+    // Guard against React StrictMode double-mount creating two concurrent loops
+    if (pollingActive) return;
+    pollingActive = true;
+
     let active = true;
 
     async function poll() {
@@ -35,15 +42,11 @@ export function useRealtime() {
           serverTime: number;
         };
 
-        // Advance cursor even if no events, using server time to avoid clock skew
-        if (events.length === 0) {
-          // Keep lastTimestamp as-is; no events means nothing to advance past
-          return;
-        }
+        // Always advance the cursor using server time to prevent re-fetching
+        // the same events on every poll when there are no new ones
+        lastTimestampRef.current = serverTime;
 
-        // Advance to the most recent event we received
-        const maxTs = Math.max(...events.map((e) => e.timestamp));
-        lastTimestampRef.current = maxTs;
+        if (events.length === 0) return;
 
         for (const data of events) {
           handleEvent(data, queryClient);
@@ -59,6 +62,7 @@ export function useRealtime() {
 
     return () => {
       active = false;
+      pollingActive = false;
       clearInterval(intervalId);
     };
   }, [queryClient]);
