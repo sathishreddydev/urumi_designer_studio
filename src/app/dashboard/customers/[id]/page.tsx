@@ -233,8 +233,8 @@ export default function CustomerDetailPage({
     if (customer && customer.measurements?.length === 0 && !showMeasurementForm) {
       setMeasurementValues({ ...BODY_MEASUREMENT_FIELDS });
     }
-  // showMeasurementForm intentionally excluded — only run when customer loads
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // showMeasurementForm intentionally excluded — only run when customer loads
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customer]);
   const addMeasurementMutation = useMutation({
     mutationFn: async (data: {
@@ -409,14 +409,14 @@ export default function CustomerDetailPage({
     });
   };
 
-const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_"))
+  const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_"))
     ? customer.mobile.replace(/\D/g, "")
     : "";
   // If this customer has no phone but is linked, fall back to the linked customer's phone
   const linkedPhone = !cleanMobile && customer.linkedCustomer?.mobile &&
     !customer.linkedCustomer.mobile.startsWith("no-phone_")
-      ? customer.linkedCustomer.mobile
-      : null;
+    ? customer.linkedCustomer.mobile
+    : null;
   const displayPhone = cleanMobile ? customer.mobile : linkedPhone;
   const cleanDisplayPhone = displayPhone ? displayPhone.replace(/\D/g, "") : "";
   const cleanWhatsapp = customer.whatsapp
@@ -476,20 +476,22 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
               <CardContent className="pt-0 space-y-3">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
                     <Input
+                      variant="secondary"
                       placeholder="Search orders or outfits..."
                       value={orderSearch}
                       onChange={(e) => setOrderSearch(e.target.value)}
-                      className="pl-9 h-9 bg-background"
+                      className="pl-9"
                     />
                   </div>
                   {orderStatuses.length > 1 && (
                     <SelectField
                       value={orderStatusFilter}
                       onChange={setOrderStatusFilter}
-                      variant="primary"
-                      triggerClassName="w-auto px-3"
+                      variant="secondary"
+                      className="sm:w-[160px] shrink-0"
+                      triggerClassName="px-3"
                       placeholder="All Statuses"
                       options={[
                         { id: "all", textValue: "All Statuses", content: "All Statuses" },
@@ -1223,7 +1225,7 @@ const cleanMobile = (customer.mobile && !customer.mobile.startsWith("no-phone_")
           customer={{ name: customer.name, id: customer.id }}
           customerMeasurements={customer.measurements[0]}
           garmentMeasurements={{}}
-          onGarmentMeasurementsChange={() => {}}
+          onGarmentMeasurementsChange={() => { }}
         />
       )}
     </div>

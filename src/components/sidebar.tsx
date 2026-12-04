@@ -201,10 +201,10 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
               {userName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{userName}</p>
-              <p className="text-xs text-default-500 capitalize">{role.toLowerCase()}</p>
+              <p className="truncate text-sm font-semibold tracking-tight text-default-800">{userName}</p>
+              <p className="text-xs font-medium tracking-wide uppercase text-default-400">{role.toLowerCase()}</p>
               {role === "ADMIN" && deactivateAt && (
-                <p className="text-xs text-warning">
+                <p className="text-xs font-medium text-warning-600">
                   Deactivates {new Date(deactivateAt).toLocaleDateString()}
                 </p>
               )}

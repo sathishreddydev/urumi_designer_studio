@@ -371,8 +371,8 @@ export function MobileOutfitDetail({
 
   const TABS = [
     { key: "overview" as const, label: "Overview" },
-    { key: "references" as const, label: "References" },
-    { key: "uploads" as const, label: "Uploads" },
+    { key: "references" as const, label: "Gallery" },
+    { key: "uploads" as const, label: "Upload" },
     // { key: "progress" as const, label: "Progress" },
   ];
 
@@ -538,10 +538,10 @@ export function MobileOutfitDetail({
           {designRefs.length > 0 && (
             <MobileSection
               icon={<span className="text-sm">🎨</span>}
-              title="Design References"
+              title="Design Reference Photos"
               badge={
                 canApprove ? (
-                  <span className="text-[10px] text-amber-600 font-medium">(Requires Approval)</span>
+                  <span className="text-[10px] text-amber-600 font-medium">(Approval Required)</span>
                 ) : undefined
               }
               onChevron={() => setTab("references")}
@@ -571,11 +571,11 @@ export function MobileOutfitDetail({
             </MobileSection>
           )}
 
-          {/* Customer Material */}
+          {/* Customer Fabric */}
           <MobileSection
             icon={<span className="text-sm">🧵</span>}
-            title="Customer Fabric"
-            onChevron={() => setTab("references")}
+            title="Customer-Provided Fabric"
+            subtitle={fabricRefs.length > 0 ? `${fabricRefs.length} photo${fabricRefs.length !== 1 ? 's' : ''}` : undefined}
           >
             {fabricRefs.length > 0 ? (
               <MobilePhotoStrip
@@ -585,7 +585,7 @@ export function MobileOutfitDetail({
                 canApprove={false}
               />
             ) : (
-              <p className="text-xs text-muted">No customer fabric photos available.</p>
+              <p className="text-xs text-muted">No customer-provided fabric photos available.</p>
             )}
           </MobileSection>
 
@@ -593,8 +593,8 @@ export function MobileOutfitDetail({
           {canApprove && (
             <MobileSection
               icon={<span className="text-sm">📷</span>}
-              title="Upload New Reference"
-              subtitle="Share your ideas, photos or inspiration"
+              title="Share Additional References"
+              subtitle="Upload your ideas, photos, or inspiration"
             >
               <PortalUpload
                 outfitId={outfit.id}
@@ -608,13 +608,12 @@ export function MobileOutfitDetail({
           {showCompletion && (
             <MobileSection
               icon={<span className="text-sm">✅</span>}
-              title="Finished Outfit"
+              title="Completed Outfit"
               badge={
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700">
                   <Check className="h-2.5 w-2.5" /> READY
                 </span>
               }
-              onChevron={() => setTab("references")}
             >
               <MobilePhotoStrip
                 references={completionRefs}
@@ -633,9 +632,9 @@ export function MobileOutfitDetail({
           {designRefs.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-muted uppercase tracking-wide">
-                Design References{" "}
+                Design Reference Photos{" "}
                 {canApprove && (
-                  <span className="text-amber-600 normal-case">(Requires Approval)</span>
+                  <span className="text-amber-600 normal-case">(Approval Required)</span>
                 )}
               </p>
               <PortalReferences
@@ -648,7 +647,7 @@ export function MobileOutfitDetail({
           )}
           <div className="space-y-2">
             <p className="text-xs font-semibold text-muted uppercase tracking-wide">
-              Customer Fabric
+              Customer-Provided Fabric
             </p>
             {fabricRefs.length > 0 ? (
               <PortalReferences
@@ -658,13 +657,13 @@ export function MobileOutfitDetail({
                 canApprove={false}
               />
             ) : (
-              <p className="text-xs text-muted">No customer fabric photos available.</p>
+              <p className="text-xs text-muted">No customer-provided fabric photos available.</p>
             )}
           </div>
           {showCompletion && (
             <div className="space-y-2">
               <p className="text-xs font-semibold text-muted uppercase tracking-wide flex items-center gap-1.5">
-                Finished Outfit
+                Completed Outfit
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700 normal-case">
                   <Check className="h-2.5 w-2.5" /> READY
                 </span>
@@ -826,13 +825,13 @@ export function MobilePortal({
                 <SelectField
                   value={statusFilter}
                   onChange={setStatusFilter}
-                  className="w-[120px]"
-                  triggerClassName="h-9 bg-background rounded-xl text-xs"
+                  className="min-w-0"
+                  triggerClassName="h-9 bg-background rounded-xl text-xs px-2.5"
                   triggerStartContent={<Filter className="h-3.5 w-3.5 mr-1 text-muted shrink-0" />}
-                  placeholder="All Statuses"
+                  placeholder="Filter"
                   placement="bottom end"
                   options={[
-                    { id: "all", textValue: "All Statuses", content: "All Statuses" },
+                    { id: "all", textValue: "All", content: "All Statuses" },
                     ...allOutfitStatuses.map((status) => ({
                       id: status,
                       textValue: formatStatus(status),

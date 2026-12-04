@@ -975,13 +975,14 @@ export default function OrderDetailPage() {
                         transactionRef: form.get("transactionRef") || undefined,
                       });
                     }}
-                    className="bg-surface-secondary/40 p-3.5 border rounded-lg space-y-3 transition-all"
+                    className="p-3.5 border rounded-lg space-y-3 transition-all"
                   >
                     <p className="text-xs font-semibold border-b pb-1.5">
                       Record New Payment
                     </p>
                     <div className="space-y-1">
                       <SelectField
+                        variant="secondary"
                         label="Allocation"
                         labelClassName="text-xs"
                         name="outfitId"
@@ -1010,6 +1011,7 @@ export default function OrderDetailPage() {
                           Amount (₹)
                         </Label>
                         <Input
+                          variant="secondary"
                           id="amount"
                           name="amount"
                           type="number"
@@ -1024,6 +1026,7 @@ export default function OrderDetailPage() {
                       </div>
                       <div className="space-y-1">
                         <SelectField
+                          variant="secondary"
                           label="Method"
                           labelClassName="text-xs"
                           name="method"
@@ -1053,6 +1056,7 @@ export default function OrderDetailPage() {
                         Transaction Ref / UPI ID
                       </Label>
                       <Input
+                        variant="secondary"
                         id="transactionRef"
                         name="transactionRef"
                         placeholder="Optional"
@@ -1065,6 +1069,7 @@ export default function OrderDetailPage() {
                         Notes
                       </Label>
                       <Input
+                        variant="secondary"
                         id="notes"
                         name="notes"
                         placeholder="Optional notes"

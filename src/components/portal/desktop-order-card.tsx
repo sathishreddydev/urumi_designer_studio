@@ -211,8 +211,8 @@ export function DesktopOutfitRow({
         {designRefs.length > 0 && (
           <div className="space-y-1.5">
             <p className="text-[10px] font-semibold text-muted flex items-center gap-1">
-              Design References
-              {canApprove && <span className="text-amber-600">(Requires Approval)</span>}
+              Design Reference Photos
+              {canApprove && <span className="text-amber-600">(Approval Required)</span>}
               {!canApprove && <Lock className="h-2.5 w-2.5 text-muted" />}
             </p>
             <InlinePhotoStrip
@@ -225,7 +225,7 @@ export function DesktopOutfitRow({
         )}
 
         <div className="space-y-1.5">
-          <p className="text-[10px] font-semibold text-muted">Customer Fabric</p>
+          <p className="text-[10px] font-semibold text-muted">Customer-Provided Fabric</p>
           {fabricRefs.length > 0 ? (
             <InlinePhotoStrip
               references={fabricRefs}
@@ -234,14 +234,14 @@ export function DesktopOutfitRow({
               canApprove={false}
             />
           ) : (
-            <p className="text-[10px] text-muted">No customer fabric photos available.</p>
+            <p className="text-[10px] text-muted">No customer-provided fabric photos available.</p>
           )}
         </div>
 
         {canApprove && (
           <div className="space-y-1.5">
             <p className="text-[10px] font-semibold text-muted flex items-center gap-1">
-              <Upload className="h-3 w-3" /> Upload New Reference
+              <Upload className="h-3 w-3" /> Share Additional References
             </p>
             <DesktopUploadZone
               outfitId={outfit.id}
@@ -254,7 +254,7 @@ export function DesktopOutfitRow({
         {showCompletion && (
           <div className="space-y-1.5">
             <p className="text-[10px] font-semibold text-muted flex items-center gap-1.5">
-              Finished Outfit
+              Completed Outfit
               <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700">
                 <Check className="h-2.5 w-2.5" /> READY
               </span>
