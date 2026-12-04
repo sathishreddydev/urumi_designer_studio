@@ -111,7 +111,7 @@ function EditUserForm({
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Name</Label>
-                <Input {...register("name")} />
+                <Input variant="secondary" {...register("name")} />
               </div>
               <div className="space-y-2">
                 <Label>Phone</Label>
@@ -124,6 +124,7 @@ function EditUserForm({
                   }}
                   render={({ field }) => (
                     <PhoneInput
+                      variant="secondary"
                       value={field.value ?? ""}
                       onChange={(value) => field.onChange(value ?? "")}
                       placeholder="Phone number"
@@ -136,6 +137,7 @@ function EditUserForm({
               <div className="space-y-2">
                 <Label>Role</Label>
                 <SelectField
+                  variant="secondary"
                   value={currentRole}
                   onChange={(key) => setValue("role", key, { shouldDirty: true })}
                   placeholder="Select role"
@@ -148,7 +150,7 @@ function EditUserForm({
               </div>
               <div className="space-y-2">
                 <Label>New Password (leave blank to keep)</Label>
-                <Input type="password" {...register("password")} placeholder="••••••••" />
+                <Input variant="secondary" type="password" {...register("password")} placeholder="••••••••" />
               </div>
             </div>
 

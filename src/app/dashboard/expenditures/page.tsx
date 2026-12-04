@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectField } from "@/components/ui/select-field";
+import { SearchInput } from "@/components/ui/searchInput";
+import { FilterChip } from "@/components/filter-chip";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,40 +30,63 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { Plus, Pencil, Trash2, TrendingDown, ChevronLeft, ChevronRight, ShieldAlert, ReceiptText } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Plus, Pencil, Trash2, TrendingDown, ChevronLeft, ChevronRight,
+  ShieldAlert, ReceiptText, CalendarDays, Zap,
+  Home, Package, Lightbulb, Droplets, Wrench, Truck, Megaphone,
+  MoreHorizontal, Building2, Hash, ArrowUp,
+  Banknote, CreditCard, Smartphone, Landmark, SlidersHorizontal,
+  TrendingUp,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // ─── constants ────────────────────────────────────────────────────────────────
 
 const CATEGORIES = [
-  { value: "RENT",          label: "Rent" },
-  { value: "MATERIAL",      label: "Material" },
-  { value: "ELECTRICITY",   label: "Electricity" },
-  { value: "WATER",         label: "Water" },
-  { value: "EQUIPMENT",     label: "Equipment" },
-  { value: "MAINTENANCE",   label: "Maintenance" },
-  { value: "TRANSPORT",     label: "Transport" },
-  { value: "MARKETING",     label: "Marketing" },
-  { value: "MISCELLANEOUS", label: "Miscellaneous" },
+  { value: "RENT",          label: "Rent",          icon: Home,          darkColor: "text-purple-600", lightBg: "bg-purple-100 dark:bg-purple-900/30" },
+  { value: "MATERIAL",      label: "Material",      icon: Package,       darkColor: "text-orange-600", lightBg: "bg-orange-100 dark:bg-orange-900/30" },
+  { value: "ELECTRICITY",   label: "Electricity",   icon: Lightbulb,     darkColor: "text-yellow-600", lightBg: "bg-yellow-100 dark:bg-yellow-900/30" },
+  { value: "WATER",         label: "Water",         icon: Droplets,      darkColor: "text-blue-600",   lightBg: "bg-blue-100 dark:bg-blue-900/30" },
+  { value: "EQUIPMENT",     label: "Equipment",     icon: Zap,           darkColor: "text-cyan-600",   lightBg: "bg-cyan-100 dark:bg-cyan-900/30" },
+  { value: "MAINTENANCE",   label: "Maintenance",   icon: Wrench,        darkColor: "text-red-600",    lightBg: "bg-red-100 dark:bg-red-900/30" },
+  { value: "TRANSPORT",     label: "Transport",     icon: Truck,         darkColor: "text-green-600",  lightBg: "bg-green-100 dark:bg-green-900/30" },
+  { value: "MARKETING",     label: "Marketing",     icon: Megaphone,     darkColor: "text-pink-600",   lightBg: "bg-pink-100 dark:bg-pink-900/30" },
+  { value: "MISCELLANEOUS", label: "Miscellaneous", icon: MoreHorizontal,darkColor: "text-gray-600",   lightBg: "bg-gray-100 dark:bg-gray-800/50" },
 ] as const;
 
-const CATEGORY_COLORS: Record<string, string> = {
-  RENT:          "bg-purple-100 text-purple-700",
-  MATERIAL:      "bg-orange-100 text-orange-700",
-  ELECTRICITY:   "bg-yellow-100 text-yellow-700",
-  WATER:         "bg-blue-100 text-blue-700",
-  EQUIPMENT:     "bg-cyan-100 text-cyan-700",
-  MAINTENANCE:   "bg-red-100 text-red-700",
-  TRANSPORT:     "bg-green-100 text-green-700",
-  MARKETING:     "bg-pink-100 text-pink-700",
-  MISCELLANEOUS: "bg-gray-100 text-gray-700",
+type CategoryValue = typeof CATEGORIES[number]["value"];
+
+const CATEGORY_BADGE_COLORS: Record<string, string> = {
+  RENT:          "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
+  MATERIAL:      "bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-300",
+  ELECTRICITY:   "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/40 dark:text-yellow-300",
+  WATER:         "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  EQUIPMENT:     "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300",
+  MAINTENANCE:   "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  TRANSPORT:     "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300",
+  MARKETING:     "bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300",
+  MISCELLANEOUS: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
 };
 
 const METHODS = [
-  { value: "CASH",          label: "Cash" },
-  { value: "UPI",           label: "UPI" },
-  { value: "BANK_TRANSFER", label: "Bank Transfer" },
-  { value: "CARD",          label: "Card" },
-];
+  { value: "CASH",          label: "Cash",          icon: Banknote,  color: "text-green-600" },
+  { value: "UPI",           label: "UPI",           icon: Smartphone,color: "text-purple-600" },
+  { value: "BANK_TRANSFER", label: "Bank Transfer", icon: Landmark,  color: "text-blue-600"  },
+  { value: "CARD",          label: "Card",          icon: CreditCard,color: "text-orange-600" },
+] as const;
+
+const SORT_OPTIONS = [
+  { value: "date_desc",   label: "Date (newest first)" },
+  { value: "date_asc",    label: "Date (oldest first)" },
+  { value: "amount_desc", label: "Amount (highest first)" },
+  { value: "amount_asc",  label: "Amount (lowest first)" },
+] as const;
+
+type SortOption = typeof SORT_OPTIONS[number]["value"];
+
+// ─── helpers ──────────────────────────────────────────────────────────────────
 
 function currentMonth() {
   const now = new Date();
@@ -79,7 +104,26 @@ function formatDate(d: string) {
   });
 }
 
-// ─── form default ─────────────────────────────────────────────────────────────
+function formatDateShort(d: string) {
+  const date = new Date(d + "T00:00:00");
+  const today = new Date();
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  const isToday = date.toDateString() === today.toDateString();
+  const isYesterday = date.toDateString() === yesterday.toDateString();
+
+  if (isToday) return "Today";
+  if (isYesterday) return "Yesterday";
+  return date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
+}
+
+function monthLabel(month: string) {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(y, m - 1).toLocaleString("en-IN", { month: "long", year: "numeric" });
+}
+
+// ─── types ────────────────────────────────────────────────────────────────────
 
 interface ExpenditureForm {
   date: string;
@@ -106,7 +150,7 @@ const emptyForm = (): ExpenditureForm => ({
 type Expenditure = {
   id: string;
   date: string;
-  category: typeof CATEGORIES[number]["value"];
+  category: CategoryValue;
   customCategory: string | null;
   description: string;
   amount: string;
@@ -122,12 +166,11 @@ type ExpenditureResponse = {
   breakdown: { category: Expenditure["category"]; total: string | null }[];
 };
 
-// ─── page ─────────────────────────────────────────────────────────────────────
+// ─── page root ────────────────────────────────────────────────────────────────
 
 export default function ExpendituresPage() {
   const router = useRouter();
 
-  // Check authorization - ADMIN only
   const { data: authData, isLoading: authLoading } = useQuery({
     queryKey: ["auth"],
     queryFn: async () => {
@@ -137,25 +180,20 @@ export default function ExpendituresPage() {
     },
   });
 
-  // Redirect non-admin users
   useEffect(() => {
     if (!authLoading && authData?.role && authData.role !== "ADMIN") {
       router.replace("/dashboard");
     }
   }, [authData, authLoading, router]);
 
-  // Show loading state
   if (authLoading) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <div className="text-center">
-          <div className="animate-pulse text-muted">Loading...</div>
-        </div>
+        <div className="animate-pulse text-muted text-sm">Loading…</div>
       </div>
     );
   }
 
-  // Show access denied for non-admin users
   if (authData?.role !== "ADMIN") {
     return (
       <div className="flex h-96 items-center justify-center">
@@ -172,47 +210,50 @@ export default function ExpendituresPage() {
                 Only administrators can access expenditure management.
               </p>
             </div>
-            <Button onClick={() => router.push("/dashboard")} className="mt-4">
-              Return to Dashboard
-            </Button>
+            <Button onClick={() => router.push("/dashboard")}>Return to Dashboard</Button>
           </CardContent>
         </Card>
       </div>
     );
   }
 
-  // User is admin - render main content
   return <ExpendituresContent />;
 }
 
-// ─── main content ────────────────────────────────────────────────────────────
+// ─── main content ─────────────────────────────────────────────────────────────
 
 function ExpendituresContent() {
-  const queryClient = useQueryClient();
-  const router = useRouter();
-  const pathname = usePathname();
+  const queryClient  = useQueryClient();
+  const router       = useRouter();
+  const pathname     = usePathname();
   const searchParams = useSearchParams();
 
-  const [month, setMonth]         = useState(searchParams.get("month") || currentMonth());
-  const [filterCat, setFilterCat] = useState(searchParams.get("cat") || "ALL");
-  const [showForm, setShowForm]   = useState(false);
-  const [editId, setEditId]       = useState<string | null>(null);
-  const [deleteId, setDeleteId]   = useState<string | null>(null);
-  const [form, setForm]           = useState<ExpenditureForm>(emptyForm());
+  const [month,     setMonth]     = useState(searchParams.get("month") || currentMonth());
+  const [filterCat, setFilterCat] = useState(searchParams.get("cat")   || "ALL");
+  const [search,    setSearch]    = useState(searchParams.get("q")     || "");
+  const [sort,      setSort]      = useState<SortOption>("date_desc");
+  const [showForm,  setShowForm]  = useState(false);
+  const [editId,    setEditId]    = useState<string | null>(null);
+  const [deleteId,  setDeleteId]  = useState<string | null>(null);
+  const [form,      setForm]      = useState<ExpenditureForm>(emptyForm());
+  const [calOpen,   setCalOpen]   = useState(false);
 
+  // ── URL sync ───────────────────────────────────────────────────────────────
   const syncToUrl = useCallback((overrides: Record<string, string> = {}) => {
     const next = {
       month: overrides.month !== undefined ? overrides.month : month,
       cat:   overrides.cat   !== undefined ? overrides.cat   : filterCat,
+      q:     overrides.q     !== undefined ? overrides.q     : search,
     };
     const params = new URLSearchParams();
     if (next.month && next.month !== currentMonth()) params.set("month", next.month);
-    if (next.cat && next.cat !== "ALL") params.set("cat", next.cat);
+    if (next.cat   && next.cat   !== "ALL") params.set("cat", next.cat);
+    if (next.q     && next.q.trim()) params.set("q", next.q.trim());
     const qs = params.toString();
     router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
-  }, [month, filterCat, pathname, router]);
+  }, [month, filterCat, search, pathname, router]);
 
-  // ── data ────────────────────────────────────────────────────────────────────
+  // ── data fetching ─────────────────────────────────────────────────────────
   const queryKey = ["expenditures", month, filterCat];
 
   const { data, isLoading, error, refetch } = useQuery<ExpenditureResponse>({
@@ -229,32 +270,68 @@ function ExpendituresContent() {
     },
   });
 
-  const expenditures = data?.expenditures ?? [];
-  const totalAmount = Number(data?.totalAmount ?? 0);
-  const breakdown = data?.breakdown ?? [];
+  const rawExpenditures = data?.expenditures ?? [];
+  const totalAmount     = Number(data?.totalAmount ?? 0);
+  const breakdown       = data?.breakdown ?? [];
 
-  // ── mutations ────────────────────────────────────────────────────────────────
+  // ── client-side search + sort ─────────────────────────────────────────────
+  const filteredExpenditures = useMemo(() => {
+    let list = rawExpenditures;
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      list = list.filter(
+        (e) =>
+          e.description.toLowerCase().includes(q) ||
+          (e.vendor?.toLowerCase() ?? "").includes(q) ||
+          (e.customCategory?.toLowerCase() ?? "").includes(q) ||
+          (e.notes?.toLowerCase() ?? "").includes(q)
+      );
+    }
+    return [...list].sort((a, b) => {
+      switch (sort) {
+        case "date_desc":   return b.date.localeCompare(a.date) || Number(b.amount) - Number(a.amount);
+        case "date_asc":    return a.date.localeCompare(b.date) || Number(a.amount) - Number(b.amount);
+        case "amount_desc": return Number(b.amount) - Number(a.amount);
+        case "amount_asc":  return Number(a.amount) - Number(b.amount);
+        default: return 0;
+      }
+    });
+  }, [rawExpenditures, search, sort]);
 
+  // ── computed stats ────────────────────────────────────────────────────────
+  const stats = useMemo(() => {
+    const amounts = filteredExpenditures.map((e) => Number(e.amount));
+    const total   = amounts.reduce((s, a) => s + a, 0);
+    const count   = amounts.length;
+    const max     = count ? Math.max(...amounts) : 0;
+    const avg     = count ? total / count : 0;
+    return { total, count, max, avg };
+  }, [filteredExpenditures]);
+
+  // breakdown sorted by total descending
+  const sortedBreakdown = useMemo(
+    () => [...breakdown].sort((a, b) => Number(b.total ?? 0) - Number(a.total ?? 0)),
+    [breakdown]
+  );  // ── mutations ──────────────────────────────────────────────────────────────
   const saveMutation = useMutation({
     mutationFn: async () => {
       const payload = {
-        date: form.date,
-        category: form.category,
-        customCategory: form.customCategory || undefined,
-        description: form.description,
-        amount: parseFloat(form.amount),
-        method: form.method,
-        vendor: form.vendor || undefined,
-        notes: form.notes || undefined,
+        date:           form.date,
+        category:       form.category,
+        customCategory: form.customCategory  || undefined,
+        description:    form.description,
+        amount:         parseFloat(form.amount),
+        method:         form.method,
+        vendor:         form.vendor  || undefined,
+        notes:          form.notes   || undefined,
       };
-
       if (editId) {
         const res = await fetch(`/api/expenditures/${editId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error(`Could not update expenditure (error ${res.status}). Please try again.`);
+        if (!res.ok) throw new Error(`Could not update expenditure (${res.status}). Please try again.`);
         return res.json();
       } else {
         const res = await fetch("/api/expenditures", {
@@ -262,7 +339,7 @@ function ExpendituresContent() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        if (!res.ok) throw new Error(`Could not save expenditure (error ${res.status}). Please check the details and try again.`);
+        if (!res.ok) throw new Error(`Could not save expenditure (${res.status}). Check the details and try again.`);
         return res.json();
       }
     },
@@ -273,16 +350,14 @@ function ExpendituresContent() {
         setMonth(savedMonth);
         syncToUrl({ month: savedMonth });
       }
-      setShowForm(false);
-      setEditId(null);
-      setForm(emptyForm());
+      cancelForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const res = await fetch(`/api/expenditures/${id}`, { method: "DELETE" });
-      if (!res.ok) throw new Error(`Could not delete expenditure (error ${res.status}). Please try again.`);
+      if (!res.ok) throw new Error(`Could not delete expenditure (${res.status}). Please try again.`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expenditures"] });
@@ -291,33 +366,33 @@ function ExpendituresContent() {
   });
 
   // ── month nav ─────────────────────────────────────────────────────────────
-
-  function prevMonth() {
+  function changeMonth(direction: 1 | -1) {
     const [y, m] = month.split("-").map(Number);
-    const d = new Date(y, m - 2, 1);
+    const d = new Date(y, m - 1 + direction, 1);
     const newMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     setMonth(newMonth);
     syncToUrl({ month: newMonth });
   }
 
-  function nextMonth() {
-    const [y, m] = month.split("-").map(Number);
-    const d = new Date(y, m, 1);
-    const newMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  function jumpToMonth(date: Date | undefined) {
+    if (!date) return;
+    const newMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     setMonth(newMonth);
     syncToUrl({ month: newMonth });
+    setCalOpen(false);
   }
 
+  // ── form helpers ──────────────────────────────────────────────────────────
   function openEdit(exp: Expenditure) {
     setForm({
-      date: exp.date,
-      category: exp.category,
+      date:           exp.date,
+      category:       exp.category,
       customCategory: exp.customCategory ?? "",
-      description: exp.description,
-      amount: String(exp.amount),
-      method: exp.method,
-      vendor: exp.vendor ?? "",
-      notes: exp.notes ?? "",
+      description:    exp.description,
+      amount:         String(exp.amount),
+      method:         exp.method,
+      vendor:         exp.vendor  ?? "",
+      notes:          exp.notes   ?? "",
     });
     setEditId(exp.id);
     setShowForm(true);
@@ -330,32 +405,56 @@ function ExpendituresContent() {
     saveMutation.reset();
   }
 
-  const [y, m] = month.split("-").map(Number);
-  const monthLabel = new Date(y, m - 1).toLocaleString("en-IN", { month: "long", year: "numeric" });
-  const selectedCategory = CATEGORIES.find((category) => category.value === filterCat);
+  // ── derived UI state ──────────────────────────────────────────────────────
+  const ml             = monthLabel(month);
   const isCurrentMonth = month === currentMonth();
+  const selectedCat    = CATEGORIES.find((c) => c.value === filterCat);
+  const hasFilters     = filterCat !== "ALL" || search.trim() !== "";
 
+  // Group by date (only when sorted by date)
+  const groupedByDate = useMemo(() => {
+    if (sort !== "date_desc" && sort !== "date_asc") return null;
+    const map = new Map<string, Expenditure[]>();
+    for (const e of filteredExpenditures) {
+      const bucket = map.get(e.date) ?? [];
+      bucket.push(e);
+      map.set(e.date, bucket);
+    }
+    // return sorted date keys
+    const keys = [...map.keys()].sort((a, b) =>
+      sort === "date_asc" ? a.localeCompare(b) : b.localeCompare(a)
+    );
+    return { map, keys };
+  }, [filteredExpenditures, sort]);
+
+  // ── render ────────────────────────────────────────────────────────────────
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Expenditures</h1>
-          <p className="text-xs text-muted">Track store expenses — rent, materials &amp; more</p>
+    <div className="min-w-0 space-y-4">
+
+      {/* ── Page header ── */}
+      <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">Expenditures</h1>
+            <p className="text-xs text-muted">Track store expenses — rent, materials &amp; more</p>
+          </div>
+          <Button
+            size="sm"
+            className="shrink-0"
+            onClick={() => { cancelForm(); setShowForm(true); }}
+          >
+            <Plus className="h-4 w-4" />
+            <span className="hidden sm:inline">Add Expenditure</span>
+            <span className="sm:hidden">Add</span>
+          </Button>
         </div>
-        <Button
-          className="w-full sm:w-auto"
-          onClick={() => { cancelForm(); setShowForm(true); }}
-        >
-          <Plus className="h-4 w-4" /> Add Expenditure
-        </Button>
       </div>
 
+      {/* ── Add / Edit dialog ── */}
       <Dialog
         open={showForm}
         onOpenChange={(open) => {
           if (!open && !saveMutation.isPending) cancelForm();
-          else setShowForm(true);
         }}
       >
         <DialogContent className="max-w-2xl">
@@ -367,107 +466,120 @@ function ExpendituresContent() {
           </DialogHeader>
           <form
             className="space-y-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              saveMutation.mutate();
-            }}
+            onSubmit={(e) => { e.preventDefault(); saveMutation.mutate(); }}
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-date">Date <span className="text-danger">*</span></Label>
+                <Label htmlFor="exp-date">Date <span className="text-danger">*</span></Label>
                 <Input
-                  id="expenditure-date"
+                  variant="secondary"
+                  id="exp-date"
                   type="date"
                   required
                   value={form.date}
-                  onChange={(event) => setForm({ ...form, date: event.target.value })}
+                  onChange={(e) => setForm({ ...form, date: e.target.value })}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-category">Category <span className="text-danger">*</span></Label>
+                <Label htmlFor="exp-category">Category <span className="text-danger">*</span></Label>
                 <SelectField
+                  variant="secondary"
                   value={form.category}
-                  onChange={(category) => {
-                    setForm({ ...form, category, customCategory: category === "MISCELLANEOUS" ? form.customCategory : "" });
-                  }}
+                  onChange={(cat) => setForm({ ...form, category: cat, customCategory: cat === "MISCELLANEOUS" ? form.customCategory : "" })}
                   isRequired
                   placeholder="Choose a category"
-                  triggerId="expenditure-category"
-                  options={CATEGORIES.map((category) => ({
-                    id: category.value,
-                    textValue: category.label,
-                    content: category.label,
+                  triggerId="exp-category"
+                  options={CATEGORIES.map((c) => ({
+                    id: c.value,
+                    textValue: c.label,
+                    content: (
+                      <span className="flex items-center gap-2">
+                        <c.icon className={cn("h-3.5 w-3.5", c.darkColor)} />
+                        {c.label}
+                      </span>
+                    ),
                   }))}
                 />
               </div>
               {form.category === "MISCELLANEOUS" && (
                 <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="expenditure-custom-category">Expense type <span className="text-muted">(optional)</span></Label>
+                  <Label htmlFor="exp-custom-cat">Expense type <span className="text-muted">(optional)</span></Label>
                   <Input
-                    id="expenditure-custom-category"
+                    variant="secondary"
+                    id="exp-custom-cat"
                     value={form.customCategory}
                     maxLength={100}
-                    onChange={(event) => setForm({ ...form, customCategory: event.target.value })}
+                    onChange={(e) => setForm({ ...form, customCategory: e.target.value })}
                     placeholder="e.g. Staff refreshments"
                   />
                 </div>
               )}
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="expenditure-description">Description <span className="text-danger">*</span></Label>
+                <Label htmlFor="exp-description">Description <span className="text-danger">*</span></Label>
                 <Input
-                  id="expenditure-description"
+                  variant="secondary"
+                  id="exp-description"
                   required
                   maxLength={250}
                   value={form.description}
-                  onChange={(event) => setForm({ ...form, description: event.target.value })}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="e.g. Monthly shop rent or silk fabric purchase"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-amount">Amount (₹) <span className="text-danger">*</span></Label>
+                <Label htmlFor="exp-amount">Amount (₹) <span className="text-danger">*</span></Label>
                 <Input
-                  id="expenditure-amount"
+                  variant="secondary"
+                  id="exp-amount"
                   type="number"
                   min="0.01"
                   step="0.01"
                   inputMode="decimal"
                   required
                   value={form.amount}
-                  onChange={(event) => setForm({ ...form, amount: event.target.value })}
+                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
                   placeholder="0.00"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-method">Payment method</Label>
+                <Label htmlFor="exp-method">Payment method</Label>
                 <SelectField
+                  variant="secondary"
                   value={form.method}
                   onChange={(method) => setForm({ ...form, method })}
-                  triggerId="expenditure-method"
-                  options={METHODS.map((method) => ({
-                    id: method.value,
-                    textValue: method.label,
-                    content: method.label,
+                  triggerId="exp-method"
+                  options={METHODS.map((m) => ({
+                    id: m.value,
+                    textValue: m.label,
+                    content: (
+                      <span className="flex items-center gap-2">
+                        <m.icon className={cn("h-3.5 w-3.5", m.color)} />
+                        {m.label}
+                      </span>
+                    ),
                   }))}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-vendor">Vendor / paid to <span className="text-muted">(optional)</span></Label>
+                <Label htmlFor="exp-vendor">Vendor / paid to <span className="text-muted">(optional)</span></Label>
                 <Input
-                  id="expenditure-vendor"
+                  variant="secondary"
+                  id="exp-vendor"
                   maxLength={150}
                   value={form.vendor}
-                  onChange={(event) => setForm({ ...form, vendor: event.target.value })}
+                  onChange={(e) => setForm({ ...form, vendor: e.target.value })}
                   placeholder="Landlord or supplier"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="expenditure-notes">Notes <span className="text-muted">(optional)</span></Label>
+                <Label htmlFor="exp-notes">Notes <span className="text-muted">(optional)</span></Label>
                 <Textarea
-                  id="expenditure-notes"
+                  variant="secondary"
+                  id="exp-notes"
                   className="min-h-10"
                   maxLength={500}
                   value={form.notes}
-                  onChange={(event) => setForm({ ...form, notes: event.target.value })}
+                  onChange={(e) => setForm({ ...form, notes: e.target.value })}
                   placeholder="Additional details"
                 />
               </div>
@@ -490,227 +602,219 @@ function ExpendituresContent() {
         </DialogContent>
       </Dialog>
 
-      {/* Month navigator */}
-      <div className="flex items-center justify-between">
-        <Button variant="outline" size="icon" aria-label="Previous month" onClick={prevMonth}>
+      {/* ── Month navigator ── */}
+      <div className="flex items-center gap-2">
+        <Button variant="outline" size="icon" aria-label="Previous month" onClick={() => changeMonth(-1)}>
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-sm">{monthLabel}</span>
-          {!isCurrentMonth && (
+
+        <Popover open={calOpen} onOpenChange={setCalOpen}>
+          <PopoverTrigger asChild>
             <Button
-              variant="ghost"
-              size="sm"
-              className="h-8"
-              onClick={() => {
-                const thisMonth = currentMonth();
-                setMonth(thisMonth);
-                syncToUrl({ month: thisMonth });
-              }}
+              variant="outline"
+              className="flex flex-1 items-center justify-center gap-2 font-semibold sm:flex-none sm:min-w-[180px]"
             >
-              This month
+              <CalendarDays className="h-4 w-4 text-muted" />
+              {ml}
             </Button>
-          )}
-        </div>
-        <Button variant="outline" size="icon" aria-label="Next month" disabled={isCurrentMonth} onClick={nextMonth}>
+          </PopoverTrigger>
+          <PopoverContent align="center" className="border border-border bg-background p-2 shadow-lg w-auto">
+            <Calendar
+              mode="single"
+              selected={new Date(month + "-01T00:00:00")}
+              defaultMonth={new Date(month + "-01T00:00:00")}
+              onSelect={jumpToMonth}
+            />
+          </PopoverContent>
+        </Popover>
+
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Next month"
+          disabled={isCurrentMonth}
+          onClick={() => changeMonth(1)}
+        >
           <ChevronRight className="h-4 w-4" />
         </Button>
+
+        {!isCurrentMonth && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => { const t = currentMonth(); setMonth(t); syncToUrl({ month: t }); }}
+          >
+            This month
+          </Button>
+        )}
+
       </div>
 
-      {/* Total + breakdown */}
+      {/* ── Stats cards ── */}
       {isLoading ? (
-        <Card className="animate-pulse">
-          <CardContent className="h-24" />
-        </Card>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[1,2,3,4].map((i) => (
+            <div key={i} className="h-20 animate-pulse rounded-xl border bg-surface" />
+          ))}
+        </div>
       ) : (
-        <div className="space-y-3">
-          <Card>
-            <CardContent className="flex flex-wrap items-center justify-between gap-4 py-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-muted uppercase tracking-wide">
-                    {selectedCategory ? `${selectedCategory.label} total` : "Total this month"}
-                  </p>
-                  <p className="text-2xl font-bold">₹{totalAmount.toLocaleString("en-IN")}</p>
-                  <p className="mt-1 text-xs text-muted">
-                    {data?.total ?? 0} {data?.total === 1 ? "expense" : "expenses"} in {monthLabel}
-                  </p>
-                </div>
-                <TrendingDown className="h-8 w-8 text-danger/50" />
-              </div>
-            </CardContent>
-          </Card>
-
-          {filterCat === "ALL" && breakdown.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-              {breakdown
-                .slice()
-                .sort((a, b) => Number(b.total) - Number(a.total))
-                .map((item) => {
-                  const category = CATEGORIES.find((option) => option.value === item.category);
-                  const label = category?.label ?? item.category;
-                  return (
-                    <button
-                      type="button"
-                      key={item.category}
-                      className="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                      aria-label={`Filter by ${label}, total ₹${Number(item.total).toLocaleString("en-IN")}`}
-                      onClick={() => {
-                        setFilterCat(item.category);
-                        syncToUrl({ cat: item.category });
-                      }}
-                    >
-                      <Card className="h-full transition-colors hover:border-accent/40">
-                        <CardContent className="p-3">
-                          <Badge className={`mb-1 text-xs ${CATEGORY_COLORS[item.category]}`}>{label}</Badge>
-                          <p className="font-semibold text-sm">₹{Number(item.total).toLocaleString("en-IN")}</p>
-                        </CardContent>
-                      </Card>
-                    </button>
-                  );
-                })}
-            </div>
-          )}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <StatCard
+            label={hasFilters ? "Filtered total" : `Total — ${ml}`}
+            value={`₹${stats.total.toLocaleString("en-IN")}`}
+            icon={<TrendingDown className="h-4 w-4" />}
+            colorClass="text-danger"
+          />
+          <StatCard
+            label="No. of expenses"
+            value={String(stats.count)}
+            icon={<Hash className="h-4 w-4" />}
+            colorClass="text-accent"
+          />
+          <StatCard
+            label="Largest expense"
+            value={stats.max ? `₹${stats.max.toLocaleString("en-IN")}` : "—"}
+            icon={<ArrowUp className="h-4 w-4" />}
+            colorClass="text-orange-600"
+          />
+          <StatCard
+            label="Average expense"
+            value={stats.avg ? `₹${Math.round(stats.avg).toLocaleString("en-IN")}` : "—"}
+            icon={<TrendingUp className="h-4 w-4" />}
+            colorClass="text-green-600"
+          />
         </div>
       )}
 
-      {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter expenditures by category">
-        <button
-          type="button"
-          aria-pressed={filterCat === "ALL"}
-          onClick={() => { setFilterCat("ALL"); syncToUrl({ cat: "ALL" }); }}
-          className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${filterCat === "ALL" ? "bg-accent text-accent-foreground border-transparent" : "border-border hover:border-accent/40"}`}
-        >
-          All
-        </button>
-        {CATEGORIES.map((c) => (
-          <button
-            type="button"
-            key={c.value}
-            aria-pressed={filterCat === c.value}
-            onClick={() => { const v = filterCat === c.value ? "ALL" : c.value; setFilterCat(v); syncToUrl({ cat: v }); }}
-            className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-              filterCat === c.value
-                ? "bg-accent text-accent-foreground border-transparent"
-                : "border-border hover:border-accent/40"
-            }`}
-          >
-            {c.label}
-          </button>
-        ))}
+      {/* ── Search + filters + sort bar ── */}
+      <div className="space-y-2">
+        <div className="flex items-center gap-2">
+          <SearchInput
+            placeholder="Search expenses…"
+            value={search}
+            onChange={(v) => { setSearch(v); syncToUrl({ q: v }); }}
+            className="flex-1"
+          />
+          <SelectField
+            variant="secondary"
+            value={sort}
+            onChange={(v) => setSort(v as SortOption)}
+            className="w-auto shrink-0"
+            triggerClassName="h-9 w-auto min-w-[160px] text-xs"
+            triggerStartContent={<SlidersHorizontal className="h-3.5 w-3.5 text-muted mr-1" />}
+            options={SORT_OPTIONS.map((o) => ({ id: o.value, textValue: o.label, content: o.label }))}
+          />
+        </div>
+
+        {/* Category filter chips */}
+        <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex w-max min-w-full flex-nowrap items-center gap-1.5 sm:w-full sm:min-w-0 sm:flex-wrap">
+            <FilterChip active={filterCat === "ALL"} onClick={() => { setFilterCat("ALL"); syncToUrl({ cat: "ALL" }); }}>
+              All
+            </FilterChip>
+            {CATEGORIES.map((c) => {
+              const Icon = c.icon;
+              return (
+                <FilterChip
+                  key={c.value}
+                  active={filterCat === c.value}
+                  showClearIcon
+                  onClick={() => {
+                    const next = filterCat === c.value ? "ALL" : c.value;
+                    setFilterCat(next);
+                    syncToUrl({ cat: next });
+                  }}
+                >
+                  <Icon className="h-3 w-3" />
+                  {c.label}
+                </FilterChip>
+              );
+            })}
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={() => { setFilterCat("ALL"); setSearch(""); syncToUrl({ cat: "ALL", q: "" }); }}
+                className="shrink-0 text-xs text-muted underline underline-offset-2"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* List */}
+      {/* ── List ── */}
       {error ? (
         <Card>
-          <CardContent className="py-12 text-center">
-            <p className="text-danger font-medium mb-2">Error loading expenditures</p>
+          <CardContent className="py-12 text-center space-y-2">
+            <p className="text-danger font-medium">Error loading expenditures</p>
             <p className="text-sm text-muted">{error instanceof Error ? error.message : "Unknown error"}</p>
-            <Button className="mt-4" variant="outline" onClick={() => refetch()}>
-              Try again
-            </Button>
+            <Button variant="outline" onClick={() => refetch()} className="mt-2">Try again</Button>
           </CardContent>
         </Card>
       ) : isLoading ? (
         <div className="space-y-2">
-          {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse"><CardContent className="h-16 pt-4" /></Card>
+          {[1,2,3,4,5].map((i) => (
+            <div key={i} className="h-16 animate-pulse rounded-xl bg-surface-secondary" />
           ))}
         </div>
-      ) : expenditures.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center py-12 text-center">
-            <div className="mb-3 rounded-full bg-surface-secondary p-3">
-              <ReceiptText className="h-6 w-6 text-muted" />
-            </div>
-            <p className="font-medium">
-              {filterCat === "ALL" ? "No expenses recorded yet" : `No ${selectedCategory?.label.toLowerCase()} expenses`}
-            </p>
-            <p className="mt-1 max-w-sm text-sm text-muted">
-              {filterCat === "ALL"
-                ? `There are no expenditures for ${monthLabel}. Add an expense to start tracking your store costs.`
-                : `There are no ${selectedCategory?.label.toLowerCase()} expenses for ${monthLabel}. Try another category or clear the filter.`}
-            </p>
-            {filterCat === "ALL" ? (
-              <Button className="mt-4" onClick={() => { cancelForm(); setShowForm(true); }}>
-                <Plus className="h-4 w-4" /> Add first expense
-              </Button>
-            ) : (
-              <Button
-                className="mt-4"
-                variant="outline"
-                onClick={() => { setFilterCat("ALL"); syncToUrl({ cat: "ALL" }); }}
-              >
-                Clear category filter
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-2">
-          {expenditures.map((exp) => {
-            const catLabel = exp.customCategory || CATEGORIES.find((c) => c.value === exp.category)?.label || exp.category;
+      ) : filteredExpenditures.length === 0 ? (
+        <EmptyState
+          filterCat={filterCat}
+          search={search}
+          selectedCat={selectedCat}
+          ml={ml}
+          onAdd={() => { cancelForm(); setShowForm(true); }}
+          onClear={() => { setFilterCat("ALL"); setSearch(""); syncToUrl({ cat: "ALL", q: "" }); }}
+        />
+      ) : groupedByDate ? (
+        // Date-grouped view
+        <div className="space-y-5">
+          {groupedByDate.keys.map((date) => {
+            const rows       = groupedByDate.map.get(date) ?? [];
+            const dayTotal   = rows.reduce((s, e) => s + Number(e.amount), 0);
             return (
-              <Card key={exp.id}>
-                <CardContent className="py-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 mb-0.5">
-                        <Badge className={`text-xs shrink-0 ${CATEGORY_COLORS[exp.category]}`}>
-                          {catLabel}
-                        </Badge>
-                        <p className="font-medium text-sm break-words">{exp.description}</p>
-                      </div>
-                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-                        <span>{formatDate(exp.date)}</span>
-                        <span>{METHODS.find((method) => method.value === exp.method)?.label ?? exp.method}</span>
-                        {exp.vendor && <span>Paid to {exp.vendor}</span>}
-                      </div>
-                      {exp.notes && <p className="mt-1 break-words text-xs text-muted">{exp.notes}</p>}
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className="font-semibold text-sm">₹{Number(exp.amount).toLocaleString("en-IN")}</span>
-                      <div className="flex items-center">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted hover:text-foreground"
-                          aria-label={`Edit ${exp.description}`}
-                          onClick={() => openEdit(exp)}
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 text-muted hover:text-danger"
-                          aria-label={`Delete ${exp.description}`}
-                          onClick={() => {
-                            deleteMutation.reset();
-                            setDeleteId(exp.id);
-                          }}
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <div key={date} className="space-y-1.5">
+                {/* Date header */}
+                <div className="flex items-center justify-between gap-2 px-0.5">
+                  <span className="text-xs font-semibold text-muted">{formatDateShort(date)}</span>
+                  <span className="text-xs font-semibold text-muted">₹{dayTotal.toLocaleString("en-IN")}</span>
+                </div>
+                {rows.map((exp) => (
+                  <ExpenditureRow
+                    key={exp.id}
+                    exp={exp}
+                    onEdit={openEdit}
+                    onDelete={(id) => { deleteMutation.reset(); setDeleteId(id); }}
+                  />
+                ))}
+              </div>
             );
           })}
         </div>
+      ) : (
+        // Amount-sorted flat view
+        <div className="space-y-1.5">
+          {filteredExpenditures.map((exp) => (
+            <ExpenditureRow
+              key={exp.id}
+              exp={exp}
+              showDate
+              onEdit={openEdit}
+              onDelete={(id) => { deleteMutation.reset(); setDeleteId(id); }}
+            />
+          ))}
+        </div>
       )}
 
-      {/* Delete confirm */}
+      {/* ── Delete dialog ── */}
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this expenditure?</AlertDialogTitle>
             <AlertDialogDescription>
-              {expenditures.find((expenditure) => expenditure.id === deleteId)?.description
-                ? `"${expenditures.find((expenditure) => expenditure.id === deleteId)?.description}" will be permanently deleted. This action cannot be undone.`
+              {rawExpenditures.find((e) => e.id === deleteId)?.description
+                ? `"${rawExpenditures.find((e) => e.id === deleteId)?.description}" will be permanently deleted. This action cannot be undone.`
                 : "This action cannot be undone."}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -722,10 +826,7 @@ function ExpendituresContent() {
             <AlertDialogAction
               className="bg-danger text-danger-foreground"
               disabled={deleteMutation.isPending}
-              onClick={(event) => {
-                event.preventDefault();
-                if (deleteId) deleteMutation.mutate(deleteId);
-              }}
+              onClick={(e) => { e.preventDefault(); if (deleteId) deleteMutation.mutate(deleteId); }}
             >
               {deleteMutation.isPending ? "Deleting…" : "Delete"}
             </AlertDialogAction>
@@ -733,5 +834,173 @@ function ExpendituresContent() {
         </AlertDialogContent>
       </AlertDialog>
     </div>
+  );
+}
+
+// ─── StatCard ─────────────────────────────────────────────────────────────────
+
+function StatCard({
+  label,
+  value,
+  icon,
+  colorClass,
+}: {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  colorClass?: string;
+}) {
+  return (
+    <Card>
+      <CardContent className="px-2 py-2 sm:px-4 sm:py-3.5">
+        <div className="flex items-center justify-between gap-1 mb-0.5">
+          <p className="text-[9px] sm:text-[10px] uppercase tracking-wide text-muted truncate">{label}</p>
+          <span className={cn("shrink-0 [&>svg]:h-3 [&>svg]:w-3 sm:[&>svg]:h-4 sm:[&>svg]:w-4", colorClass)}>{icon}</span>
+        </div>
+        <p className="text-sm font-bold leading-tight sm:text-lg truncate">{value}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── ExpenditureRow ───────────────────────────────────────────────────────────
+
+function ExpenditureRow({
+  exp,
+  showDate = false,
+  onEdit,
+  onDelete,
+}: {
+  exp: Expenditure;
+  showDate?: boolean;
+  onEdit: (exp: Expenditure) => void;
+  onDelete: (id: string) => void;
+}) {
+  const cat    = CATEGORIES.find((c) => c.value === exp.category);
+  const Icon   = cat?.icon ?? Building2;
+  const method = METHODS.find((m) => m.value === exp.method);
+  const MethodIcon = method?.icon ?? Banknote;
+  const catLabel = exp.customCategory || cat?.label || exp.category;
+
+  return (
+    <Card className="transition-colors hover:border-border/80">
+      <CardContent className="py-3 px-3 sm:px-4">
+        <div className="flex items-start justify-between gap-3">
+          {/* Category icon */}
+          <span
+            className={cn(
+              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
+              cat?.lightBg
+            )}
+          >
+            <Icon className={cn("h-4 w-4", cat?.darkColor)} />
+          </span>
+
+          {/* Main info */}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="font-medium text-sm leading-snug break-words">{exp.description}</p>
+              <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium", CATEGORY_BADGE_COLORS[exp.category])}>
+                {catLabel}
+              </span>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
+              {showDate && <span>{formatDate(exp.date)}</span>}
+              <span className="flex items-center gap-1">
+                <MethodIcon className={cn("h-3 w-3", method?.color)} />
+                {method?.label ?? exp.method}
+              </span>
+              {exp.vendor && (
+                <span className="flex items-center gap-1">
+                  <Building2 className="h-3 w-3" />
+                  {exp.vendor}
+                </span>
+              )}
+            </div>
+            {exp.notes && (
+              <p className="mt-1 text-xs text-muted italic break-words line-clamp-2">{exp.notes}</p>
+            )}
+          </div>
+
+          {/* Amount + actions */}
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <span className="font-bold text-sm sm:text-base">
+              ₹{Number(exp.amount).toLocaleString("en-IN")}
+            </span>
+            <div className="flex items-center gap-0.5">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-muted hover:text-foreground"
+                aria-label={`Edit ${exp.description}`}
+                onClick={() => onEdit(exp)}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-muted hover:text-danger"
+                aria-label={`Delete ${exp.description}`}
+                onClick={() => onDelete(exp.id)}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+// ─── EmptyState ───────────────────────────────────────────────────────────────
+
+function EmptyState({
+  filterCat,
+  search,
+  selectedCat,
+  ml,
+  onAdd,
+  onClear,
+}: {
+  filterCat: string;
+  search: string;
+  selectedCat: typeof CATEGORIES[number] | undefined;
+  ml: string;
+  onAdd: () => void;
+  onClear: () => void;
+}) {
+  const hasFilter = filterCat !== "ALL" || search.trim() !== "";
+
+  return (
+    <Card>
+      <CardContent className="flex flex-col items-center py-14 text-center">
+        <div className="mb-3 rounded-full bg-surface-secondary p-3">
+          <ReceiptText className="h-6 w-6 text-muted" />
+        </div>
+        <p className="font-semibold text-sm">
+          {search.trim()
+            ? `No results for "${search}"`
+            : filterCat !== "ALL"
+            ? `No ${selectedCat?.label.toLowerCase() ?? filterCat.toLowerCase()} expenses`
+            : "No expenses recorded yet"}
+        </p>
+        <p className="mt-1 max-w-xs text-xs text-muted">
+          {hasFilter
+            ? "Try adjusting your search or category filter."
+            : `Add an expense to start tracking costs for ${ml}.`}
+        </p>
+        <div className="mt-4 flex flex-wrap justify-center gap-2">
+          {hasFilter ? (
+            <Button variant="outline" size="sm" onClick={onClear}>Clear filters</Button>
+          ) : (
+            <Button size="sm" onClick={onAdd}>
+              <Plus className="h-4 w-4" /> Add first expense
+            </Button>
+          )}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
