@@ -7,7 +7,7 @@ import { LoginFields } from "./login-fields";
 
 export function MobileLoginForm({ branding }: { branding: StudioBranding | null }) {
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-b from-white to-purple-300" data-theme="light">
+    <div className="flex min-h-screen flex-col bg-gradient-to-b from-white to-purple-300">
       {/* Top spacer */}
       <div className="flex-1" />
 

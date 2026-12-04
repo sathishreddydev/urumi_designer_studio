@@ -9,7 +9,7 @@ export function DesktopLoginForm({ branding }: { branding: StudioBranding | null
   const studioName = branding?.name || "Urumi by Mounika";
 
   return (
-    <div className="flex h-screen overflow-hidden" data-theme="light">
+    <div className="flex h-screen overflow-hidden">
 
       {/* ── Left branding panel — 40% ── */}
       <div className="relative hidden w-[40%] flex-col bg-gradient-to-b from-purple-700 to-purple-950 md:flex overflow-hidden">
