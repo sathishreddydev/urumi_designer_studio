@@ -107,6 +107,8 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
   const pathname = usePathname();
   const navItems = roleNavItems[role] || [];
   const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = React.useState(false);
+  React.useEffect(() => { setMounted(true); }, []);
   const navSections = navSectionOrder
     .map((label) => ({
       label,
@@ -122,17 +124,17 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
   return (
     <>
       {/* Mobile top bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b bg-surface px-3 lg:hidden">
-        <Button isIconOnly variant="ghost" size="sm" onPress={() => setOpen(true)} className="shrink-0">
+      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b border-purple-700 bg-purple-800 px-3 lg:hidden">
+        <Button isIconOnly variant="ghost" size="sm" onPress={() => setOpen(true)} className="shrink-0 text-white hover:bg-white/10">
           <Menu className="h-5 w-5" />
         </Button>
         <div className="ml-2 flex items-center gap-2 min-w-0">
           {logoUrl ? (
             <img src={logoUrl} alt="" className="h-6 w-6 shrink-0 rounded object-contain" />
           ) : (
-            <Scissors className="h-4 w-4 text-accent shrink-0" />
+            <Scissors className="h-4 w-4 text-purple-200 shrink-0" />
           )}
-          <span className="font-bold text-sm truncate">{studioName}</span>
+          <span className="font-bold text-sm text-white truncate">{studioName}</span>
         </div>
       </div>
 
@@ -144,29 +146,31 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r bg-surface transition-transform duration-200 lg:relative lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-purple-600 bg-gradient-to-b from-purple-700 to-purple-950 transition-transform duration-200 lg:relative lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex h-14 items-center justify-between border-b px-4 lg:h-16 lg:px-6">
+        {/* Header */}
+        <div className="flex h-14 items-center justify-between border-b border-purple-600 px-4 lg:h-16 lg:px-6">
           <Link href="/dashboard" className="flex items-center gap-2" onClick={() => setOpen(false)}>
             {logoUrl ? (
               <img src={logoUrl} alt="" className="h-8 w-8 shrink-0 rounded object-contain" />
             ) : (
-              <Scissors className="h-6 w-6 text-accent" />
+              <Scissors className="h-6 w-6 text-purple-200" />
             )}
-            <span className="text-lg font-bold">{studioName}</span>
+            <span className="text-lg font-bold text-white">{studioName}</span>
           </Link>
-          <Button isIconOnly variant="ghost" size="sm" className="lg:hidden" onPress={() => setOpen(false)}>
+          <Button isIconOnly variant="ghost" size="sm" className="lg:hidden text-white hover:bg-white/10" onPress={() => setOpen(false)}>
             <X className="h-5 w-5" />
           </Button>
         </div>
 
+        {/* Nav */}
         <nav className="flex-1 overflow-y-auto scrollbar-hide p-3">
           <div className="space-y-4">
             {navSections.map((section) => (
               <div key={section.label}>
-                <p className="px-3 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-small text-muted">
+                <p className="px-3 pb-1.5 pt-1 text-xs font-semibold uppercase tracking-small text-purple-300">
                   {section.label}
                 </p>
                 <div className="space-y-1">
@@ -180,8 +184,8 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
                         href={item.href}
                         onClick={() => setOpen(false)}
                         className={cn(
-                          "flex items-center gap-3 rounded-full px-3 py-2 text-xs font-medium transition-colors hover:bg-muted/10",
-                          isActive && "bg-accent/10 text-accent hover:bg-accent/10"
+                          "flex items-center gap-3 rounded-full px-3 py-2 text-xs font-medium transition-colors text-purple-100 hover:bg-white/10",
+                          isActive && "bg-white/15 text-white hover:bg-white/15"
                         )}
                       >
                         <span className="shrink-0">{item.icon}</span>
@@ -195,31 +199,32 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
           </div>
         </nav>
 
-        <div className="border-t p-3">
+        {/* Footer */}
+        <div className="border-t border-purple-600 p-3">
           <div className="flex items-center gap-2 rounded-lg px-3 py-2 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-foreground">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-bold text-white">
               {userName.charAt(0).toUpperCase()}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium tracking-tight">{userName}</p>
-              <p className="text-xs font-medium text-muted">
+              <p className="truncate text-sm font-medium tracking-tight text-white">{userName}</p>
+              <p className="text-xs font-medium text-purple-300">
                 {role.toLowerCase()}
               </p>
               {role === "ADMIN" && deactivateAt && (
-                <p className="text-xs font-medium text-warning-600">
+                <p className="text-xs font-medium text-yellow-300">
                   Deactivates {new Date(deactivateAt).toLocaleDateString()}
                 </p>
               )}
             </div>
           </div>
           <div className="mt-1 flex items-center justify-between">
-            <Button isIconOnly variant="ghost" size="sm" onPress={toggleTheme}>
-              {resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <Button isIconOnly variant="ghost" size="sm" onPress={toggleTheme} className="text-purple-200 hover:bg-white/10">
+              {mounted && resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="flex-none justify-center gap-2"
+              className="flex-none justify-center gap-2 text-purple-200 hover:bg-white/10"
               onPress={async () => {
                 try { await fetch("/api/auth/logout", { method: "POST" }); } finally {
                   window.location.replace("/login");

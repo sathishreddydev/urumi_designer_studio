@@ -31,8 +31,15 @@
     overflow-x: hidden;
     font-size: 0.875rem;
     line-height: 1.25rem;
-    background-color: var(--background);
+    /* Light mode: white → purple-100 (#ede9fe) — swap to #d8b4fe for purple-300 */
+    background-image: linear-gradient(to bottom, #ffffff, #ede9fe);
+    background-attachment: fixed;
     color: var(--foreground);
+  }
+
+  /* Dark mode: deep purple-950 → near-black so gradient suits dark components */
+  .dark body {
+    background-image: linear-gradient(to bottom, #1e1030, #0f0720);
   }
 
   button, a, p, span, h1, h2, h3, h4, h5, h6 {

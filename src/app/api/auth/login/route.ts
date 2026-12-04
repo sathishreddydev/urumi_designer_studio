@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { createSession, createToken } from "@/lib/auth";
+import { SESSION_DURATION_SECONDS, SESSION_SHORT_DURATION_SECONDS } from "@/lib/session-config";
 import { loginSchema } from "@/lib/validations";
 import { loginLimiter, getClientIp } from "@/lib/rate-limit";
 import { withTenant } from "@/lib/tenant-registry/runtime";
@@ -33,7 +34,7 @@ export const POST = withTenant(async (request: Request) => {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 400 });
     }
 
-    const { email, password } = parsed.data;
+    const { email, password, rememberMe } = parsed.data;
 
     const [user] = await db
       .select()
@@ -56,7 +57,8 @@ export const POST = withTenant(async (request: Request) => {
       email: user.email,
       role: user.role,
     } as const;
-    const { sessionId, expiresAt } = await createSession(sessionUser, request);
+    const duration = rememberMe ? SESSION_DURATION_SECONDS : SESSION_SHORT_DURATION_SECONDS;
+    const { sessionId, expiresAt } = await createSession(sessionUser, request, duration);
     const token = await createToken(sessionUser, sessionId);
 
     const response = NextResponse.json({ success: true });
@@ -64,7 +66,8 @@ export const POST = withTenant(async (request: Request) => {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
-      maxAge: Math.floor((expiresAt.getTime() - Date.now()) / 1000),
+      // No maxAge when unchecked — becomes a session cookie that dies when the browser closes
+      ...(rememberMe ? { maxAge: duration } : {}),
       path: "/",
     });
 

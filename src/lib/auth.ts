@@ -5,7 +5,7 @@ import { db } from "./db";
 import { customers, sessions } from "./db/schema";
 import { generatePrefixedId } from "./id";
 import { getTenantContext } from "./tenant-registry/context";
-import { SESSION_DURATION_SECONDS } from "./session-config";
+import { SESSION_DURATION_SECONDS, SESSION_SHORT_DURATION_SECONDS } from "./session-config";
 
 if (!process.env.JWT_SECRET) {
   throw new Error("JWT_SECRET environment variable is required");
@@ -61,9 +61,9 @@ export async function verifyToken(token: string): Promise<SessionUser | null> {
   }
 }
 
-export async function createSession(user: SessionUser, request: Request) {
+export async function createSession(user: SessionUser, request: Request, durationSeconds = SESSION_DURATION_SECONDS) {
   const sessionId = generatePrefixedId("ses");
-  const expiresAt = new Date(Date.now() + SESSION_DURATION_SECONDS * 1000);
+  const expiresAt = new Date(Date.now() + durationSeconds * 1000);
   const userAgent = request.headers.get("user-agent") || "Unknown browser";
   const forwardedFor = request.headers.get("x-forwarded-for");
   await db.insert(sessions).values({
