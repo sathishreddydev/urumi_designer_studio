@@ -1,17 +1,16 @@
-# Designer Studio Management
+# Designer Studio
 
-A production-ready Designer Studio / Bridal Boutique management application built with Next.js 15, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form, Zod, Prisma ORM, and PostgreSQL.
+A multi-tenant management application for designer studios and bridal boutiques. It supports the workflow from customer and order intake through outfit design, production, finishing, delivery, and payments.
 
 ## Tech Stack
 
 - **Framework**: Next.js 15 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS + shadcn/ui
-- **State/Data**: TanStack React Query
+- **UI**: React 19, TypeScript, Tailwind CSS 4, HeroUI, React Aria Components, and reusable application components
+- **Client data**: TanStack React Query
 - **Forms**: React Hook Form + Zod validation
-- **Database**: PostgreSQL + Prisma ORM
-- **Auth**: JWT (jose) + bcryptjs
-- **File Uploads**: Local filesystem (configurable)
+- **Database**: PostgreSQL + Drizzle ORM (`pg`)
+- **Authentication**: JWT sessions (`jose`) + bcryptjs password hashes
+- **Studio media**: Tenant-specific Cloudinary credentials
 
 ## Getting Started
 
@@ -25,7 +24,6 @@ A production-ready Designer Studio / Bridal Boutique management application buil
 
 1. **Install dependencies**:
    ```bash
-   cd desiner_studio
    npm install
    ```
 
@@ -60,14 +58,42 @@ A production-ready Designer Studio / Bridal Boutique management application buil
 
 6. Open [http://localhost:4000](http://localhost:4000)
 
+## Application Architecture
+
+The app uses the Next.js App Router for dashboard pages, owner pages, the customer portal, and API route handlers. Dashboard data is fetched through authenticated APIs; TanStack Query manages client-side caching and refetching.
+
+```mermaid
+flowchart TD
+  Browser[Browser] --> Next[Next.js App Router]
+  Next --> Middleware[Middleware: session token check]
+  Middleware --> Pages[Dashboard and portal UI]
+  Middleware --> API[API route handlers]
+  API --> Tenant[Resolve studio from request host]
+  Tenant --> Registry[(Master PostgreSQL registry)]
+  Tenant --> Context[Per-request tenant context]
+  Context --> Auth[JWT session and role permission checks]
+  Auth --> Drizzle[Drizzle ORM and tenant connection pool]
+  Drizzle --> StudioDB[(Studio PostgreSQL database)]
+  Context --> Media[Studio Cloudinary account]
+  Owner[Owner console] --> Registry
+```
+
+- In hosted environments, the request host is resolved against the master studio registry. Tenant database and Cloudinary credentials are encrypted in that registry and decrypted only on the server.
+- A per-request context selects the studio database for application queries. Database pools are cached per studio.
+- In local development, setting `DATABASE_URL` enables the local tenant shortcut; `CLOUDINARY_URL` is optional.
+- Middleware checks session tokens for protected paths. API guards then authenticate the session and enforce resource/action permissions. Role-specific queries further scope Designer and Master data to assigned outfits.
+- The customer portal uses shareable portal tokens. Owner authentication and studio management use the master registry.
+
+See [Application Overview](./docs/APPLICATION_OVERVIEW.md) for user roles and product areas, and the [Outfit Workflow](./docs/OUTFIT_WORKFLOW.md) for the status flowchart.
+
 ### Studio registry (initial multi-studio setup)
 
 The owner registry uses a separate PostgreSQL database configured by `MASTER_DATABASE_URL`.
 Never expose database URLs or Cloudinary credentials to the browser. The application resolves
 the request host to an active studio in the master registry, then uses that studio's database
 and Cloudinary credentials for its requests. `MASTER_DATABASE_URL`, `ENCRYPTION_KEY`, and
-`JWT_SECRET` remain server environment settings; `DATABASE_URL` is only used by database
-management scripts.
+`JWT_SECRET` remain server environment settings. `DATABASE_URL` is used by database
+management scripts and by the local-development tenant shortcut.
 
 Keep these server-only settings in `.env.local` and the Vercel project environment:
 
@@ -112,6 +138,9 @@ to the studio that issued them, and studio database/Cloudinary secrets remain se
 
 ### Default Credentials
 
+These accounts are created by `npm run db:seed` for a studio database. Change the sample
+passwords before using seeded accounts outside a local development environment.
+
 | Role       | Email                   | Password      |
 |------------|-------------------------|---------------|
 | Admin      | admin@studio.com        | admin123      |
@@ -122,6 +151,7 @@ to the studio that issued them, and studio database/Cloudinary secrets remain se
 ## Roles & Permissions
 
 - **Admin**: Full access to all features
+- **Store Manager**: Day-to-day studio operations and production management
 - **Reception**: Customer management, orders, appointments, payments
 - **Designer**: Outfit design, measurements, references, production release
 - **Master**: Production cards, progress updates, dependency management
@@ -129,16 +159,17 @@ to the studio that issued them, and studio database/Cloudinary secrets remain se
 ## Features
 
 - Customer management with order history
-- Order creation with multiple outfits
+- Appointment and consultation tracking
+- Order creation with multiple outfits and payment tracking
 - Per-outfit independent production workflow
 - Measurement recording with reusable templates
-- Reference image management (Pattern + Maggam)
+- Reference and completion image management, including customer uploads
 - Image upload with select/lock workflow
-- Production dependency tracking
-- Role-based dashboards
+- Production dependency tracking and status history
+- Role-based dashboards, reporting, and deadline alerts
 - Customer portal with secure shareable links
-- Payment tracking
-- Production timeline/audit logs
+- Employee attendance, salary, advances, and expenses
+- Studio branding and tenant management
 - Dark mode support
 - Mobile-responsive design
 
@@ -160,18 +191,25 @@ Reception → Create Customer → Create Order → Add Outfits
 ```
 src/
 ├── app/
-│   ├── api/           # API routes
-│   ├── dashboard/     # Protected dashboard pages
-│   ├── login/         # Authentication
-│   └── portal/        # Customer portal
+│   ├── api/                  # Authenticated and public API route handlers
+│   ├── dashboard/            # Studio operations and role-specific pages
+│   ├── owner/                # Owner console for studio management
+│   ├── login/                # Studio sign-in
+│   └── portal/               # Customer-facing order portal
 ├── components/
-│   ├── ui/            # shadcn/ui components
-│   ├── providers.tsx  # React Query + Theme
-│   └── sidebar.tsx    # Navigation
+│   ├── dashboard/            # Dashboard cards, reports, and deadline views
+│   ├── portal/               # Customer portal components
+│   ├── ui/                   # Shared UI primitives
+│   └── providers.tsx         # React Query, theme, and toast providers
 ├── lib/
-│   ├── auth.ts        # JWT auth utilities
-│   ├── prisma.ts      # Database client
-│   ├── utils.ts       # Helpers
-│   └── validations.ts # Zod schemas
-└── middleware.ts      # Route protection
+│   ├── db/                   # Drizzle schema and tenant database pools
+│   ├── tenant-registry/      # Studio lookup, secrets, branding, and context
+│   ├── auth.ts               # JWT session utilities
+│   ├── api-guard.ts          # API authentication and permission guards
+│   ├── permissions.ts        # Role/resource permission matrix
+│   ├── workflow.ts           # Outfit status transitions and preconditions
+│   └── validations.ts        # Zod schemas
+└── middleware.ts             # Session-token gate for protected routes
+scripts/                      # Database migrations and seed commands
+migrations/                   # Drizzle migrations for studio databases
 ```
