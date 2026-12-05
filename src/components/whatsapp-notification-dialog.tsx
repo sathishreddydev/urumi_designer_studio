@@ -1,9 +1,8 @@
 "use client";
 
+import { Button } from "@heroui/react";
 import {
   AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -44,15 +43,18 @@ export function WhatsAppNotificationDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Skip</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => {
+          <Button variant="outline" onPress={onClose}>
+            Skip
+          </Button>
+          <Button
+            variant="primary"
+            onPress={() => {
               if (prompt?.url) window.open(prompt.url, "_blank", "noopener,noreferrer");
               onClose();
             }}
           >
             Send WhatsApp
-          </AlertDialogAction>
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

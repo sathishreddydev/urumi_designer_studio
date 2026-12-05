@@ -13,6 +13,7 @@ const publicPaths = [
   "/api/owner/auth/session",
   "/api/owner/studios",
   "/api/tenant/branding",
+  "/api/product/brochure",
   "/api/portal",
 ];
 
