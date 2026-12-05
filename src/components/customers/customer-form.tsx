@@ -16,6 +16,14 @@ import { LoadingButton } from "@/components/ui/loading-button";
 import { ContactPickerButton } from "@/components/contact-picker-button";
 import { PhoneInput } from "@/components/phone-input";
 import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardFooter,
+} from "@/components/ui/card";
+import {
   customerSchema,
   type CustomerInput,
 } from "@/lib/validations";
@@ -57,25 +65,14 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-2">
-      <Label className="text-sm font-medium text-foreground">
+    <div className="space-y-1">
+      <Label className="text-xs font-medium text-foreground">
         {label}
-        {required && (
-          <span className="ml-1 text-danger">*</span>
-        )}
+        {required && <span className="ml-1 text-danger">*</span>}
       </Label>
-
       {children}
-
-      {hint && !error && (
-        <p className="text-xs text-muted">{hint}</p>
-      )}
-
-      {error && (
-        <p className="text-xs font-medium text-danger">
-          {error}
-        </p>
-      )}
+      {hint && !error && <p className="text-xs text-muted">{hint}</p>}
+      {error && <p className="text-xs font-medium text-danger">{error}</p>}
     </div>
   );
 }
@@ -224,277 +221,202 @@ export function CustomerForm({
 
   return (
     <div className="mx-auto w-full max-w-md">
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="overflow-visible rounded-2xl border border-border bg-surface shadow-sm"
-      >
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <Card className="shadow-sm">
+          <CardHeader className="border-b pb-3 pt-4">
+            <div className="flex items-center gap-3">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/10">
+                <UserRoundPlus className="h-4 w-4 text-accent" />
+              </div>
+              <div>
+                <CardTitle className="text-sm">Customer Details</CardTitle>
+                <CardDescription className="text-xs">Fill in the customer's information below</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
 
+          <CardContent className="space-y-3 py-4">
+            <Field label="Full Name" required error={errors.name?.message}>
+              <Input
+                variant="secondary"
+                {...register("name")}
+                placeholder="Enter customer name"
+                autoComplete="name"
+                className={`h-9 rounded-lg ${errors.name ? "border-danger focus-visible:ring-danger" : ""}`}
+              />
+            </Field>
 
-        {/* Form fields */}
-        <div className="space-y-5 px-5 py-6 sm:px-6 rounded-lg border bg-surface-secondary/30 p-2.5">
-          <Field
-            label="Full Name"
-            required
-            error={errors.name?.message}
-          >
-            <Input
-              {...register("name")}
-              placeholder="Enter customer name"
-              autoComplete="name"
-              className={`h-11 rounded-lg ${errors.name
-                ? "border-danger focus-visible:ring-danger"
-                : ""
-                }`}
-            />
-          </Field>
+            {/* Mobile / Linked customer */}
+            <div>
+              <input type="hidden" {...register("linkedCustomerId")} />
 
-          {/* Mobile / Linked customer */}
-          <div>
-            <input
-              type="hidden"
-              {...register("linkedCustomerId")}
-            />
-
-            {!useLinked ? (
-              <Field
-                label="Mobile Number"
-                required
-                error={errors.mobile?.message}
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <Controller
-                      name="mobile"
-                      control={control}
-                      render={({ field }) => (
-                        <PhoneInput
-                          value={field.value ?? ""}
-                          onChange={(value) =>
-                            field.onChange(value || "")
-                          }
-                          placeholder="Enter phone number"
-                          defaultCountry="IN"
-                        />
-                      )}
-                    />
-                  </div>
-
-                  <ContactPickerButton
-                    onPick={({ name, tel }) => {
-                      setValue("mobile", tel, {
-                        shouldValidate: true,
-                      });
-
-                      if (name) {
-                        setValue("name", name, {
-                          shouldValidate: true,
-                        });
-                      }
-                    }}
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleSwitchToLinked}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-foreground"
-                >
-                  <Link2 className="h-3.5 w-3.5" />
-                  No phone? Link a family member
-                </button>
-              </Field>
-            ) : (
-              <Field
-                label="Family Member"
-                required
-                error={
-                  errors.linkedCustomerId?.message ??
-                  errors.mobile?.message
-                }
-              >
-                {linkedCustomerId ? (
-                  <div className="flex items-center gap-3 rounded-xl border border-border bg-surface-secondary/40 p-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
-                      <Link2 className="h-4 w-4" />
-                    </div>
-
+              {!useLinked ? (
+                <Field label="Mobile Number" required error={errors.mobile?.message}>
+                  <div className="flex min-w-0 items-center gap-2">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {linkedLabel?.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-muted">
-                        {linkedLabel?.phone}
-                      </p>
+                      <Controller
+                        name="mobile"
+                        control={control}
+                        render={({ field }) => (
+                          <PhoneInput
+                            variant="secondary"
+                            value={field.value ?? ""}
+                            onChange={(value) => field.onChange(value || "")}
+                            placeholder="Enter phone number"
+                            defaultCountry="IN"
+                          />
+                        )}
+                      />
                     </div>
-
-                    <button
-                      type="button"
-                      aria-label="Remove linked family member"
-                      onClick={() => {
-                        setValue("linkedCustomerId", "", {
-                          shouldValidate: true,
-                        });
-                        setLinkedSearch("");
-                        setLinkedLabel(null);
+                    <ContactPickerButton
+                      onPick={({ name, tel }) => {
+                        setValue("mobile", tel, { shouldValidate: true });
+                        if (name) setValue("name", name, { shouldValidate: true });
                       }}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger/10 hover:text-danger"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                ) : (
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
-
-                    <Input
-                      value={linkedSearch}
-                      onChange={(event) => {
-                        setLinkedSearch(event.target.value);
-                        setShowLinkedDropdown(true);
-                      }}
-                      onFocus={() => setShowLinkedDropdown(true)}
-                      onBlur={() =>
-                        setTimeout(
-                          () => setShowLinkedDropdown(false),
-                          150
-                        )
-                      }
-                      placeholder="Search name or phone"
-                      className="h-11 rounded-lg pl-9"
                     />
-
-                    {showLinkedDropdown &&
-                      linkedSearch.trim() &&
-                      linkedSearchResults?.customers && (
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleSwitchToLinked}
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-foreground"
+                  >
+                    <Link2 className="h-3.5 w-3.5" />
+                    No phone? Link a family member
+                  </button>
+                </Field>
+              ) : (
+                <Field
+                  label="Family Member"
+                  required
+                  error={errors.linkedCustomerId?.message ?? errors.mobile?.message}
+                >
+                  {linkedCustomerId ? (
+                    <div className="flex items-center gap-3 rounded-xl border border-border bg-surface-secondary/40 p-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+                        <Link2 className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{linkedLabel?.name}</p>
+                        <p className="mt-0.5 text-xs text-muted">{linkedLabel?.phone}</p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Remove linked family member"
+                        onClick={() => {
+                          setValue("linkedCustomerId", "", { shouldValidate: true });
+                          setLinkedSearch("");
+                          setLinkedLabel(null);
+                        }}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-danger/10 hover:text-danger"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="relative">
+                      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+                      <Input
+                        variant="secondary"
+                        value={linkedSearch}
+                        onChange={(event) => {
+                          setLinkedSearch(event.target.value);
+                          setShowLinkedDropdown(true);
+                        }}
+                        onFocus={() => setShowLinkedDropdown(true)}
+                        onBlur={() => setTimeout(() => setShowLinkedDropdown(false), 150)}
+                        placeholder="Search name or phone"
+                        className="h-9 rounded-lg pl-9"
+                      />
+                      {showLinkedDropdown && linkedSearch.trim() && linkedSearchResults?.customers && (
                         <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-border bg-overlay shadow-lg">
                           {linkedSearchResults.customers.filter(
-                            (customer: { id: string }) =>
-                              customer.id !== editingCustomerId
+                            (customer: { id: string }) => customer.id !== editingCustomerId
                           ).length > 0 ? (
                             linkedSearchResults.customers
-                              .filter(
-                                (customer: { id: string }) =>
-                                  customer.id !== editingCustomerId
-                              )
-                              .map(
-                                (customer: {
-                                  id: string;
-                                  name: string;
-                                  mobile: string | null;
-                                }) => {
-                                  const phone =
-                                    customer.mobile?.startsWith(
-                                      "no-phone_"
-                                    )
-                                      ? "No phone"
-                                      : customer.mobile ?? "No phone";
-
-                                  return (
-                                    <button
-                                      key={customer.id}
-                                      type="button"
-                                      onMouseDown={(event) =>
-                                        event.preventDefault()
-                                      }
-                                      onClick={() =>
-                                        handleSelectLinked(customer)
-                                      }
-                                      className="flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-accent"
-                                    >
-                                      <span className="text-sm font-medium">
-                                        {customer.name}
-                                      </span>
-                                      <span className="text-xs text-muted">
-                                        {phone}
-                                      </span>
-                                    </button>
-                                  );
-                                }
-                              )
+                              .filter((customer: { id: string }) => customer.id !== editingCustomerId)
+                              .map((customer: { id: string; name: string; mobile: string | null }) => {
+                                const phone = customer.mobile?.startsWith("no-phone_")
+                                  ? "No phone"
+                                  : customer.mobile ?? "No phone";
+                                return (
+                                  <button
+                                    key={customer.id}
+                                    type="button"
+                                    onMouseDown={(event) => event.preventDefault()}
+                                    onClick={() => handleSelectLinked(customer)}
+                                    className="flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-accent"
+                                  >
+                                    <span className="text-sm font-medium">{customer.name}</span>
+                                    <span className="text-xs text-muted">{phone}</span>
+                                  </button>
+                                );
+                              })
                           ) : (
                             <p className="px-4 py-3 text-sm text-muted">
-                              {isFetching
-                                ? "Searching customers..."
-                                : "No matching customers found"}
+                              {isFetching ? "Searching customers..." : "No matching customers found"}
                             </p>
                           )}
                         </div>
                       )}
+                      {isFetching && <p className="mt-1 text-xs text-muted">Searching...</p>}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSwitchToMobile}
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-foreground"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    Enter a mobile number instead
+                  </button>
+                </Field>
+              )}
+            </div>
 
-                    {isFetching && (
-                      <p className="mt-1 text-xs text-muted">
-                        Searching...
-                      </p>
-                    )}
-                  </div>
-                )}
+            <Field label="Email Address" error={errors.email?.message}>
+              <Input
+                variant="secondary"
+                type="email"
+                {...register("email")}
+                placeholder="e.g. priya@example.com"
+                autoComplete="email"
+                className={`h-9 rounded-lg ${errors.email ? "border-danger focus-visible:ring-danger" : ""}`}
+              />
+            </Field>
 
-                <button
-                  type="button"
-                  onClick={handleSwitchToMobile}
-                  className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted transition-colors hover:text-foreground"
-                >
-                  <Phone className="h-3.5 w-3.5" />
-                  Enter a mobile number instead
-                </button>
-              </Field>
-            )}
-          </div>
+            <Field label="Address">
+              <Textarea
+                variant="secondary"
+                {...register("address")}
+                rows={2}
+                placeholder="Street, city and PIN code"
+                autoComplete="street-address"
+                className="min-h-[60px] resize-none rounded-lg"
+              />
+            </Field>
+          </CardContent>
 
-          <Field
-            label="Email Address"
-            error={errors.email?.message}
-          >
-            <Input
-              type="email"
-              {...register("email")}
-              placeholder="e.g. priya@example.com"
-              autoComplete="email"
-              className={`h-11 rounded-lg ${errors.email
-                ? "border-danger focus-visible:ring-danger"
-                : ""
-                }`}
-            />
-          </Field>
+          {/* Form error */}
+          {error && (
+            <div className="mx-5 mb-2 rounded-lg border border-danger/20 bg-danger/5 px-3 py-2.5">
+              <p className="text-sm text-danger">{error}</p>
+            </div>
+          )}
 
-          <Field label="Address">
-            <Textarea
-              {...register("address")}
-              rows={3}
-              placeholder="Street, city and PIN code"
-              autoComplete="street-address"
-              className="min-h-24 resize-y rounded-lg"
-            />
-          </Field>
-        </div>
-
-        {/* Form error */}
-        {error && (
-          <div className="mx-5 mb-4 rounded-lg border border-danger/20 bg-danger/5 px-3 py-2.5 sm:mx-6">
-            <p className="text-sm text-danger">{error}</p>
-          </div>
-        )}
-
-        {/* Actions: aligned to the bottom-right */}
-        <div className="flex items-center justify-end gap-3 border-t border-border bg-surface-secondary/20 px-5 py-4 sm:px-6">
-          <Button
-            variant="outline"
-            type="button"
-            asChild
-            className="min-w-20 rounded-full"
-          >
-            <Link href={cancelHref}>Cancel</Link>
-          </Button>
-
-          <LoadingButton
-            type="submit"
-            loading={isPending}
-            loadingText={submitLoadingLabel}
-            className="min-w-32 rounded-full"
-          >
-            {submitLabel}
-          </LoadingButton>
-        </div>
+          <CardFooter className="flex items-center justify-end gap-3 border-t bg-surface-secondary/20 px-5 py-3">
+            <Button variant="outline" type="button" asChild className="min-w-20 rounded-full">
+              <Link href={cancelHref}>Cancel</Link>
+            </Button>
+            <LoadingButton
+              type="submit"
+              loading={isPending}
+              loadingText={submitLoadingLabel}
+              className="min-w-32 rounded-full"
+            >
+              {submitLabel}
+            </LoadingButton>
+          </CardFooter>
+        </Card>
       </form>
     </div>
   );
