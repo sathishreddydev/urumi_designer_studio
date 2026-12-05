@@ -519,6 +519,7 @@ function OutfitDetailPageContent() {
     !(MATERIAL_LOCKED_STATUSES as readonly string[]).includes(outfit.status);
 
   const isLocked = (LOCKED_STATUSES as readonly string[]).includes(outfit.status);
+  const isDelivered = outfit.status === "DELIVERED";
 
   return (
     <div className="space-y-4">
@@ -563,7 +564,7 @@ function OutfitDetailPageContent() {
                 : null
             }
           />
-          {can("delete", "outfit") && (
+          {can("delete", "outfit") && !isDelivered && (
             <Button
               variant="outline"
               size="icon"

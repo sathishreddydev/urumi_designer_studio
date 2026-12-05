@@ -133,7 +133,7 @@ export function OrderDesktopTable({
             header: "Status",
             renderCell: (order) => (
               <OutfitStatusBadge
-                status={order.status}
+                status={order.status === "Completed" ? "Delivered" : order.status}
                 responsive={false}
                 className="whitespace-nowrap text-xs"
               />

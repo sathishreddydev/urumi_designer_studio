@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Modal } from "@heroui/react";
+import { Modal, Button } from "@heroui/react";
 import { cn } from "@/lib/utils";
 
 const AlertDialogContext = React.createContext<{
@@ -60,7 +60,9 @@ function AlertDialogContent({ children, className }: { children: React.ReactNode
     <Modal isOpen={open} onOpenChange={setOpen}>
       <Modal.Backdrop>
         <Modal.Container>
-          <Modal.Dialog className={cn(className)}>{children}</Modal.Dialog>
+          <Modal.Dialog className={cn("rounded-xl bg-background p-6 shadow-xl max-w-md w-full mx-4", className)}>
+            {children}
+          </Modal.Dialog>
         </Modal.Container>
       </Modal.Backdrop>
     </Modal>
@@ -68,36 +70,83 @@ function AlertDialogContent({ children, className }: { children: React.ReactNode
 }
 
 const AlertDialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-2 pb-2", className)} {...props} />
+  <div className={cn("flex flex-col space-y-2 pb-4", className)} {...props} />
 );
+
 const AlertDialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
+  <div className={cn("flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end", className)} {...props} />
 );
 
 const AlertDialogTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(
-  ({ className, ...props }, ref) => <h2 ref={ref} className={cn("text-lg font-semibold", className)} {...props} />
+  ({ className, ...props }, ref) => (
+    <h2 ref={ref} className={cn("text-lg font-semibold leading-none tracking-tight", className)} {...props} />
+  )
 );
 AlertDialogTitle.displayName = "AlertDialogTitle";
 
 const AlertDialogDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => <p ref={ref} className={cn("text-sm text-default-500", className)} {...props} />
+  ({ className, ...props }, ref) => (
+    <p ref={ref} className={cn("text-sm text-muted", className)} {...props} />
+  )
 );
 AlertDialogDescription.displayName = "AlertDialogDescription";
 
-const AlertDialogAction = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  ({ children, onClick, ...props }, ref) => {
-    const { setOpen } = React.useContext(AlertDialogContext);
-    return <button ref={ref} {...props} onClick={(e) => { setOpen(false); onClick?.(e); }}>{children}</button>;
-  }
-);
+// ── AlertDialogAction ──────────────────────────────────────────────────────
+// Closes the dialog then fires the caller's onClick.
+// Styled as a solid HeroUI Button. Passes through className so callers can
+// override colour (e.g. bg-danger for destructive actions).
+const AlertDialogAction = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement>
+>(({ children, onClick, className, disabled, ...props }, ref) => {
+  const { setOpen } = React.useContext(AlertDialogContext);
+  return (
+    <Button
+      ref={ref}
+      variant="solid"
+      className={cn(
+        "min-w-[80px]",
+        className,
+      )}
+      isDisabled={disabled}
+      onPress={(e) => {
+        // Only close the dialog if the action doesn't handle its own close logic.
+        // We close first so the mutation fires after the dialog is gone.
+        setOpen(false);
+        // Synthesise a mouse event so onClick callers work normally.
+        onClick?.(e as unknown as React.MouseEvent<HTMLButtonElement>);
+      }}
+      {...(props as any)}
+    >
+      {children}
+    </Button>
+  );
+});
 AlertDialogAction.displayName = "AlertDialogAction";
 
-const AlertDialogCancel = React.forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement>>(
-  ({ children, onClick, ...props }, ref) => {
-    const { setOpen } = React.useContext(AlertDialogContext);
-    return <button ref={ref} {...props} onClick={(e) => { setOpen(false); onClick?.(e); }}>{children}</button>;
-  }
-);
+// ── AlertDialogCancel ──────────────────────────────────────────────────────
+// Closes the dialog. Styled as a bordered/ghost HeroUI Button.
+const AlertDialogCancel = React.forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement>
+>(({ children, onClick, className, disabled, ...props }, ref) => {
+  const { setOpen } = React.useContext(AlertDialogContext);
+  return (
+    <Button
+      ref={ref}
+      variant="bordered"
+      className={cn("min-w-[80px]", className)}
+      isDisabled={disabled}
+      onPress={(e) => {
+        setOpen(false);
+        onClick?.(e as unknown as React.MouseEvent<HTMLButtonElement>);
+      }}
+      {...(props as any)}
+    >
+      {children}
+    </Button>
+  );
+});
 AlertDialogCancel.displayName = "AlertDialogCancel";
 
 export {

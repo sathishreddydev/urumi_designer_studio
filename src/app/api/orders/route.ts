@@ -6,6 +6,7 @@ import { withPermission } from "@/lib/api-guard";
 import { eventBus } from "@/lib/events";
 import { orderSchema } from "@/lib/validations";
 import { generateOrderNumber } from "@/lib/utils";
+import { IN_PROGRESS_ORDER_STATUSES } from "@/lib/order-statuses";
 
 const PRODUCTION_ORDER_STATUSES = [
   "Production Ready",
@@ -19,9 +20,33 @@ export const GET = withPermission(
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
     const status = searchParams.get("status") || "";
+    const statusFilters = status.split(",").filter((value) => value && value !== "all");
+    const paymentFilter = searchParams.get("payment") || "";
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "25");
     const offset = (page - 1) * limit;
+
+    const outfitTotal = sql<number>`(
+      SELECT COALESCE(SUM(
+        COALESCE(${outfits.price}, 0) + COALESCE((
+          SELECT SUM(COALESCE((addon.value ->> 'price')::numeric, 0))
+          FROM jsonb_array_elements(COALESCE(${outfits.addOns}, '[]'::jsonb)) AS addon(value)
+        ), 0)
+      ), 0)
+      FROM ${outfits}
+      WHERE ${outfits.orderId} = ${orders.id}
+    )`;
+    const settledPayments = sql<number>`(
+      SELECT COALESCE(SUM(${payments.amount}), 0)
+      FROM ${payments}
+      WHERE ${payments.orderId} = ${orders.id}
+        AND ${payments.status} = 'SETTLED'
+    )`;
+    const orderTotal = sql<number>`CASE
+      WHEN ${outfitTotal} > 0 THEN ${outfitTotal}
+      ELSE COALESCE(${orders.estimatedAmount}, 0)
+    END`;
+    const pendingBalance = sql<number>`GREATEST(${orderTotal} - ${settledPayments}, 0)`;
 
     const conditions: any[] = [];
     if (search) {
@@ -33,12 +58,24 @@ export const GET = withPermission(
         )
       );
     }
-    if (status === "In Progress") {
-      conditions.push(ne(orders.status, "Completed"));
-    } else if (status === "production") {
-      conditions.push(inArray(orders.status, PRODUCTION_ORDER_STATUSES));
-    } else if (status && status !== "all") {
-      conditions.push(eq(orders.status, status));
+    const resolvedStatuses = [
+      ...new Set(
+        statusFilters.flatMap((value) => {
+          if (value === "In Progress") return IN_PROGRESS_ORDER_STATUSES;
+          if (value === "production") return PRODUCTION_ORDER_STATUSES;
+          return [value];
+        })
+      ),
+    ];
+    if (resolvedStatuses.length > 0) {
+      conditions.push(inArray(orders.status, resolvedStatuses));
+    }
+    if (paymentFilter === "paid") {
+      conditions.push(sql`${settledPayments} > 0`);
+    } else if (paymentFilter === "balance") {
+      conditions.push(
+        and(ne(orders.status, "Completed"), sql`${pendingBalance} > 0`)
+      );
     }
     const condition = conditions.length > 0 ? and(...conditions) : undefined;
 
@@ -85,23 +122,6 @@ export const GET = withPermission(
       })
     );
 
-    const outfitTotal = sql<number>`(
-      SELECT COALESCE(SUM(
-        COALESCE(${outfits.price}, 0) + COALESCE((
-          SELECT SUM(COALESCE((addon.value ->> 'price')::numeric, 0))
-          FROM jsonb_array_elements(COALESCE(${outfits.addOns}, '[]'::jsonb)) AS addon(value)
-        ), 0)
-      ), 0)
-      FROM ${outfits}
-      WHERE ${outfits.orderId} = ${orders.id}
-    )`;
-    const settledPayments = sql<number>`(
-      SELECT COALESCE(SUM(${payments.amount}), 0)
-      FROM ${payments}
-      WHERE ${payments.orderId} = ${orders.id}
-        AND ${payments.status} = 'SETTLED'
-    )`;
-
     const matchingOrderStats = db
       .select({
         status: orders.status,
@@ -118,7 +138,7 @@ export const GET = withPermission(
       .select({
         total: count(),
         inProgressCount: sum(sql<number>`CASE
-          WHEN ${matchingOrderStats.status} <> 'Completed' THEN 1
+          WHEN ${inArray(matchingOrderStats.status, [...IN_PROGRESS_ORDER_STATUSES])} THEN 1
           ELSE 0
         END`),
         totalRevenue: sum(matchingOrderStats.settledPayments),

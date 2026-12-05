@@ -60,7 +60,7 @@ function OrderCard({ order, href }: { order: OrderItem; href: string }) {
             <p className="text-xs text-muted truncate">{order.customerName}</p>
           </div>
           <OutfitStatusBadge
-            status={order.status}
+            status={order.status === "Completed" ? "Delivered" : order.status}
             responsive={false}
             className="text-[10px] shrink-0 max-w-[120px] truncate"
           />

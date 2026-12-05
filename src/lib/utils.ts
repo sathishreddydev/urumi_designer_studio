@@ -50,7 +50,7 @@ export function getStatusColor(status: string): string {
     TRIAL: "bg-amber-100 text-amber-700",
     ALTERATION: "bg-rose-100 text-rose-700",
     QC: "bg-lime-100 text-lime-700",
-    READY_FOR_DELIVERY: "bg-green-100 text-green-700",
+    READY_FOR_DELIVERY: "bg-amber-100 text-amber-700",
     DELIVERED: "bg-green-200 text-green-800",
     // Order-level statuses
     Active: "bg-blue-100 text-blue-700",
@@ -59,8 +59,9 @@ export function getStatusColor(status: string): string {
     "Waiting For Dependencies": "bg-orange-100 text-orange-700",
     "In Production": "bg-purple-100 text-purple-700",
     "Trial/QC": "bg-amber-100 text-amber-700",
-    "Ready For Delivery": "bg-green-100 text-green-700",
+    "Ready For Delivery": "bg-amber-100 text-amber-700",
     Completed: "bg-green-200 text-green-800",
+    Delivered: "bg-green-200 text-green-800",
   };
   return colors[status] || "bg-gray-100 text-gray-700";
 }
