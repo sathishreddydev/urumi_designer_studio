@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useState, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -21,6 +22,14 @@ import { SearchInput } from "@/components/ui/searchInput";
 const DEFAULT_LIMIT = 25;
 
 export default function OutfitsPage() {
+  return (
+    <Suspense fallback={null}>
+      <OutfitsPageContent />
+    </Suspense>
+  );
+}
+
+function OutfitsPageContent() {
   const router       = useRouter();
   const pathname     = usePathname();
   const searchParams = useSearchParams();

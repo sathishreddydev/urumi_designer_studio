@@ -1,5 +1,6 @@
 "use client";
 
+import React, { Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -27,10 +28,17 @@ async function downloadInvoicePDF(data: InvoicePDFData) {
   a.click();
   URL.revokeObjectURL(url);
 }
-
 // ─── Page ────────────────────────────────────────────────────────────────────
 
 export default function InvoicePage() {
+  return (
+    <Suspense fallback={null}>
+      <InvoicePageContent />
+    </Suspense>
+  );
+}
+
+function InvoicePageContent() {
   const params = useParams();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -410,6 +418,3 @@ export default function InvoicePage() {
     </div>
   );
 }
-
-// React import needed for JSX in downloadInvoicePDF
-import React from "react";

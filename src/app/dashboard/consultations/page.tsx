@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -201,6 +202,14 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function ConsultationsPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConsultationsPageContent />
+    </Suspense>
+  );
+}
+
+function ConsultationsPageContent() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
@@ -332,7 +341,7 @@ export default function ConsultationsPage() {
           <CardContent className="py-12 text-center space-y-2">
             <ClipboardList className="h-8 w-8 mx-auto text-muted/40" />
             <p className="text-sm text-muted">
-              "No consultations found"
+              No consultations found
             </p>
             <Button size="sm" variant="outline" className="mt-2" onClick={() => setShowForm(true)}>
               <Plus className="h-3.5 w-3.5 mr-1.5" /> New Consultation

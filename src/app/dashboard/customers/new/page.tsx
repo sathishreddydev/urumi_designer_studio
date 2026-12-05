@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,14 @@ import Link from "next/link";
 import { CustomerForm } from "@/components/customers/customer-form";
 
 export default function NewCustomerPage() {
+  return (
+    <Suspense fallback={null}>
+      <NewCustomerPageContent />
+    </Suspense>
+  );
+}
+
+function NewCustomerPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();

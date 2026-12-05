@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -186,6 +187,14 @@ function formatOrderDate(date: Date | string | null) {
 // ────────────────────────────────────────────────────────────────────────────
 
 export default function OrderDetailPage() {
+  return (
+    <Suspense fallback={null}>
+      <OrderDetailPageContent />
+    </Suspense>
+  );
+}
+
+function OrderDetailPageContent() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();

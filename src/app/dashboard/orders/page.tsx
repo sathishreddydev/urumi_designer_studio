@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -31,6 +32,14 @@ const ORDER_STATUS_CHIP_LABELS: Record<OrderStatusChip, string> = {
 };
 
 export default function OrdersPage() {
+  return (
+    <Suspense fallback={null}>
+      <OrdersPageContent />
+    </Suspense>
+  );
+}
+
+function OrdersPageContent() {
   const router       = useRouter();
   const pathname     = usePathname();
   const searchParams = useSearchParams();

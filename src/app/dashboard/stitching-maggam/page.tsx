@@ -1,6 +1,7 @@
 "use client";
 
 
+import { Suspense } from "react";
 import { useState, useMemo, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -43,6 +44,14 @@ const ALL_TABS = [
 
 type TabKey = (typeof ALL_TABS)[number]["key"];
 export default function StitchingMaggamPage() {
+  return (
+    <Suspense fallback={null}>
+      <StitchingMaggamPageContent />
+    </Suspense>
+  );
+}
+
+function StitchingMaggamPageContent() {
   const queryClient = useQueryClient();
   const { role, session } = usePermissions();
   const router = useRouter();
@@ -77,12 +86,13 @@ export default function StitchingMaggamPage() {
   const [viewerOpen, setViewerOpen] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["stitching-maggam-outfits", searchQuery],
+    queryKey: ["stitching-maggam-outfits", searchQuery, typeFilter],
     queryFn: async () => {
       const params = new URLSearchParams();
       params.set("status", "production");
       params.set("limit", "200");
       if (searchQuery) params.set("search", searchQuery);
+      if (typeFilter !== "all") params.set("type", typeFilter);
       const res = await fetch(`/api/outfits?${params}`);
       if (!res.ok) return [];
       const d = await res.json();

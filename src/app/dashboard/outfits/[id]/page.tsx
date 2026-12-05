@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
@@ -86,6 +87,14 @@ const DEPENDENCY_TYPES = [
 
 
 export default function OutfitDetailPage() {
+  return (
+    <Suspense fallback={null}>
+      <OutfitDetailPageContent />
+    </Suspense>
+  );
+}
+
+function OutfitDetailPageContent() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();

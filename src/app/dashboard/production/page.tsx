@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo, useCallback } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
@@ -27,6 +28,14 @@ const PRODUCTION_STATUS_GROUPS: { label: string; statuses: readonly ProductionSt
 ];
 
 export default function ProductionPage() {
+  return (
+    <Suspense fallback={null}>
+      <ProductionPageContent />
+    </Suspense>
+  );
+}
+
+function ProductionPageContent() {
   const queryClient = useQueryClient();
   const { role, session } = usePermissions();
   const pathname     = usePathname();

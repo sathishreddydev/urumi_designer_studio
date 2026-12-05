@@ -13,6 +13,7 @@ export const GET = withPermission(
     const orderId = searchParams.get("orderId") || "";
     const status = searchParams.get("status") || "";
     const search = searchParams.get("search") || "";
+    const type = searchParams.get("type") || "";
     const deadline = searchParams.get("deadline") || ""; // "overdue" | "today" | "tomorrow" | "week"
     const priorityFilter = searchParams.get("priority") || ""; // "1" = Next, "2" = Today
     const page = parseInt(searchParams.get("page") || "1");
@@ -65,6 +66,10 @@ export const GET = withPermission(
           ilike(customers.name, `%${search}%`)
         )
       );
+    }
+
+    if (type) {
+      conditions.push(eq(outfits.type, type));
     }
 
     // Priority filter

@@ -289,7 +289,7 @@ export default function AppointmentsPage() {
               </Card>
             ) : (
               <div className="space-y-2">
-                {trials && deliveries.filter((o: any) => !o.deliveryDate).length > 0 && (
+                {deliveries && deliveries.filter((o: any) => !o.deliveryDate).length > 0 && (
                   <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
                     <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
                     {deliveries.filter((o: any) => !o.deliveryDate).length} outfit(s) have no delivery date.

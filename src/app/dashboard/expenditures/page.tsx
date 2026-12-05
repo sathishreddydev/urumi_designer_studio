@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -169,6 +170,14 @@ type ExpenditureResponse = {
 // ─── page root ────────────────────────────────────────────────────────────────
 
 export default function ExpendituresPage() {
+  return (
+    <Suspense fallback={null}>
+      <ExpendituresPageContent />
+    </Suspense>
+  );
+}
+
+function ExpendituresPageContent() {
   const router = useRouter();
 
   const { data: authData, isLoading: authLoading } = useQuery({
@@ -181,7 +190,7 @@ export default function ExpendituresPage() {
   });
 
   useEffect(() => {
-    if (!authLoading && authData?.role && authData.role !== "ADMIN") {
+    if (!authLoading && authData?.role && authData.role !== "ADMIN" && authData.role !== "STORE_MANAGER") {
       router.replace("/dashboard");
     }
   }, [authData, authLoading, router]);
@@ -194,7 +203,7 @@ export default function ExpendituresPage() {
     );
   }
 
-  if (authData?.role !== "ADMIN") {
+  if (authData?.role !== "ADMIN" && authData?.role !== "STORE_MANAGER") {
     return (
       <div className="flex h-96 items-center justify-center">
         <Card className="w-full max-w-md">
@@ -207,7 +216,7 @@ export default function ExpendituresPage() {
             <div>
               <h3 className="font-semibold text-lg">Access Denied</h3>
               <p className="text-sm text-muted mt-2">
-                Only administrators can access expenditure management.
+                Only administrators and store managers can access expenditure management.
               </p>
             </div>
             <Button onClick={() => router.push("/dashboard")}>Return to Dashboard</Button>
