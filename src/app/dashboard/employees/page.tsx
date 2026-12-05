@@ -109,8 +109,8 @@ export default function EmployeesPage() {
   ];
 
   return (
-    <div className="min-w-0 space-y-4">
-      <div className="flex min-w-0 items-center justify-between gap-2">
+    <div className="flex h-[calc(100dvh-5rem)] min-h-0 min-w-0 flex-col gap-4 overflow-hidden sm:h-[calc(100dvh-5.5rem)] lg:h-[calc(100dvh-3rem)] xl:h-[calc(100dvh-4rem)]">
+      <div className="flex shrink-0 min-w-0 items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-xl font-bold sm:text-2xl">Employees</h1>
           <p className="text-xs text-muted">Staff · Attendance · Payroll · Advances</p>
@@ -130,10 +130,10 @@ export default function EmployeesPage() {
 
       <Tabs
         ariaLabel="Employee management"
-        className="w-full min-w-0 [&_[data-slot=tabs-tab]]:w-auto [&_[data-slot=tabs-tab]]:shrink-0"
+        className="flex min-h-0 min-w-0 flex-1 flex-col [&_[data-slot=tabs-tab]]:w-auto [&_[data-slot=tabs-tab]]:shrink-0"
         selectedKey={tab}
         onSelectionChange={(key) => selectTab(key as EmployeeManagementTab)}
-        panelClassName="mt-4"
+        panelClassName="mt-4 min-h-0 flex-1 overflow-y-auto scrollbar-hide"
         tabs={tabs.map(({ key, label }) => ({
           key,
           label,
