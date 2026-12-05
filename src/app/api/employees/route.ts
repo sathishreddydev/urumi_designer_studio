@@ -25,17 +25,26 @@ export const GET = withPermission(
   async (request) => {
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search") || "";
+    const status = searchParams.get("status");
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "50");
     const offset = (page - 1) * limit;
 
-    const condition = search
+    const searchCondition = search
       ? or(
           ilike(employees.name, `%${search}%`),
           ilike(employees.phone, `%${search}%`),
           ilike(employees.jobRole, `%${search}%`)
         )
       : undefined;
+    const statusCondition = status === "active"
+      ? eq(employees.active, true)
+      : status === "inactive"
+        ? eq(employees.active, false)
+        : undefined;
+    const condition = searchCondition && statusCondition
+      ? and(searchCondition, statusCondition)
+      : searchCondition ?? statusCondition;
 
     const employeeRows = await db
       .select()

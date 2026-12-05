@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectField } from "@/components/ui/select-field";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Clock3, LockIcon, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { LockIcon, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -28,6 +28,7 @@ import {
   toYMD,
 } from "./utils";
 import { PeriodNavigator } from "./period-navigator";
+import type { PublicHoliday } from "./work-schedule-settings";
 import { isEmployedOnDate } from "@/lib/employee-employment";
 import {
   AttendanceEntryMode,
@@ -48,11 +49,6 @@ type AttendanceSaveRecord = {
   checkIn?: string;
   checkOut?: string;
   notes?: string;
-};
-
-type PublicHoliday = {
-  date: string;
-  name: string;
 };
 
 function formatHours(hours: number): string {
@@ -82,270 +78,6 @@ function workedHoursForTimeRange(startTime: string, endTime: string, breakMinute
 
 function formatHoursInput(hours: number): string {
   return String(Math.round(hours * 100) / 100);
-}
-
-function WorkScheduleSettingsPanel({ isAdmin }: { isAdmin: boolean }) {
-  const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [holidayDate, setHolidayDate] = useState("");
-  const [holidayName, setHolidayName] = useState("");
-  const { data: savedSettings } = useQuery<WorkScheduleSettings>({
-    queryKey: ["employee-payroll-settings"],
-    queryFn: async () => {
-      const response = await fetch("/api/employees/payroll-settings");
-      if (!response.ok) throw new Error("Failed to load work schedule");
-      return response.json();
-    },
-  });
-  const settings = savedSettings ?? DEFAULT_WORK_SCHEDULE;
-  const { data: publicHolidays = [], isError: holidaysError } = useQuery<PublicHoliday[]>({
-    queryKey: ["employee-public-holidays"],
-    queryFn: async () => {
-      const response = await fetch("/api/employees/public-holidays");
-      if (!response.ok) throw new Error("Failed to load public holidays");
-      return response.json();
-    },
-  });
-  const [shiftStart, setShiftStart] = useState(settings.shiftStart);
-  const [shiftEnd, setShiftEnd] = useState(settings.shiftEnd);
-  const [breakMinutes, setBreakMinutes] = useState(settings.breakMinutes);
-
-  useEffect(() => {
-    setShiftStart(settings.shiftStart);
-    setShiftEnd(settings.shiftEnd);
-    setBreakMinutes(settings.breakMinutes);
-  }, [settings.shiftStart, settings.shiftEnd, settings.breakMinutes]);
-
-  const saveMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch("/api/employees/payroll-settings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shiftStart, shiftEnd, breakMinutes }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error?.formErrors?.[0] ?? "Failed to save work schedule");
-      return result;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["employee-payroll-settings"] });
-      queryClient.invalidateQueries({ queryKey: ["payroll"] });
-      setOpen(false);
-    },
-  });
-
-  const saveHolidayMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch("/api/employees/public-holidays", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date: holidayDate, name: holidayName }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error?.formErrors?.[0] ?? "Failed to save public holiday");
-      return result;
-    },
-    onSuccess: () => {
-      setHolidayDate("");
-      setHolidayName("");
-      queryClient.invalidateQueries({ queryKey: ["employee-public-holidays"] });
-      queryClient.invalidateQueries({ queryKey: ["attendance-range"] });
-      queryClient.invalidateQueries({ queryKey: ["payroll"] });
-    },
-  });
-
-  const deleteHolidayMutation = useMutation({
-    mutationFn: async (date: string) => {
-      const response = await fetch("/api/employees/public-holidays", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error?.formErrors?.[0] ?? "Failed to remove public holiday");
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["employee-public-holidays"] });
-      queryClient.invalidateQueries({ queryKey: ["attendance-range"] });
-      queryClient.invalidateQueries({ queryKey: ["payroll"] });
-    },
-  });
-
-  if (!isAdmin) return null;
-
-  return (
-    <Card>
-      <CardContent >
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 text-muted">
-            <Clock3 className="size-5 shrink-0 text-accent" />
-            <span className="whitespace-nowrap text-sm font-medium">Default Shift:</span>
-          </div>
-          <span className="rounded-xl bg-surface-secondary px-3 py-2 text-sm font-semibold text-foreground">
-            {settings.shiftStart} – {settings.shiftEnd}
-          </span>
-          <span className="rounded-xl bg-surface-secondary px-3 py-2 text-sm font-medium text-muted">
-            {settings.breakMinutes}m unpaid break
-          </span>
-          <span className="rounded-xl bg-accent/10 px-3 py-2 text-sm font-semibold text-accent">
-            {getRegularShiftHours(settings)}h regular / day
-          </span>
-          <Button
-            size="sm"
-            variant="outline"
-            className="ml-auto shrink-0"
-            onClick={() => setOpen(true)}
-          >
-            <SlidersHorizontal className="mr-2 size-4" />
-            Work schedule
-          </Button>
-        </div>
-      </CardContent>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl p-0">
-          <div className="space-y-6 p-6">
-            <DialogHeader className="pb-0">
-              <DialogTitle>Work schedule</DialogTitle>
-              <DialogDescription>
-                Set the default shift and manage public holidays.
-              </DialogDescription>
-            </DialogHeader>
-
-            <section className="space-y-4">
-              <div>
-                <h3 className="text-sm font-semibold">Default shift</h3>
-                <p className="text-xs text-muted">
-                  The unpaid break is excluded from daily worked hours.
-                </p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1.2fr]">
-                <div className="space-y-1.5">
-                  <Label className="text-xs" htmlFor="work-shift-start">Shift start</Label>
-                  <Input
-                    variant="secondary"
-                    id="work-shift-start"
-                    type="time"
-                    value={shiftStart}
-                    onChange={(event) => setShiftStart(event.target.value)}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs" htmlFor="work-shift-end">Shift end</Label>
-                  <Input
-                    variant="secondary"
-                    id="work-shift-end"
-                    type="time"
-                    value={shiftEnd}
-                    onChange={(event) => setShiftEnd(event.target.value)}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs" htmlFor="work-break">Unpaid break</Label>
-                  <SelectField
-                    variant="secondary"
-                    value={String(breakMinutes)}
-                    onChange={(value) => setBreakMinutes(Number(value))}
-                    triggerId="work-break"
-                    options={[
-                      { id: "30", textValue: "30 minutes", content: "30 minutes" },
-                      { id: "60", textValue: "1 hour", content: "1 hour" },
-                    ]}
-                  />
-                </div>
-              </div>
-              {saveMutation.isError && (
-                <p className="text-sm text-danger" role="alert">{saveMutation.error.message}</p>
-              )}
-              <div className="flex justify-end border-b pb-5">
-                <Button
-                  size="sm"
-                  className="h-10 rounded-xl px-4"
-                  disabled={saveMutation.isPending || getRegularShiftHours({ shiftStart, shiftEnd, breakMinutes }) <= 0}
-                  onClick={() => saveMutation.mutate()}
-                >
-                  {saveMutation.isPending ? "Saving…" : "Save schedule"}
-                </Button>
-              </div>
-            </section>
-
-            <section className="space-y-4">
-              <div>
-                <h3 className="text-sm font-semibold">Public holidays</h3>
-                <p className="text-xs text-muted">
-                  Employees receive normal scheduled-day pay. Public holidays on Sundays are unpaid.
-                </p>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
-                <div className="space-y-1.5">
-                  <Label className="text-xs" htmlFor="public-holiday-date">Date</Label>
-                  <Input
-                    variant="secondary"
-                    id="public-holiday-date"
-                    type="date"
-                    value={holidayDate}
-                    onChange={(event) => setHolidayDate(event.target.value)}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs" htmlFor="public-holiday-name">Holiday name</Label>
-                  <Input
-                    variant="secondary"
-                    id="public-holiday-name"
-                    value={holidayName}
-                    maxLength={100}
-                    onChange={(event) => setHolidayName(event.target.value)}
-                    placeholder="e.g. Diwali"
-                  />
-                </div>
-                <Button
-                  size="sm"
-                  className="h-11 rounded-xl px-4"
-                  disabled={!holidayDate || !holidayName.trim() || saveHolidayMutation.isPending}
-                  onClick={() => saveHolidayMutation.mutate()}
-                >
-                  {saveHolidayMutation.isPending ? "Saving…" : "Add holiday"}
-                </Button>
-              </div>
-              {(holidaysError || saveHolidayMutation.isError || deleteHolidayMutation.isError) && (
-                <p className="text-sm text-danger" role="alert">
-                  {holidaysError ? "Failed to load public holidays." : saveHolidayMutation.error?.message ?? deleteHolidayMutation.error?.message}
-                </p>
-              )}
-              {publicHolidays.length > 0 && (
-                <ul className="max-h-48 divide-y overflow-y-auto rounded-xl border border-border">
-                  {publicHolidays.map((holiday) => {
-                    const sunday = new Date(`${holiday.date}T00:00:00.000Z`).getUTCDay() === 0;
-                    return (
-                      <li key={holiday.date} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                        <span>
-                          <span className="font-medium">{holiday.name}</span>
-                          <span className="text-muted"> · {holiday.date}{sunday ? " · Sunday (unpaid)" : ""}</span>
-                        </span>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          disabled={deleteHolidayMutation.isPending}
-                          onClick={() => deleteHolidayMutation.mutate(holiday.date)}
-                        >
-                          Remove
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </section>
-
-            <DialogFooter className="border-t pt-4">
-              <Button variant="outline" className="rounded-xl px-5" onClick={() => setOpen(false)}>
-                Close
-              </Button>
-            </DialogFooter>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </Card>
-  );
 }
 
 function AttendanceCell({
@@ -842,8 +574,6 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
         onChange={(value) => setEmployeeSearch(value)}
         placeholder="Search employee or role..."
       />
-
-      <WorkScheduleSettingsPanel isAdmin={isAdmin} />
 
       {mode === "monthly" && <p className="text-xs text-muted">Month view is a summary. Switch to weekly view to enter or edit hours.</p>}
 

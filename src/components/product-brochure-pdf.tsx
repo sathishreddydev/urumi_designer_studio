@@ -221,7 +221,7 @@ export function ProductBrochurePDFDocument() {
 
         <View style={styles.callout}>
           <Text style={styles.calloutText}>
-            Keep customer information, outfit progress, team responsibilities, and important dates connected from first details to final delivery.
+            Keep customer information, outfit progress, team responsibilities, and important dates connected From tiny details to final delivery.
           </Text>
         </View>
 

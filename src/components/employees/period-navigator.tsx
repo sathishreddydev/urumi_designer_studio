@@ -141,13 +141,13 @@ export function PeriodNavigator({
         </Button>
       </div>
 
-      <Button
-        variant="link"
+      <button
         type="button"
+        className="text-sm text-accent underline underline-offset-2 hover:text-accent/80"
         onClick={handleToday}
       >
-        Today
-      </Button>
+        {isWeekly ? "This week" : "This month"}
+      </button>
     </div>
   );
 }

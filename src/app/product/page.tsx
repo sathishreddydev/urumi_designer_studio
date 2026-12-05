@@ -152,7 +152,7 @@ export default function ProductPage() {
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.16em] text-violet-700">One connected workflow</p>
-                  <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">From first details to final delivery</h2>
+                  <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">From tiny details to final delivery</h2>
                 </div>
                 <span className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">Illustrative</span>
               </div>

@@ -9,18 +9,19 @@ import { Button } from "@/components/ui/button";
 import { Plus, ShieldAlert } from "lucide-react";
 import { StaffTab } from "@/components/employees/staff-tab";
 import { AttendanceTab } from "@/components/employees/attendance-tab";
+import { WorkScheduleSettingsPanel } from "@/components/employees/work-schedule-settings";
 import { SalaryTab } from "@/components/employees/salary-tab";
 import { AdvancesTab } from "@/components/employees/advances-tab";
 import { Tabs } from "@/components/ui/tabs";
 
+type EmployeeManagementTab = "staff" | "attendance" | "salary" | "advances" | "workHolidays";
+
 export default function EmployeesPage() {
   const router = useRouter();
-  const [tab, setTab] = useState<"staff" | "attendance" | "salary" | "advances">("staff");
-  const [visitedTabs, setVisitedTabs] = useState(() => new Set(["staff"]));
-  const tabs = ["staff", "attendance", "salary", "advances"] as const;
-  const tabLabels = { staff: "Staff", attendance: "Attendance", salary: "Salary", advances: "Advances" } as const;
+  const [tab, setTab] = useState<EmployeeManagementTab>("staff");
+  const [visitedTabs, setVisitedTabs] = useState<Set<EmployeeManagementTab>>(() => new Set(["staff"]));
 
-  function selectTab(nextTab: typeof tabs[number]) {
+  function selectTab(nextTab: EmployeeManagementTab) {
     setTab(nextTab);
     setVisitedTabs((visited) => new Set(visited).add(nextTab));
   }
@@ -99,6 +100,14 @@ export default function EmployeesPage() {
     );
   }
 
+  const tabs: { key: EmployeeManagementTab; label: string }[] = [
+    { key: "staff", label: "Staff" },
+    { key: "attendance", label: "Attendance" },
+    { key: "salary", label: "Salary" },
+    { key: "advances", label: "Advances" },
+    ...(authData.role === "ADMIN" ? [{ key: "workHolidays" as const, label: "Shift & holidays" }] : []),
+  ];
+
   return (
     <div className="min-w-0 space-y-4">
       <div className="flex min-w-0 items-center justify-between gap-2">
@@ -123,17 +132,18 @@ export default function EmployeesPage() {
         ariaLabel="Employee management"
         className="w-full min-w-0 [&_[data-slot=tabs-tab]]:w-auto [&_[data-slot=tabs-tab]]:shrink-0"
         selectedKey={tab}
-        onSelectionChange={(key) => selectTab(key as typeof tabs[number])}
+        onSelectionChange={(key) => selectTab(key as EmployeeManagementTab)}
         panelClassName="mt-4"
-        tabs={tabs.map((t) => ({
-          key: t,
-          label: tabLabels[t],
-          content: visitedTabs.has(t) ? (
+        tabs={tabs.map(({ key, label }) => ({
+          key,
+          label,
+          content: visitedTabs.has(key) ? (
             <>
-              {t === "staff" && <StaffTab />}
-              {t === "attendance" && <AttendanceTab isAdmin={authData.role === "ADMIN"} />}
-              {t === "salary" && <SalaryTab />}
-              {t === "advances" && <AdvancesTab />}
+              {key === "staff" && <StaffTab />}
+              {key === "attendance" && <AttendanceTab isAdmin={authData.role === "ADMIN"} />}
+              {key === "salary" && <SalaryTab />}
+              {key === "advances" && <AdvancesTab />}
+              {key === "workHolidays" && <WorkScheduleSettingsPanel />}
             </>
           ) : null,
         }))}

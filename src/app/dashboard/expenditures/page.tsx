@@ -1,15 +1,15 @@
 "use client";
 
 import { Suspense } from "react";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectField } from "@/components/ui/select-field";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { SearchInput } from "@/components/ui/searchInput";
 import { FilterChip } from "@/components/filter-chip";
 import {
@@ -32,12 +32,12 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Calendar } from "@/components/ui/calendar";
+import { Calendar, type DateRange } from "@/components/ui/calendar";
 import {
-  Plus, Pencil, Trash2, TrendingDown, ChevronLeft, ChevronRight,
+  Plus, Pencil, Trash2, TrendingDown, ChevronLeft, ChevronRight, ChevronDown,
   ShieldAlert, ReceiptText, CalendarDays, Zap,
   Home, Package, Lightbulb, Droplets, Wrench, Truck, Megaphone,
-  MoreHorizontal, Building2, Hash, ArrowUp,
+  MoreHorizontal, Hash, ArrowUp,
   Banknote, CreditCard, Smartphone, Landmark, SlidersHorizontal,
   TrendingUp,
 } from "lucide-react";
@@ -99,29 +99,46 @@ function localDate() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
+function dateToYMD(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function parseLocalDate(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function monthDateRange(month: string) {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const lastDay = new Date(year, monthNumber, 0).getDate();
+  return {
+    from: `${month}-01`,
+    to: `${month}-${String(lastDay).padStart(2, "0")}`,
+  };
+}
+
+function currentMonthDateRange() {
+  return { from: `${currentMonth()}-01`, to: localDate() };
+}
+
+function initialDateRange(searchParams: URLSearchParams) {
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
+  if (from || to) {
+    return {
+      from: from ?? `${currentMonth()}-01`,
+      to: to ?? localDate(),
+    };
+  }
+
+  const legacyMonth = searchParams.get("month");
+  return legacyMonth ? monthDateRange(legacyMonth) : currentMonthDateRange();
+}
+
 function formatDate(d: string) {
   return new Date(d + "T00:00:00").toLocaleDateString("en-IN", {
     day: "numeric", month: "short", year: "numeric",
   });
-}
-
-function formatDateShort(d: string) {
-  const date = new Date(d + "T00:00:00");
-  const today = new Date();
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-
-  const isToday = date.toDateString() === today.toDateString();
-  const isYesterday = date.toDateString() === yesterday.toDateString();
-
-  if (isToday) return "Today";
-  if (isYesterday) return "Yesterday";
-  return date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" });
-}
-
-function monthLabel(month: string) {
-  const [y, m] = month.split("-").map(Number);
-  return new Date(y, m - 1).toLocaleString("en-IN", { month: "long", year: "numeric" });
 }
 
 // ─── types ────────────────────────────────────────────────────────────────────
@@ -143,7 +160,7 @@ const emptyForm = (): ExpenditureForm => ({
   customCategory: "",
   description: "",
   amount: "",
-  method: "CASH",
+  method: "UPI",
   vendor: "",
   notes: "",
 });
@@ -165,6 +182,14 @@ type ExpenditureResponse = {
   total: number;
   totalAmount: string;
   breakdown: { category: Expenditure["category"]; total: string | null }[];
+};
+
+type ExpenditureMonthStatsResponse = {
+  monthStats: {
+    total: number;
+    totalAmount: string;
+    maxAmount: string | null;
+  };
 };
 
 // ─── page root ────────────────────────────────────────────────────────────────
@@ -237,7 +262,7 @@ function ExpendituresContent() {
   const pathname     = usePathname();
   const searchParams = useSearchParams();
 
-  const [month,     setMonth]     = useState(searchParams.get("month") || currentMonth());
+  const [dateRange, setDateRange] = useState(() => initialDateRange(searchParams));
   const [filterCat, setFilterCat] = useState(searchParams.get("cat")   || "ALL");
   const [search,    setSearch]    = useState(searchParams.get("q")     || "");
   const [sort,      setSort]      = useState<SortOption>("date_desc");
@@ -245,35 +270,63 @@ function ExpendituresContent() {
   const [editId,    setEditId]    = useState<string | null>(null);
   const [deleteId,  setDeleteId]  = useState<string | null>(null);
   const [form,      setForm]      = useState<ExpenditureForm>(emptyForm());
-  const [calOpen,   setCalOpen]   = useState(false);
+  const [dateRangeOpen, setDateRangeOpen] = useState(false);
+  const [draftDateRange, setDraftDateRange] = useState<DateRange | undefined>();
+  const [formDateOpen, setFormDateOpen] = useState(false);
 
   // ── URL sync ───────────────────────────────────────────────────────────────
   const syncToUrl = useCallback((overrides: Record<string, string> = {}) => {
+    const defaultRange = currentMonthDateRange();
     const next = {
-      month: overrides.month !== undefined ? overrides.month : month,
+      from:  overrides.from !== undefined ? overrides.from : dateRange.from,
+      to:    overrides.to   !== undefined ? overrides.to   : dateRange.to,
       cat:   overrides.cat   !== undefined ? overrides.cat   : filterCat,
       q:     overrides.q     !== undefined ? overrides.q     : search,
     };
     const params = new URLSearchParams();
-    if (next.month && next.month !== currentMonth()) params.set("month", next.month);
+    if (next.from !== defaultRange.from || next.to !== defaultRange.to) {
+      params.set("from", next.from);
+      params.set("to", next.to);
+    }
     if (next.cat   && next.cat   !== "ALL") params.set("cat", next.cat);
     if (next.q     && next.q.trim()) params.set("q", next.q.trim());
     const qs = params.toString();
     router.replace(`${pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
-  }, [month, filterCat, search, pathname, router]);
+  }, [dateRange, filterCat, search, pathname, router]);
 
   // ── data fetching ─────────────────────────────────────────────────────────
-  const queryKey = ["expenditures", month, filterCat];
+  const queryKey = ["expenditures", dateRange.from, dateRange.to, filterCat];
 
   const { data, isLoading, error, refetch } = useQuery<ExpenditureResponse>({
     queryKey,
     queryFn: async () => {
-      const params = new URLSearchParams({ month, limit: "200" });
+      const params = new URLSearchParams({ from: dateRange.from, to: dateRange.to, limit: "200" });
       if (filterCat !== "ALL") params.set("category", filterCat);
       const res = await fetch(`/api/expenditures?${params}`);
       if (!res.ok) {
         const errorText = await res.text();
         throw new Error(`Failed to fetch: ${errorText}`);
+      }
+      return res.json();
+    },
+  });
+
+  const {
+    data: monthStatsData,
+    isLoading: isMonthStatsLoading,
+    error: monthStatsError,
+  } = useQuery<ExpenditureMonthStatsResponse>({
+    queryKey: ["expenditure-month-stats", dateRange.from, dateRange.to],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        from: dateRange.from,
+        to: dateRange.to,
+        monthStatsOnly: "true",
+      });
+      const res = await fetch(`/api/expenditures?${params}`);
+      if (!res.ok) {
+        const errorText = await res.text();
+        throw new Error(`Failed to fetch monthly expenditure stats: ${errorText}`);
       }
       return res.json();
     },
@@ -309,13 +362,12 @@ function ExpendituresContent() {
 
   // ── computed stats ────────────────────────────────────────────────────────
   const stats = useMemo(() => {
-    const amounts = filteredExpenditures.map((e) => Number(e.amount));
-    const total   = amounts.reduce((s, a) => s + a, 0);
-    const count   = amounts.length;
-    const max     = count ? Math.max(...amounts) : 0;
+    const total   = Number(monthStatsData?.monthStats.totalAmount ?? 0);
+    const count   = monthStatsData?.monthStats.total ?? 0;
+    const max     = Number(monthStatsData?.monthStats.maxAmount ?? 0);
     const avg     = count ? total / count : 0;
     return { total, count, max, avg };
-  }, [filteredExpenditures]);
+  }, [monthStatsData?.monthStats]);
 
   // breakdown sorted by total descending
   const sortedBreakdown = useMemo(
@@ -354,10 +406,14 @@ function ExpendituresContent() {
     },
     onSuccess: (saved: Expenditure) => {
       queryClient.invalidateQueries({ queryKey: ["expenditures"] });
-      const savedMonth = saved.date.slice(0, 7);
-      if (savedMonth !== month) {
-        setMonth(savedMonth);
-        syncToUrl({ month: savedMonth });
+      queryClient.invalidateQueries({ queryKey: ["expenditure-month-stats"] });
+      if (saved.date < dateRange.from || saved.date > dateRange.to) {
+        const savedMonth = saved.date.slice(0, 7);
+        const savedRange = savedMonth === currentMonth()
+          ? currentMonthDateRange()
+          : monthDateRange(savedMonth);
+        setDateRange(savedRange);
+        syncToUrl(savedRange);
       }
       cancelForm();
     },
@@ -370,25 +426,44 @@ function ExpendituresContent() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["expenditures"] });
+      queryClient.invalidateQueries({ queryKey: ["expenditure-month-stats"] });
       setDeleteId(null);
     },
   });
 
-  // ── month nav ─────────────────────────────────────────────────────────────
-  function changeMonth(direction: 1 | -1) {
-    const [y, m] = month.split("-").map(Number);
-    const d = new Date(y, m - 1 + direction, 1);
-    const newMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    setMonth(newMonth);
-    syncToUrl({ month: newMonth });
+  function handleDateRangeSelect(range: DateRange | undefined) {
+    setDraftDateRange(range);
+    if (!range?.from || !range.to) return;
+
+    const nextRange = {
+      from: dateToYMD(range.from),
+      to: dateToYMD(range.to),
+    };
+    setDateRange(nextRange);
+    syncToUrl(nextRange);
+    setDateRangeOpen(false);
   }
 
-  function jumpToMonth(date: Date | undefined) {
-    if (!date) return;
-    const newMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-    setMonth(newMonth);
-    syncToUrl({ month: newMonth });
-    setCalOpen(false);
+  function selectCurrentMonthRange() {
+    const range = currentMonthDateRange();
+    setDateRange(range);
+    setDraftDateRange({ from: parseLocalDate(range.from), to: parseLocalDate(range.to) });
+    syncToUrl(range);
+  }
+
+  function shiftDateRange(direction: -1 | 1) {
+    const shiftByMonth = (date: Date) => {
+      const targetMonth = new Date(date.getFullYear(), date.getMonth() + direction, 1);
+      const lastDay = new Date(targetMonth.getFullYear(), targetMonth.getMonth() + 1, 0).getDate();
+      return new Date(targetMonth.getFullYear(), targetMonth.getMonth(), Math.min(date.getDate(), lastDay));
+    };
+    const range = {
+      from: dateToYMD(shiftByMonth(parseLocalDate(dateRange.from))),
+      to: dateToYMD(shiftByMonth(parseLocalDate(dateRange.to))),
+    };
+    setDateRange(range);
+    setDraftDateRange({ from: parseLocalDate(range.from), to: parseLocalDate(range.to) });
+    syncToUrl(range);
   }
 
   // ── form helpers ──────────────────────────────────────────────────────────
@@ -411,30 +486,120 @@ function ExpendituresContent() {
     setShowForm(false);
     setEditId(null);
     setForm(emptyForm());
+    setFormDateOpen(false);
     saveMutation.reset();
   }
 
   // ── derived UI state ──────────────────────────────────────────────────────
-  const ml             = monthLabel(month);
-  const isCurrentMonth = month === currentMonth();
+  const currentRange = currentMonthDateRange();
+  const dateRangeLabel = `${formatDate(dateRange.from)} – ${formatDate(dateRange.to)}`;
+  const isCurrentMonthRange = dateRange.from === currentRange.from && dateRange.to === currentRange.to;
   const selectedCat    = CATEGORIES.find((c) => c.value === filterCat);
   const hasFilters     = filterCat !== "ALL" || search.trim() !== "";
 
-  // Group by date (only when sorted by date)
-  const groupedByDate = useMemo(() => {
-    if (sort !== "date_desc" && sort !== "date_asc") return null;
-    const map = new Map<string, Expenditure[]>();
-    for (const e of filteredExpenditures) {
-      const bucket = map.get(e.date) ?? [];
-      bucket.push(e);
-      map.set(e.date, bucket);
-    }
-    // return sorted date keys
-    const keys = [...map.keys()].sort((a, b) =>
-      sort === "date_asc" ? a.localeCompare(b) : b.localeCompare(a)
-    );
-    return { map, keys };
-  }, [filteredExpenditures, sort]);
+  const expenditureColumns: DataTableColumn<Expenditure>[] = [
+    {
+      id: "date",
+      header: "Date",
+      cellClassName: "whitespace-nowrap text-xs text-muted",
+      renderCell: (exp) => <time dateTime={exp.date}>{formatDate(exp.date)}</time>,
+    },
+    {
+      id: "description",
+      header: "Description",
+      isRowHeader: true,
+      cellClassName: "max-w-[180px]",
+      renderCell: (exp) => (
+        <ExpandableCellText
+          text={exp.description}
+          label="description"
+          className="max-w-[160px] font-medium"
+        />
+      ),
+    },
+    {
+      id: "category",
+      header: "Category",
+      cellClassName: "whitespace-nowrap",
+      renderCell: (exp) => {
+        const category = CATEGORIES.find((item) => item.value === exp.category);
+        const Icon = category?.icon;
+        return (
+          <span className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-medium",
+            CATEGORY_BADGE_COLORS[exp.category]
+          )}>
+            {Icon && <Icon aria-hidden="true" className={cn("h-3 w-3", category.darkColor)} />}
+            {exp.customCategory || category?.label || exp.category}
+          </span>
+        );
+      },
+    },
+    {
+      id: "method",
+      header: "Payment method",
+      cellClassName: "whitespace-nowrap text-xs",
+      renderCell: (exp) => {
+        const method = METHODS.find((item) => item.value === exp.method);
+        const Icon = method?.icon;
+        return (
+          <span className="inline-flex items-center gap-1.5">
+            {Icon && <Icon aria-hidden="true" className={cn("h-3.5 w-3.5", method.color)} />}
+            {method?.label ?? exp.method}
+          </span>
+        );
+      },
+    },
+    {
+      id: "vendor",
+      header: "Vendor / paid to",
+      cellClassName: "max-w-[150px] truncate text-xs text-muted",
+      renderCell: (exp) => exp.vendor || "—",
+    },
+    {
+      id: "notes",
+      header: "Notes",
+      cellClassName: "max-w-[160px] text-xs text-muted",
+      renderCell: (exp) => exp.notes ? (
+        <ExpandableCellText text={exp.notes} label="notes" className="max-w-[180px] text-muted" />
+      ) : "—",
+    },
+    { 
+      id: "amount",
+      header: "Amount",
+      headerClassName: "text-right",
+      cellClassName: "whitespace-nowrap text-right font-semibold tabular-nums",
+      renderCell: (exp) => `₹${Number(exp.amount).toLocaleString("en-IN")}`,
+    },
+    {
+      id: "actions",
+      header: "Actions",
+      headerClassName: "text-right",
+      cellClassName: "whitespace-nowrap text-right",
+      renderCell: (exp) => (
+        <div className="flex items-center justify-end gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-muted hover:text-foreground"
+            aria-label={`Edit ${exp.description}`}
+            onClick={() => openEdit(exp)}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-muted hover:text-danger"
+            aria-label={`Delete ${exp.description}`}
+            onClick={() => { deleteMutation.reset(); setDeleteId(exp.id); }}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
 
   // ── render ────────────────────────────────────────────────────────────────
   return (
@@ -466,7 +631,7 @@ function ExpendituresContent() {
           if (!open && !saveMutation.isPending) cancelForm();
         }}
       >
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="w-[calc(100vw-2rem)] max-w-2xl font-sans">
           <DialogHeader>
             <DialogTitle>{editId ? "Edit expenditure" : "Add expenditure"}</DialogTitle>
             <DialogDescription>
@@ -474,22 +639,41 @@ function ExpendituresContent() {
             </DialogDescription>
           </DialogHeader>
           <form
-            className="space-y-4"
+            className="min-w-0 space-y-4 font-sans"
             onSubmit={(e) => { e.preventDefault(); saveMutation.mutate(); }}
           >
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
+            <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="exp-date">Date <span className="text-danger">*</span></Label>
-                <Input
-                  variant="secondary"
-                  id="exp-date"
-                  type="date"
-                  required
-                  value={form.date}
-                  onChange={(e) => setForm({ ...form, date: e.target.value })}
-                />
+                <Popover open={formDateOpen} onOpenChange={setFormDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      id="exp-date"
+                      type="button"
+                      variant="outline"
+                      aria-label="Choose expense date"
+                      className="w-full flex justify-start gap-2 text-left font-normal"
+                    >
+                      <CalendarDays className="h-4 w-4 text-muted" />
+                      {formatDate(form.date)}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-auto border border-border bg-background p-2 shadow-lg">
+                    <Calendar
+                      mode="single"
+                      selected={new Date(`${form.date}T00:00:00`)}
+                      defaultMonth={new Date(`${form.date}T00:00:00`)}
+                      onSelect={(date) => {
+                        if (!date) return;
+                        const selectedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+                        setForm({ ...form, date: selectedDate });
+                        setFormDateOpen(false);
+                      }}
+                    />
+                  </PopoverContent>
+                </Popover>
               </div>
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="exp-category">Category <span className="text-danger">*</span></Label>
                 <SelectField
                   variant="secondary"
@@ -511,7 +695,7 @@ function ExpendituresContent() {
                 />
               </div>
               {form.category === "MISCELLANEOUS" && (
-                <div className="space-y-1.5 sm:col-span-2">
+                <div className="min-w-0 space-y-1.5 sm:col-span-2">
                   <Label htmlFor="exp-custom-cat">Expense type <span className="text-muted">(optional)</span></Label>
                   <Input
                     variant="secondary"
@@ -523,7 +707,7 @@ function ExpendituresContent() {
                   />
                 </div>
               )}
-              <div className="space-y-1.5 sm:col-span-2">
+              <div className="min-w-0 space-y-1.5 sm:col-span-2">
                 <Label htmlFor="exp-description">Description <span className="text-danger">*</span></Label>
                 <Input
                   variant="secondary"
@@ -535,7 +719,7 @@ function ExpendituresContent() {
                   placeholder="e.g. Monthly shop rent or silk fabric purchase"
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="exp-amount">Amount (₹) <span className="text-danger">*</span></Label>
                 <Input
                   variant="secondary"
@@ -550,7 +734,7 @@ function ExpendituresContent() {
                   placeholder="0.00"
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="exp-method">Payment method</Label>
                 <SelectField
                   variant="secondary"
@@ -569,7 +753,7 @@ function ExpendituresContent() {
                   }))}
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="exp-vendor">Vendor / paid to <span className="text-muted">(optional)</span></Label>
                 <Input
                   variant="secondary"
@@ -580,7 +764,7 @@ function ExpendituresContent() {
                   placeholder="Landlord or supplier"
                 />
               </div>
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="exp-notes">Notes <span className="text-muted">(optional)</span></Label>
                 <Textarea
                   variant="secondary"
@@ -611,56 +795,82 @@ function ExpendituresContent() {
         </DialogContent>
       </Dialog>
 
-      {/* ── Month navigator ── */}
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon" aria-label="Previous month" onClick={() => changeMonth(-1)}>
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-
-        <Popover open={calOpen} onOpenChange={setCalOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              className="flex flex-1 items-center justify-center gap-2 font-semibold sm:flex-none sm:min-w-[180px]"
-            >
-              <CalendarDays className="h-4 w-4 text-muted" />
-              {ml}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="center" className="border border-border bg-background p-2 shadow-lg w-auto">
-            <Calendar
-              mode="single"
-              selected={new Date(month + "-01T00:00:00")}
-              defaultMonth={new Date(month + "-01T00:00:00")}
-              onSelect={jumpToMonth}
-            />
-          </PopoverContent>
-        </Popover>
-
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Next month"
-          disabled={isCurrentMonth}
-          onClick={() => changeMonth(1)}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-
-        {!isCurrentMonth && (
+      {/* ── Date range filter ── */}
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex w-full min-w-0 max-w-[320px] items-center gap-1 rounded-2xl border border-border bg-background px-2 shadow-sm">
           <Button
             variant="ghost"
-            size="sm"
-            onClick={() => { const t = currentMonth(); setMonth(t); syncToUrl({ month: t }); }}
+            size="icon"
+            type="button"
+            aria-label="Previous date range"
+            onClick={() => shiftDateRange(-1)}
+            className="size-9 shrink-0 rounded-full p-0 text-muted hover:bg-surface-secondary"
+          >
+            <ChevronLeft className="size-5" />
+          </Button>
+          <Popover
+            open={dateRangeOpen}
+            onOpenChange={(open) => {
+              setDateRangeOpen(open);
+              if (open) {
+                setDraftDateRange({
+                  from: parseLocalDate(dateRange.from),
+                  to: parseLocalDate(dateRange.to),
+                });
+              }
+            }}
+          >
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                aria-label="Choose date range"
+                className="flex h-9 min-w-0 flex-1 flex-row items-center justify-center gap-2 overflow-hidden rounded-lg px-2 text-sm font-semibold leading-none text-foreground hover:bg-surface-secondary"
+              >
+                <CalendarDays className="size-5 shrink-0 text-muted" />
+                <span className="min-w-0 truncate whitespace-nowrap">{dateRangeLabel}</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="center" className="w-auto border border-border bg-background p-2 shadow-lg">
+              <Calendar
+                mode="range"
+                selected={draftDateRange}
+                defaultMonth={draftDateRange?.from ?? parseLocalDate(dateRange.from)}
+                onRangeDragSelect={handleDateRangeSelect}
+                onSelect={handleDateRangeSelect}
+              />
+            </PopoverContent>
+          </Popover>
+          <Button
+            variant="ghost"
+            size="icon"
+            type="button"
+            aria-label="Next date range"
+            onClick={() => shiftDateRange(1)}
+            className="size-9 shrink-0 rounded-full p-0 text-muted hover:bg-surface-secondary"
+          >
+            <ChevronRight className="size-5" />
+          </Button>
+        </div>
+
+        {!isCurrentMonthRange && (
+          <button
+            type="button"
+            className="self-start text-sm text-accent underline underline-offset-2 hover:text-accent/80 sm:self-auto"
+            onClick={selectCurrentMonthRange}
           >
             This month
-          </Button>
+          </button>
         )}
 
       </div>
 
       {/* ── Stats cards ── */}
-      {isLoading ? (
+      {monthStatsError ? (
+        <p className="text-sm text-danger" role="alert">
+          Could not load expenditure stats: {monthStatsError.message}
+        </p>
+      ) : isMonthStatsLoading ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[1,2,3,4].map((i) => (
             <div key={i} className="h-20 animate-pulse rounded-xl border bg-surface" />
@@ -669,7 +879,7 @@ function ExpendituresContent() {
       ) : (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <StatCard
-            label={hasFilters ? "Filtered total" : `Total — ${ml}`}
+            label={`Total — ${dateRangeLabel}`}
             value={`₹${stats.total.toLocaleString("en-IN")}`}
             icon={<TrendingDown className="h-4 w-4" />}
             colorClass="text-danger"
@@ -716,8 +926,8 @@ function ExpendituresContent() {
         </div>
 
         {/* Category filter chips */}
-        <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          <div className="flex w-max min-w-full flex-nowrap items-center gap-1.5 sm:w-full sm:min-w-0 sm:flex-wrap">
+        <div className="-mx-1 min-w-0 overflow-x-auto overflow-y-hidden overscroll-x-contain px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex w-max min-w-full flex-nowrap items-center gap-1.5">
             <FilterChip active={filterCat === "ALL"} onClick={() => { setFilterCat("ALL"); syncToUrl({ cat: "ALL" }); }}>
               All
             </FilterChip>
@@ -772,47 +982,22 @@ function ExpendituresContent() {
           filterCat={filterCat}
           search={search}
           selectedCat={selectedCat}
-          ml={ml}
+          ml={dateRangeLabel}
           onAdd={() => { cancelForm(); setShowForm(true); }}
           onClear={() => { setFilterCat("ALL"); setSearch(""); syncToUrl({ cat: "ALL", q: "" }); }}
         />
-      ) : groupedByDate ? (
-        // Date-grouped view
-        <div className="space-y-5">
-          {groupedByDate.keys.map((date) => {
-            const rows       = groupedByDate.map.get(date) ?? [];
-            const dayTotal   = rows.reduce((s, e) => s + Number(e.amount), 0);
-            return (
-              <div key={date} className="space-y-1.5">
-                {/* Date header */}
-                <div className="flex items-center justify-between gap-2 px-0.5">
-                  <span className="text-xs font-semibold text-muted">{formatDateShort(date)}</span>
-                  <span className="text-xs font-semibold text-muted">₹{dayTotal.toLocaleString("en-IN")}</span>
-                </div>
-                {rows.map((exp) => (
-                  <ExpenditureRow
-                    key={exp.id}
-                    exp={exp}
-                    onEdit={openEdit}
-                    onDelete={(id) => { deleteMutation.reset(); setDeleteId(id); }}
-                  />
-                ))}
-              </div>
-            );
-          })}
-        </div>
       ) : (
-        // Amount-sorted flat view
-        <div className="space-y-1.5">
-          {filteredExpenditures.map((exp) => (
-            <ExpenditureRow
-              key={exp.id}
-              exp={exp}
-              showDate
-              onEdit={openEdit}
-              onDelete={(id) => { deleteMutation.reset(); setDeleteId(id); }}
-            />
-          ))}
+        <div className="min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-background">
+          <DataTable<Expenditure>
+            ariaLabel="Expenditures"
+            rows={filteredExpenditures}
+            columns={expenditureColumns}
+            getRowKey={(exp) => exp.id}
+            tableClassName="min-w-[900px] text-xs"
+            rowClassName="hover:bg-surface-secondary/30"
+            pagination="client"
+            defaultPageSize={25}
+          />
         </div>
       )}
 
@@ -872,94 +1057,60 @@ function StatCard({
   );
 }
 
-// ─── ExpenditureRow ───────────────────────────────────────────────────────────
-
-function ExpenditureRow({
-  exp,
-  showDate = false,
-  onEdit,
-  onDelete,
+function ExpandableCellText({
+  text,
+  label,
+  className,
 }: {
-  exp: Expenditure;
-  showDate?: boolean;
-  onEdit: (exp: Expenditure) => void;
-  onDelete: (id: string) => void;
+  text: string;
+  label: string;
+  className?: string;
 }) {
-  const cat    = CATEGORIES.find((c) => c.value === exp.category);
-  const Icon   = cat?.icon ?? Building2;
-  const method = METHODS.find((m) => m.value === exp.method);
-  const MethodIcon = method?.icon ?? Banknote;
-  const catLabel = exp.customCategory || cat?.label || exp.category;
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  const measureTruncation = useCallback(() => {
+    const element = textRef.current;
+    if (element) setIsTruncated(element.scrollWidth > element.clientWidth);
+  }, []);
+
+  useEffect(() => {
+    const element = textRef.current;
+    if (!element) return;
+
+    measureTruncation();
+    const observer = new ResizeObserver(measureTruncation);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [measureTruncation, text]);
 
   return (
-    <Card className="transition-colors hover:border-border/80">
-      <CardContent className="py-3 px-3 sm:px-4">
-        <div className="flex items-start justify-between gap-3">
-          {/* Category icon */}
-          <span
-            className={cn(
-              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-              cat?.lightBg
-            )}
+    <div className={cn("flex min-w-0 items-center gap-1", className)}>
+      <span ref={textRef} className="block min-w-0 flex-1 truncate">
+        {text}
+      </span>
+      {isTruncated && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="flex h-6 w-6 shrink-0 items-center justify-center p-0 leading-none text-muted [&>svg]:block [&>svg]:shrink-0"
+              aria-label={`Show full ${label}`}
+            >
+              <ChevronDown aria-hidden="true" className="m-0 h-3.5 w-3.5" />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            className="max-h-[60vh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-border bg-background p-3 text-sm shadow-lg"
           >
-            <Icon className={cn("h-4 w-4", cat?.darkColor)} />
-          </span>
-
-          {/* Main info */}
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <p className="font-medium text-sm leading-snug break-words">{exp.description}</p>
-              <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium", CATEGORY_BADGE_COLORS[exp.category])}>
-                {catLabel}
-              </span>
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted">
-              {showDate && <span>{formatDate(exp.date)}</span>}
-              <span className="flex items-center gap-1">
-                <MethodIcon className={cn("h-3 w-3", method?.color)} />
-                {method?.label ?? exp.method}
-              </span>
-              {exp.vendor && (
-                <span className="flex items-center gap-1">
-                  <Building2 className="h-3 w-3" />
-                  {exp.vendor}
-                </span>
-              )}
-            </div>
-            {exp.notes && (
-              <p className="mt-1 text-xs text-muted italic break-words line-clamp-2">{exp.notes}</p>
-            )}
-          </div>
-
-          {/* Amount + actions */}
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <span className="font-bold text-sm sm:text-base">
-              ₹{Number(exp.amount).toLocaleString("en-IN")}
-            </span>
-            <div className="flex items-center gap-0.5">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted hover:text-foreground"
-                aria-label={`Edit ${exp.description}`}
-                onClick={() => onEdit(exp)}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted hover:text-danger"
-                aria-label={`Delete ${exp.description}`}
-                onClick={() => onDelete(exp.id)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+            <p className="whitespace-pre-wrap break-words">{text}</p>
+          </PopoverContent>
+        </Popover>
+      )}
+    </div>
   );
 }
 

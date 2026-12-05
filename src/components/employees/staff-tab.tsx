@@ -1,18 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Search, Briefcase, Phone, Pencil, ToggleLeft, ToggleRight } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { FilterChip } from "@/components/filter-chip";
+import { StaffDesktopTable } from "./staff-desktop-table";
+import { StaffMobileCards } from "./staff-mobile-cards";
+import type { StaffEmployee, StaffResponse, StaffStatusFilter } from "./staff-types";
 import { SearchInput } from "../ui/searchInput";
 
 export function StaffTab() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StaffStatusFilter>("all");
   const [page, setPage] = useState(1);
   const queryClient = useQueryClient();
 
@@ -21,14 +23,15 @@ export function StaffTab() {
     return () => window.clearTimeout(timeout);
   }, [search]);
 
-  const { data, isLoading, isError, refetch } = useQuery({
-    queryKey: ["employees", "staff", debouncedSearch, page],
+  const { data, isLoading, isError, error, refetch } = useQuery<StaffResponse>({
+    queryKey: ["employees", "staff", debouncedSearch, statusFilter, page],
     queryFn: async () => {
       const params = new URLSearchParams({
         search: debouncedSearch,
         page: String(page),
         limit: "20",
       });
+      if (statusFilter !== "all") params.set("status", statusFilter);
       const res = await fetch(`/api/employees?${params}`);
       if (!res.ok) throw new Error("Could not load employees");
       return res.json();
@@ -57,6 +60,7 @@ export function StaffTab() {
   const employees = data?.employees ?? [];
   const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / 20));
+  const hasFilters = !!debouncedSearch || statusFilter !== "all";
 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
@@ -64,100 +68,63 @@ export function StaffTab() {
 
   return (
     <div className="min-w-0 space-y-4">
-      <SearchInput
-        placeholder="Search by name, phone or role…"
-        value={search}
-        onChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }} />
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="order-2 flex min-w-0 items-center gap-2 overflow-x-auto sm:order-1 sm:flex-1">
+          {(["all", "active", "inactive"] as const).map((status) => (
+            <FilterChip
+              key={status}
+              active={statusFilter === status}
+              onClick={() => {
+                setStatusFilter(status);
+                setPage(1);
+              }}
+            >
+              {status === "all" ? "All" : status === "active" ? "Active" : "Inactive"}
+            </FilterChip>
+          ))}
+        </div>
+        <div className="order-1 w-full sm:order-2 sm:w-72 sm:flex-none">
+          <SearchInput
+            placeholder="Search by name, phone or role…"
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+          />
+        </div>
+      </div>
 
-      {!isLoading && !isError && (
-        <p className="text-xs text-muted">
-          {total === 0
-            ? "No employees"
-            : `Showing ${(page - 1) * 20 + 1}–${Math.min(page * 20, total)} of ${total} employees`}
-        </p>
-      )}
+      <StaffDesktopTable
+        employees={employees}
+        employeeCount={total}
+        togglePending={toggleMutation.isPending}
+        onToggle={(id, active) => toggleMutation.mutate({ id, active })}
+        isLoading={isLoading}
+        error={error}
+        hasFilters={hasFilters}
+        onRetry={() => { refetch(); }}
+      />
 
       {isLoading ? (
-        <div className="space-y-3">
+        <div className="space-y-3 md:hidden">
           {[1, 2, 3].map((i) => (
             <Card key={i} className="animate-pulse"><CardContent className="h-20 pt-6" /></Card>
           ))}
         </div>
       ) : isError ? (
-        <Card>
+        <Card className="md:hidden">
           <CardContent className="flex flex-col items-center gap-3 text-center">
             <p className="text-sm text-danger" role="alert">Could not load employees. Please try again.</p>
             <Button size="sm" variant="outline" onClick={() => refetch()}>Retry</Button>
           </CardContent>
         </Card>
-      ) : employees.length === 0 ? (
-        <Card><CardContent className="text-center text-muted">No employees found.</CardContent></Card>
       ) : (
-        <div className="space-y-3">
-          {employees.map((emp: any) => (
-            <Card
-              key={emp.id}
-              className={`transition-colors ${!emp.active ? "opacity-60" : ""}`}
-            >
-              <CardContent>
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10">
-                    <Briefcase className="h-5 w-5 text-accent" />
-                  </div>
-
-                  {/* Main info — clicking navigates to detail */}
-                  <Link href={`/dashboard/employees/${emp.id}`} className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-medium">{emp.name}</p>
-                      <Badge className={emp.payCycle === "WEEKLY" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"}>
-                        {emp.payCycle}
-                      </Badge>
-                      {!emp.active && <Badge variant="outline" className="text-xs">Inactive</Badge>}
-                    </div>
-                    <p className="truncate text-xs text-muted">{emp.jobRole}</p>
-                  </Link>
-
-                  {/* Salary */}
-                  <div className="text-right shrink-0 space-y-1">
-                    <p className="font-semibold text-sm">₹{Number(emp.salaryAmount).toLocaleString()}</p>
-                    <p className="text-xs text-muted">per {emp.payCycle === "WEEKLY" ? "week" : "month"}</p>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-1 shrink-0">
-                    {/* Edit */}
-                    <Link href={`/dashboard/employees/${emp.id}/edit`}>
-                      <Button variant="ghost" size="icon" title="Edit employee">
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    </Link>
-
-                    {/* Active / Inactive toggle */}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      title={emp.active ? "Deactivate employee" : "Activate employee"}
-                      disabled={toggleMutation.isPending}
-                      onClick={() => toggleMutation.mutate({ id: emp.id, active: !emp.active })}
-                    >
-                      {emp.active
-                        ? <ToggleRight className="h-5 w-5 text-green-600" />
-                        : <ToggleLeft className="h-5 w-5 text-muted" />
-                      }
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="mt-2 ml-[52px] flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-                  {emp.phone && <span className="flex min-w-0 items-center gap-1"><Phone className="h-3 w-3 shrink-0" /><span className="truncate">{emp.phone}</span></span>}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <StaffMobileCards
+          employees={employees}
+          togglePending={toggleMutation.isPending}
+          onToggle={(id, active) => toggleMutation.mutate({ id, active })}
+        />
       )}
       {!isLoading && !isError && total > 20 && (
         <div className="flex items-center justify-between">

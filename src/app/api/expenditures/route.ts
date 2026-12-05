@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { desc, count, sum, gte, lte, eq, and } from "drizzle-orm";
+import { desc, count, sum, max, gte, lte, eq, and } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { storeExpenditures } from "@/lib/db/schema";
 import { withPermission } from "@/lib/api-guard";
@@ -31,19 +31,40 @@ export const GET = withPermission(
     const limit    = parseInt(searchParams.get("limit") || "50");
     const offset   = (page - 1) * limit;
 
-    const conditions: any[] = [];
+    const dateConditions: any[] = [];
     if (month) {
-      conditions.push(gte(storeExpenditures.date, `${month}-01`));
+      dateConditions.push(gte(storeExpenditures.date, `${month}-01`));
       // last day of month
       const [y, m] = month.split("-").map(Number);
       const lastDay = new Date(y, m, 0).getDate();
-      conditions.push(lte(storeExpenditures.date, `${month}-${String(lastDay).padStart(2, "0")}`));
+      dateConditions.push(lte(storeExpenditures.date, `${month}-${String(lastDay).padStart(2, "0")}`));
     }
-    if (from) conditions.push(gte(storeExpenditures.date, from));
-    if (to)   conditions.push(lte(storeExpenditures.date, to));
+    if (from) dateConditions.push(gte(storeExpenditures.date, from));
+    if (to)   dateConditions.push(lte(storeExpenditures.date, to));
+    const conditions = [...dateConditions];
     if (category) conditions.push(eq(storeExpenditures.category, category as any));
 
     const where = conditions.length ? and(...conditions) : undefined;
+    const dateWhere = dateConditions.length ? and(...dateConditions) : undefined;
+
+    if (searchParams.get("monthStatsOnly") === "true") {
+      const [{ total, totalAmt, maxAmount }] = await db
+        .select({
+          total: count(),
+          totalAmt: sum(storeExpenditures.amount),
+          maxAmount: max(storeExpenditures.amount),
+        })
+        .from(storeExpenditures)
+        .where(dateWhere);
+
+      return NextResponse.json({
+        monthStats: {
+          total,
+          totalAmount: totalAmt ?? "0",
+          maxAmount,
+        },
+      });
+    }
 
     const rows = await db
       .select()
@@ -53,9 +74,11 @@ export const GET = withPermission(
       .limit(limit)
       .offset(offset);
 
-    const [{ total }]    = await db.select({ total: count() }).from(storeExpenditures).where(where);
-    const [{ totalAmt }] = await db
-      .select({ totalAmt: sum(storeExpenditures.amount) })
+    const [{ total, totalAmt }] = await db
+      .select({
+        total: count(),
+        totalAmt: sum(storeExpenditures.amount),
+      })
       .from(storeExpenditures)
       .where(where);
 
