@@ -5,7 +5,13 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo, useCallback } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
 import { formatStatus } from "@/lib/utils";
-import { ChevronDown } from "lucide-react";
+import {
+  ChevronDown,
+  ClipboardList,
+  Sparkles,
+  Scissors,
+  CheckCircle2,
+} from "lucide-react";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ImageViewer } from "@/components/image-viewer";
 import { FilterChip } from "@/components/filter-chip";
@@ -90,12 +96,16 @@ function ProductionPageContent() {
       const params = new URLSearchParams();
       params.set("status", "production");
       params.set("limit", "200");
+      params.set("includeStatusCounts", "1");
       if (search)         params.set("search", search);
       if (priorityFilter) params.set("priority", priorityFilter);
       const res = await fetch(`/api/outfits?${params}`);
       if (!res.ok) throw new Error("Failed to fetch production outfits");
-      const d = await res.json();
-      return (d.outfits || []) as ProductionOutfit[];
+      const result = await res.json();
+      return {
+        outfits: (result.outfits || []) as ProductionOutfit[],
+        statusCounts: (result.statusCounts || {}) as Record<string, number>,
+      };
     },
   });
 
@@ -108,7 +118,7 @@ function ProductionPageContent() {
   );
 
   const outfits = useMemo<ProductionOutfit[]>(() => {
-    const raw = data ?? [];
+    const raw = data?.outfits ?? [];
     return raw.filter((outfit) => {
       if (role === "MASTER" && outfit.masterId && outfit.masterId !== session?.id) return false;
       if (selectedStatuses.length > 0 && !selectedStatuses.includes(outfit.status)) return false;
@@ -116,6 +126,7 @@ function ProductionPageContent() {
     });
   }, [data, role, session?.id, selectedStatuses]);
 
+  const statusCounts = data?.statusCounts ?? {};
   const hasFilters = !!(search || statusFilter || priorityFilter);
 
   // ── Bulk transitions ───────────────────────────────────────────────────────
@@ -177,6 +188,15 @@ function ProductionPageContent() {
       ? selected.filter((s) => s !== value)
       : [...selected, value];
     const nextStatus = next.join(",");
+    setStatusFilter(nextStatus);
+    syncToUrl({ status: nextStatus });
+  }
+
+  function handleStatusGroup(statuses: readonly ProductionStatus[]) {
+    const isSelected =
+      selectedStatuses.length === statuses.length &&
+      statuses.every((status) => selectedStatuses.includes(status));
+    const nextStatus = isSelected ? "" : statuses.join(",");
     setStatusFilter(nextStatus);
     syncToUrl({ status: nextStatus });
   }
@@ -257,6 +277,36 @@ function ProductionPageContent() {
             )}
           </div>
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {PRODUCTION_STATUS_GROUPS.map((group, index) => {
+          const Icon = [ClipboardList, Sparkles, Scissors, CheckCircle2][index];
+          const count = group.statuses.reduce(
+            (total, status) => total + Number(statusCounts[status] || 0),
+            0
+          );
+          const isActive =
+            selectedStatuses.length === group.statuses.length &&
+            group.statuses.every((status) => selectedStatuses.includes(status));
+
+          return (
+            <button
+              key={group.label}
+              type="button"
+              onClick={() => handleStatusGroup(group.statuses)}
+              aria-pressed={isActive}
+              data-active={isActive}
+              className="w-full rounded-xl border bg-surface px-4 py-3 text-left space-y-1 transition-colors hover:bg-surface-secondary data-[active=true]:border-accent data-[active=true]:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <div className="flex items-center gap-1.5">
+                <Icon className="h-3.5 w-3.5 shrink-0 text-accent" />
+                <p className="truncate text-[11px] text-muted">{group.label}</p>
+              </div>
+              <p className="text-lg font-bold tracking-tight tabular-nums">{count}</p>
+            </button>
+          );
+        })}
       </div>
 
       {/* Desktop — always mounted */}

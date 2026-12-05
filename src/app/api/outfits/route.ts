@@ -19,6 +19,7 @@ export const GET = withPermission(
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "25");
     const offset = (page - 1) * limit;
+    const includeStatusCounts = searchParams.get("includeStatusCounts") === "1";
 
     // ── Deadline range helpers ──────────────────────────────────────────────
     const now = new Date();
@@ -28,6 +29,7 @@ export const GET = withPermission(
     const endOfWeek = new Date(startOfToday.getTime() + 7 * 24 * 60 * 60 * 1000);
 
     const conditions: any[] = [];
+    const statusConditions: any[] = [];
     const statuses = status.split(",").filter((value) => value && value !== "all");
 
     // Role-based scoping
@@ -41,7 +43,7 @@ export const GET = withPermission(
     if (orderId) {
       conditions.push(eq(outfits.orderId, orderId));
     } else if (statuses.length === 1 && statuses[0] === "production") {
-      conditions.push(inArray(outfits.status, [
+      statusConditions.push(inArray(outfits.status, [
         "WAITING_FOR_DEPENDENCIES",
         "PRODUCTION_READY",
         "PATTERN_DRAFTING",
@@ -53,9 +55,9 @@ export const GET = withPermission(
         "PRODUCTION_COMPLETED",
       ] as any));
     } else if (statuses.length > 1) {
-      conditions.push(inArray(outfits.status, statuses as any));
+      statusConditions.push(inArray(outfits.status, statuses as any));
     } else if (statuses.length === 1 && statuses[0] !== "all") {
-      conditions.push(eq(outfits.status, statuses[0] as any));
+      statusConditions.push(eq(outfits.status, statuses[0] as any));
     }
 
     if (search) {
@@ -113,7 +115,11 @@ export const GET = withPermission(
       }
     }
 
-    const condition = conditions.length > 0 ? drizzleAnd(...conditions) : undefined;
+    const condition = conditions.length > 0
+      ? drizzleAnd(...conditions, ...statusConditions)
+      : statusConditions.length > 0
+        ? drizzleAnd(...statusConditions)
+        : undefined;
 
     // When deadline filter is active, sort by deliveryDate ASC (most urgent first)
     const ordering = (deadline && deadline !== "")
@@ -195,7 +201,35 @@ export const GET = withPermission(
       .innerJoin(customers, eq(orders.customerId, customers.id))
       .where(condition);
 
-    return NextResponse.json({ outfits: enriched, total: totalResult.count, page, limit });
+    const statusCounts = includeStatusCounts
+      ? await db
+          .select({ status: outfits.status, count: count() })
+          .from(outfits)
+          .innerJoin(orders, eq(outfits.orderId, orders.id))
+          .innerJoin(customers, eq(orders.customerId, customers.id))
+          .where(
+            conditions.length > 0 || (statuses.length === 1 && statuses[0] === "production")
+              ? drizzleAnd(
+                  ...conditions,
+                  ...(statuses.length === 1 && statuses[0] === "production" ? statusConditions : [])
+                )
+              : undefined
+          )
+          .groupBy(outfits.status)
+      : undefined;
+
+    return NextResponse.json({
+      outfits: enriched,
+      total: totalResult.count,
+      page,
+      limit,
+      ...(statusCounts && {
+        statusCounts: statusCounts.reduce<Record<string, number>>((counts, row) => {
+          counts[row.status] = row.count;
+          return counts;
+        }, {}),
+      }),
+    });
   }
 );
 

@@ -1,26 +1,43 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { customers, orders, outfits } from "@/lib/db/schema";
-import { eq, count, ne } from "drizzle-orm";
+import { eq, count, ne, gte, lte, and } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
 import { withTenant } from "@/lib/tenant-registry/runtime";
 
-export const GET = withTenant(async (_request: Request) => {
+export const GET = withTenant(async (request: Request) => {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const { searchParams } = new URL(request.url);
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
+  const since = from ? new Date(from) : undefined;
+  const until = to ? new Date(to) : undefined;
+
   if (session.role === "ADMIN" || session.role === "STORE_MANAGER" || session.role === "RECEPTION") {
-    const [{ total: totalCustomers }] = await db.select({ total: count() }).from(customers);
+    const [{ total: totalCustomers }] = await db.select({ total: count() }).from(customers).where(and(
+      since ? gte(customers.createdAt, since) : undefined,
+      until ? lte(customers.createdAt, until) : undefined
+    ));
     const [{ total: activeOrders }] = await db
       .select({ total: count() })
       .from(orders)
-      .where(ne(orders.status, "Completed"));
+      .where(and(
+        ne(orders.status, "Completed"),
+        since ? gte(orders.createdAt, since) : undefined,
+        until ? lte(orders.createdAt, until) : undefined
+      ));
 
     const statusCounts = await db
       .select({ status: outfits.status, count: count() })
       .from(outfits)
+      .where(and(
+        since ? gte(outfits.createdAt, since) : undefined,
+        until ? lte(outfits.createdAt, until) : undefined
+      ))
       .groupBy(outfits.status);
 
     const counts: Record<string, number> = {};
@@ -53,7 +70,11 @@ export const GET = withTenant(async (_request: Request) => {
     const statusCounts = await db
       .select({ status: outfits.status, count: count() })
       .from(outfits)
-      .where(eq(outfits.designerId, session.id))
+      .where(and(
+        eq(outfits.designerId, session.id),
+        since ? gte(outfits.createdAt, since) : undefined,
+        until ? lte(outfits.createdAt, until) : undefined
+      ))
       .groupBy(outfits.status);
 
     const counts: Record<string, number> = {};
@@ -85,7 +106,11 @@ export const GET = withTenant(async (_request: Request) => {
     const statusCounts = await db
       .select({ status: outfits.status, count: count() })
       .from(outfits)
-      .where(eq(outfits.masterId, session.id))
+      .where(and(
+        eq(outfits.masterId, session.id),
+        since ? gte(outfits.createdAt, since) : undefined,
+        until ? lte(outfits.createdAt, until) : undefined
+      ))
       .groupBy(outfits.status);
 
     const counts: Record<string, number> = {};

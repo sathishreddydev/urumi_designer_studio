@@ -1,25 +1,20 @@
 
 "use client";
 
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { format, subDays, startOfDay, endOfDay } from "date-fns";
 import Link from "next/link";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
-import { Button } from "@/components/ui/button";
-import { Calendar, type DateRange } from "@/components/ui/calendar";
+import type { DateRange } from "@/components/ui/calendar";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  getDashboardDateRangeKey,
+  getDashboardDateRangeParams,
+} from "@/lib/dashboard-date-range";
 
 import {
   IndianRupee,
   TrendingUp,
-  CalendarRange,
   BarChart3,
   Shirt,
   Wallet,
@@ -27,42 +22,16 @@ import {
 
 import { SummaryStats } from "@/components/dashboard/summary-stats";
 
-// Default: last 30 days
-function defaultRange(): DateRange {
-  return {
-    from: subDays(new Date(), 29),
-    to: new Date(),
-  };
-}
-
-function formatRangeLabel(range: DateRange): string {
-  if (!range.from) return "Select range";
-  if (!range.to) return format(range.from, "dd MMM yyyy");
-
-  return `${format(range.from, "dd MMM yyyy")} – ${format(range.to, "dd MMM yyyy")}`;
-}
-
-export function DashboardReports() {
-  const [range, setRange] = useState<DateRange>(defaultRange);
-  const [open, setOpen] = useState(false);
-
-  const fromIso = range.from
-    ? startOfDay(range.from).toISOString()
-    : undefined;
-
-  const toIso = range.to
-    ? endOfDay(range.to).toISOString()
-    : undefined;
+export function DashboardReports({ range }: { range: DateRange }) {
+  const rangeParams = getDashboardDateRangeParams(range);
+  const rangeKey = getDashboardDateRangeKey(range);
+  const isAllTime = !range.from && !range.to;
 
   const { data, isLoading } = useQuery({
-    queryKey: ["reports", fromIso, toIso],
+    queryKey: ["reports", ...rangeKey],
     queryFn: async () => {
-      if (!fromIso || !toIso) return null;
-
-      const params = new URLSearchParams({
-        from: fromIso,
-        to: toIso,
-      });
+      if (!rangeParams) return null;
+      const params = new URLSearchParams(rangeParams);
 
       const res = await fetch(`/api/reports?${params}`);
 
@@ -70,7 +39,7 @@ export function DashboardReports() {
 
       return res.json();
     },
-    enabled: !!fromIso && !!toIso,
+    enabled: !!rangeParams,
   });
 
   const spanDays =
@@ -88,7 +57,6 @@ export function DashboardReports() {
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div className="h-4 w-32 animate-pulse rounded bg-surface-secondary" />
-          <div className="h-8 w-28 animate-pulse rounded-md bg-surface-secondary" />
         </div>
 
         <div className="h-28 animate-pulse rounded-xl bg-surface-secondary sm:h-24" />
@@ -106,66 +74,11 @@ export function DashboardReports() {
   return (
     <div className="w-full min-w-0 space-y-3">
 
-      {/* Header + Date Range */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-1.5">
-          <BarChart3 className="h-3.5 w-3.5 shrink-0 text-muted" />
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-            Business Overview
-          </p>
-        </div>
-
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              variant="outline"
-              size="sm"
-              aria-label={`Select report date range: ${formatRangeLabel(range)}`}
-              className="inline-flex h-8 shrink-0 flex-row items-center justify-center gap-1.5 whitespace-nowrap px-2.5 text-xs"
-            >
-              <CalendarRange className="h-3.5 w-3.5 shrink-0" />
-              <span className="inline-flex items-center whitespace-nowrap">
-                {formatRangeLabel(range)}
-              </span>
-            </Button>
-          </PopoverTrigger>
-
-          <PopoverContent
-            className="w-auto max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl p-0"
-            align="end"
-          >
-            <div className="p-2">
-              <Calendar
-                mode="range"
-                selected={range}
-                defaultMonth={range.from ?? new Date()}
-                onRangeDragSelect={(r) => {
-                  setRange(r);
-                  setOpen(false);
-                }}
-                onSelect={(r) => {
-                  if (r) setRange(r);
-                  if (r?.from && r?.to) setOpen(false);
-                }}
-                fromYear={2020}
-                toYear={new Date().getFullYear()}
-                initialFocus
-              />
-              <div className="flex justify-end border-t pt-2">
-                <Button
-                  variant="ghost"
-                  className="h-8 rounded-md px-2 py-1 text-xs text-accent"
-                  onClick={() => {
-                    setRange(defaultRange());
-                    setOpen(false);
-                  }}
-                >
-                  Reset to 30 days
-                </Button>
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+      <div className="flex min-w-0 items-center gap-1.5">
+        <BarChart3 className="h-3.5 w-3.5 shrink-0 text-muted" />
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Business Overview
+        </p>
       </div>
 
       {/* Summary Stats */}
@@ -178,10 +91,14 @@ export function DashboardReports() {
             color: "green",
           },
           {
-            label: `Orders (${spanDays}d)`,
+            label: isAllTime ? "Orders (all time)" : `Orders (${spanDays}d)`,
             value: summary.ordersInPeriod || 0,
             icon: TrendingUp,
             color: "amber",
+            subtitle: summary.pendingBalance > 0
+              ? `₹${summary.pendingBalance.toLocaleString()} pending`
+              : undefined,
+            subtitleColor: "red",
           },
           {
             label: "Salaries Paid",

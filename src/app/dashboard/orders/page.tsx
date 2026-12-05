@@ -9,11 +9,13 @@ import { SearchInput } from "@/components/ui/searchInput";
 import { OrderDesktopTable } from "@/components/orders/order-desktop-table";
 import { OrderMobileList } from "@/components/orders/order-mobile-list";
 import type { OrderItem } from "@/components/orders/types";
+import { IndianRupee, ShoppingBag, AlertCircle, Clock3 } from "lucide-react";
 
 const DEFAULT_LIMIT = 25;
 
 const ORDER_STATUS_CHIPS = [
   "Active",
+  "In Progress",
   "In Design",
   "production",
   "Trial/QC",
@@ -24,6 +26,7 @@ type OrderStatusChip = (typeof ORDER_STATUS_CHIPS)[number];
 
 const ORDER_STATUS_CHIP_LABELS: Record<OrderStatusChip, string> = {
   Active:               "Active",
+  "In Progress":        "In Progress",
   "In Design":          "In Design",
   production:           "Production",
   "Trial/QC":           "Trial/QC",
@@ -85,6 +88,9 @@ function OrdersPageContent() {
 
   const orders     = (data?.orders ?? []) as OrderItem[];
   const total      = data?.total  ?? 0;
+  const inProgressCount = data?.inProgressCount ?? 0;
+  const totalRevenue   = data?.totalRevenue   ?? 0;
+  const pendingBalance = data?.pendingBalance ?? 0;
   const hasFilters = !!(search || status);
   const typedError = error as Error | null;
 
@@ -174,6 +180,68 @@ function OrdersPageContent() {
           </div>
         </div>
       </div>
+
+      {/* Stat cards */}
+      {!isLoading && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {hasFilters && (
+            <p className="col-span-full text-[11px] text-muted">
+              Stats reflect the current search and status filters.
+            </p>
+          )}
+          {/* Total Orders */}
+          <button
+            type="button"
+            onClick={() => handleStatus("")}
+            aria-label={`Show all matching orders: ${total}`}
+            className="w-full rounded-xl border bg-surface px-4 py-3 text-left space-y-1 transition-colors hover:bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <div className="flex items-center gap-1.5">
+              <ShoppingBag className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+              <p className="text-[11px] text-muted truncate">
+                {hasFilters ? "Matching Orders" : "Total Orders"}
+              </p>
+            </div>
+            <p className="text-lg font-bold tracking-tight tabular-nums">{total}</p>
+          </button>
+
+          {/* In Progress */}
+          <button
+            type="button"
+            onClick={() => handleStatus("In Progress")}
+            aria-label={`Show in-progress orders: ${inProgressCount}`}
+            className="w-full rounded-xl border bg-surface px-4 py-3 text-left space-y-1 transition-colors hover:bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <div className="flex items-center gap-1.5">
+              <Clock3 className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+              <p className="text-[11px] text-muted truncate">In Progress</p>
+            </div>
+            <p className="text-lg font-bold tracking-tight tabular-nums">{inProgressCount}</p>
+          </button>
+
+          {/* Total Revenue */}
+          <div className="rounded-xl border bg-surface px-4 py-3 space-y-1">
+            <div className="flex items-center gap-1.5">
+              <IndianRupee className="h-3.5 w-3.5 text-green-600 shrink-0" />
+              <p className="text-[11px] text-muted truncate">Revenue Collected</p>
+            </div>
+            <p className="text-lg font-bold tracking-tight tabular-nums text-green-600">
+              ₹{totalRevenue.toLocaleString("en-IN")}
+            </p>
+          </div>
+
+          {/* Pending Balance */}
+          <div className="rounded-xl border bg-surface px-4 py-3 space-y-1">
+            <div className="flex items-center gap-1.5">
+              <AlertCircle className="h-3.5 w-3.5 text-red-500 shrink-0" />
+              <p className="text-[11px] text-muted truncate">Pending Balance</p>
+            </div>
+            <p className={`text-lg font-bold tracking-tight tabular-nums ${pendingBalance > 0 ? "text-red-600" : "text-green-600"}`}>
+              ₹{pendingBalance.toLocaleString("en-IN")}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Desktop — always mounted, states handled inside the component */}
       <div className="hidden md:block">

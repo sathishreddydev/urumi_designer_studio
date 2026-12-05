@@ -125,7 +125,7 @@ function Calendar(props: CalendarProps) {
       <HeroRangeCalendar
         aria-label="Date range"
         className={props.className}
-        value={value}
+        value={value ?? null}
         defaultFocusedValue={focusedDate}
         minValue={minDate}
         maxValue={maxDate}

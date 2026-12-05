@@ -7,6 +7,11 @@ import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
+import type { DateRange } from "@/components/ui/calendar";
+import {
+  getDashboardDateRangeKey,
+  getDashboardDateRangeParams,
+} from "@/lib/dashboard-date-range";
 
 import {
   AlertTriangle,
@@ -54,11 +59,16 @@ type AlertRow = {
   severity: "overdue" | "due-soon" | "trial";
 };
 
-export function DeadlineAlerts() {
+export function DeadlineAlerts({ range }: { range: DateRange }) {
+  const rangeParams = getDashboardDateRangeParams(range);
+  const rangeKey = getDashboardDateRangeKey(range);
+
   const { data, isLoading } = useQuery({
-    queryKey: ["deadlines"],
+    queryKey: ["deadlines", ...rangeKey],
     queryFn: async () => {
-      const res = await fetch("/api/deadlines");
+      if (!rangeParams) return null;
+      const params = new URLSearchParams(rangeParams);
+      const res = await fetch(`/api/deadlines?${params}`);
 
       if (!res.ok) {
         return {
@@ -71,6 +81,7 @@ export function DeadlineAlerts() {
 
       return res.json();
     },
+    enabled: !!rangeParams,
     refetchInterval: 60000,
   });
 

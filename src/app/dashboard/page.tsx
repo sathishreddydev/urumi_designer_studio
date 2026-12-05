@@ -1,9 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { DateRange } from "@/components/ui/calendar";
 import { Card, CardContent } from "@/components/ui/card";
 import { DeadlineAlerts } from "@/components/dashboard/deadline-alerts";
 import { DashboardReports } from "@/components/dashboard/dashboard-reports";
+import { DashboardDateRangePicker } from "@/components/dashboard/dashboard-date-range-picker";
+import {
+  getDashboardDateRangeKey,
+  getDashboardDateRangeParams,
+} from "@/lib/dashboard-date-range";
 import {
   Users,
   ShoppingBag,
@@ -19,24 +26,33 @@ import {
 import StatCard from "@/components/dashboard/statCard";
 
 export default function DashboardPage() {
+  const [dateRange, setDateRange] = useState<DateRange>({ from: undefined });
+  const rangeParams = getDashboardDateRangeParams(dateRange);
+  const rangeKey = getDashboardDateRangeKey(dateRange);
   const outfitStatusHref = (status: string) => `/dashboard/outfits?status=${encodeURIComponent(status.toLowerCase())}`;
 
   const { data: stats, isLoading } = useQuery({
-    queryKey: ["dashboard-stats"],
+    queryKey: ["dashboard-stats", ...rangeKey],
     queryFn: async () => {
-      const res = await fetch("/api/dashboard/stats");
+      if (!rangeParams) return null;
+      const params = new URLSearchParams(rangeParams);
+      const res = await fetch(`/api/dashboard/stats?${params}`);
       if (!res.ok) throw new Error("Failed to fetch stats");
       return res.json();
     },
+    enabled: !!rangeParams,
     refetchInterval: 60_000, // Also poll every 60s as backup
   });
 
   if (isLoading || !stats) {
     return (
       <div className="space-y-6">
-        <div>
-          <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />
-          <div className="h-4 w-32 mt-2 animate-pulse rounded bg-surface-secondary" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />
+            <div className="h-4 w-32 mt-2 animate-pulse rounded bg-surface-secondary" />
+          </div>
+          <DashboardDateRangePicker range={dateRange} onChange={setDateRange} />
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
@@ -55,10 +71,7 @@ export default function DashboardPage() {
   if (stats.role === "ADMIN" || stats.role === "STORE_MANAGER" || stats.role === "RECEPTION") {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-xs text-muted">Welcome back, {stats.name}</p>
-        </div>
+        <DashboardHeader title="Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
 
         <div>
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -73,8 +86,8 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {stats.role === "ADMIN" && <DashboardReports />}
-        <DeadlineAlerts />
+        {stats.role === "ADMIN" && <DashboardReports range={dateRange} />}
+        <DeadlineAlerts range={dateRange} />
       </div>
     );
   }
@@ -92,10 +105,7 @@ export default function DashboardPage() {
 
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold ">Designer Dashboard</h1>
-          <p className="text-xs text-muted">Welcome back, {stats.name}</p>
-        </div>
+        <DashboardHeader title="Designer Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
 
         {/* Needs attention */}
         {actionRequired > 0 && (
@@ -144,7 +154,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <DeadlineAlerts />
+        <DeadlineAlerts range={dateRange} />
       </div>
     );
   }
@@ -156,10 +166,7 @@ export default function DashboardPage() {
 
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">Production Dashboard</h1>
-          <p className="text-xs text-muted">Welcome back, {stats.name}</p>
-        </div>
+        <DashboardHeader title="Production Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
 
         {/* Summary row */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -224,7 +231,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <DeadlineAlerts />
+        <DeadlineAlerts range={dateRange} />
       </div>
     );
   }
@@ -232,4 +239,25 @@ export default function DashboardPage() {
   return null;
 }
 
+function DashboardHeader({
+  title,
+  name,
+  range,
+  onRangeChange,
+}: {
+  title: string;
+  name: string;
+  range: DateRange;
+  onRangeChange: (range: DateRange) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-bold">{title}</h1>
+        <p className="text-xs text-muted">Welcome back, {name}</p>
+      </div>
+      <DashboardDateRangePicker range={range} onChange={onRangeChange} />
+    </div>
+  );
+}
 

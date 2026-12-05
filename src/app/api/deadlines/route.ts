@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { outfits, orders, customers } from "@/lib/db/schema";
-import { eq, and, lt, lte, isNotNull, notInArray } from "drizzle-orm";
+import { eq, and, lt, lte, gte, isNotNull, notInArray } from "drizzle-orm";
 import { withAuth } from "@/lib/api-guard";
 
-export const GET = withAuth(async (_request, { session }) => {
+export const GET = withAuth(async (request, { session }) => {
   const now = new Date();
   const threeDaysFromNow = new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000);
+  const { searchParams } = new URL(request.url);
+  const from = searchParams.get("from");
+  const to = searchParams.get("to");
+  const since = from ? new Date(from) : undefined;
+  const until = to ? new Date(to) : undefined;
+  const dateRangeApplied = !!since && !!until;
 
   // Scope outfits to the logged-in user for role-specific views
   const scopeFilter =
@@ -36,7 +42,9 @@ export const GET = withAuth(async (_request, { session }) => {
     .where(
       and(
         isNotNull(outfits.deliveryDate),
-        lt(outfits.deliveryDate, threeDaysFromNow),
+        since ? gte(outfits.deliveryDate, since) : undefined,
+        until ? lte(outfits.deliveryDate, until) : undefined,
+        dateRangeApplied ? undefined : lt(outfits.deliveryDate, threeDaysFromNow),
         notInArray(outfits.status, ["DELIVERED", "READY_FOR_DELIVERY"]),
         scopeFilter
       )
@@ -78,9 +86,10 @@ export const GET = withAuth(async (_request, { session }) => {
       .where(
         and(
           isNotNull(outfits.trialDate),
-          // Show if: currently in TRIAL status, OR trial date is within 7 days
-          // We fetch trialDate <= 7 days from now (covers past trial dates for active trials too)
-          lte(outfits.trialDate, sevenDaysFromNow),
+          since ? gte(outfits.trialDate, since) : undefined,
+          until ? lte(outfits.trialDate, until) : undefined,
+          // All-time mode keeps the alert window; a selected range shows dates in that range.
+          dateRangeApplied ? undefined : lte(outfits.trialDate, sevenDaysFromNow),
           notInArray(outfits.status, ["DELIVERED", "READY_FOR_DELIVERY", "ALTERATION", "QC"]),
           scopeFilter
         )

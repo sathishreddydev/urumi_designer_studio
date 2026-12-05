@@ -9,7 +9,15 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FilterChip } from "@/components/filter-chip";
-import { Calendar as CalendarIcon, AlertTriangle, Clock } from "lucide-react";
+import {
+  Calendar as CalendarIcon,
+  AlertTriangle,
+  Clock,
+  Layers,
+  Palette,
+  Scissors,
+  PackageCheck,
+} from "lucide-react";
 import { ImageViewer } from "@/components/image-viewer";
 import { formatStatus } from "@/lib/utils";
 import { usePermissions } from "@/hooks/use-permissions";
@@ -20,6 +28,28 @@ import type { OutfitListItem } from "./_components/outfit-list-types";
 import { SearchInput } from "@/components/ui/searchInput";
 
 const DEFAULT_LIMIT = 25;
+const DESIGN_STATUSES = [
+  "DRAFT",
+  "DESIGN_IN_PROGRESS",
+  "WAITING_FOR_REFERENCES",
+];
+const IN_PRODUCTION_STATUSES = [
+  "WAITING_FOR_DEPENDENCIES",
+  "PATTERN_DRAFTING",
+  "MAGGAM_WORK",
+  "MAGGAM_REVIEW",
+  "MAGGAM_REVIEWED",
+  "FABRIC_CUTTING",
+  "STITCHING",
+];
+const READY_TO_DELIVERY_STATUSES = [
+  "PRODUCTION_COMPLETED",
+  "TRIAL",
+  "ALTERATION",
+  "QC",
+  "READY_FOR_DELIVERY",
+  "DELIVERED",
+];
 
 export default function OutfitsPage() {
   return (
@@ -101,6 +131,7 @@ function OutfitsPageContent() {
       if (status && status !== "all") params.set("status", status);
       if (search)         params.set("search", search);
       if (priorityFilter) params.set("priority", priorityFilter);
+      params.set("includeStatusCounts", "1");
       if (deadline) {
         params.set("deadline", deadline);
       } else if (customDate) {
@@ -117,6 +148,11 @@ function OutfitsPageContent() {
 
   const outfits    = (data?.outfits ?? []) as OutfitListItem[];
   const total      = data?.total ?? 0;
+  const statusCounts = data?.statusCounts ?? {};
+  const totalOutfits = Object.values(statusCounts).reduce(
+    (sum: number, value: unknown) => sum + Number(value || 0),
+    0
+  );
   const hasFilters = !!(status || search || deadline || customDate || priorityFilter);
   const typedError = error as Error | null;
 
@@ -130,6 +166,12 @@ function OutfitsPageContent() {
     syncToUrl({ status: nextStatus, page: "1" });
   }
   function clearStatus() { setStatus(""); setPage(1); syncToUrl({ status: "", page: "1" }); }
+  function handleStatusGroup(statuses: string[]) {
+    const nextStatus = statuses.join(",");
+    setStatus(nextStatus);
+    setPage(1);
+    syncToUrl({ status: nextStatus, page: "1" });
+  }
   function handleSearch(v: string)       { setSearch(v);         setPage(1); syncToUrl({ search: v, page: "1" }); }
   function handleDeadline(v: string)     { setDeadline(v); setCustomDate(undefined); setPage(1); syncToUrl({ deadline: v, customDate: "", page: "1" }); }
   function handlePriority(v: string)     { setPriorityFilter(v); setPage(1); syncToUrl({ priority: v, page: "1" }); }
@@ -174,8 +216,6 @@ function OutfitsPageContent() {
     <Popover>
       <PopoverTrigger asChild>
         <FilterChip
-          showClearIcon={selectedStatuses.length > 0}
-          onClick={() => { if (selectedStatuses.length > 0) clearStatus(); }}
           aria-label="Filter by status"
           active={selectedStatuses.length > 0}
         >
@@ -285,6 +325,70 @@ function OutfitsPageContent() {
             )}
           </div>
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <button
+          type="button"
+          onClick={clearStatus}
+          aria-pressed={selectedStatuses.length === 0}
+          data-active={selectedStatuses.length === 0}
+          className="w-full rounded-xl border bg-surface px-4 py-3 text-left space-y-1 transition-colors hover:bg-surface-secondary data-[active=true]:border-accent data-[active=true]:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <div className="flex items-center gap-1.5">
+            <Layers className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+            <p className="truncate text-[11px] text-muted">Total Outfits</p>
+          </div>
+          <p className="text-lg font-bold tracking-tight tabular-nums">{totalOutfits}</p>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleStatusGroup(DESIGN_STATUSES)}
+          aria-pressed={selectedStatuses.length === DESIGN_STATUSES.length && DESIGN_STATUSES.every((value) => selectedStatuses.includes(value))}
+          data-active={selectedStatuses.length === DESIGN_STATUSES.length && DESIGN_STATUSES.every((value) => selectedStatuses.includes(value))}
+          className="w-full rounded-xl border bg-surface px-4 py-3 text-left space-y-1 transition-colors hover:bg-surface-secondary data-[active=true]:border-accent data-[active=true]:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <div className="flex items-center gap-1.5">
+            <Palette className="h-3.5 w-3.5 shrink-0 text-violet-600" />
+            <p className="truncate text-[11px] text-muted">Design</p>
+          </div>
+          <p className="text-lg font-bold tracking-tight tabular-nums">
+            {DESIGN_STATUSES.reduce((sum, value) => sum + Number(statusCounts[value] || 0), 0)}
+          </p>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleStatusGroup(IN_PRODUCTION_STATUSES)}
+          aria-pressed={IN_PRODUCTION_STATUSES.every((value) => selectedStatuses.includes(value))}
+          data-active={IN_PRODUCTION_STATUSES.every((value) => selectedStatuses.includes(value))}
+          className="w-full rounded-xl border bg-surface px-4 py-3 text-left space-y-1 transition-colors hover:bg-surface-secondary data-[active=true]:border-accent data-[active=true]:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <div className="flex items-center gap-1.5">
+            <Scissors className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <p className="truncate text-[11px] text-muted">In Production</p>
+          </div>
+          <p className="text-lg font-bold tracking-tight tabular-nums">
+            {IN_PRODUCTION_STATUSES.reduce(
+              (sum, value) => sum + Number(statusCounts[value] || 0),
+              0
+            )}
+          </p>
+        </button>
+        <button
+          type="button"
+          onClick={() => handleStatusGroup(READY_TO_DELIVERY_STATUSES)}
+          aria-pressed={selectedStatuses.length === READY_TO_DELIVERY_STATUSES.length && READY_TO_DELIVERY_STATUSES.every((value) => selectedStatuses.includes(value))}
+          data-active={selectedStatuses.length === READY_TO_DELIVERY_STATUSES.length && READY_TO_DELIVERY_STATUSES.every((value) => selectedStatuses.includes(value))}
+          className="w-full rounded-xl border bg-surface px-4 py-3 text-left space-y-1 transition-colors hover:bg-surface-secondary data-[active=true]:border-accent data-[active=true]:bg-accent/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          <div className="flex items-center gap-1.5">
+            <PackageCheck className="h-3.5 w-3.5 shrink-0 text-green-600" />
+            <p className="truncate text-[11px] text-muted">Finishing &amp; Delivery</p>
+          </div>
+          <p className="text-lg font-bold tracking-tight tabular-nums">
+            {READY_TO_DELIVERY_STATUSES.reduce((sum, value) => sum + Number(statusCounts[value] || 0), 0)}
+          </p>
+        </button>
       </div>
 
       {/* Desktop — always mounted */}

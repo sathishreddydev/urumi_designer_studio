@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { orders, customers, payments } from "@/lib/db/schema";
-import { eq, ilike, or, count, desc, and, sum, inArray } from "drizzle-orm";
+import { orders, customers, payments, outfits } from "@/lib/db/schema";
+import { eq, ilike, or, count, desc, and, sum, inArray, sql, ne } from "drizzle-orm";
 import { withPermission } from "@/lib/api-guard";
 import { eventBus } from "@/lib/events";
 import { orderSchema } from "@/lib/validations";
@@ -33,7 +33,9 @@ export const GET = withPermission(
         )
       );
     }
-    if (status === "production") {
+    if (status === "In Progress") {
+      conditions.push(ne(orders.status, "Completed"));
+    } else if (status === "production") {
       conditions.push(inArray(orders.status, PRODUCTION_ORDER_STATUSES));
     } else if (status && status !== "all") {
       conditions.push(eq(orders.status, status));
@@ -83,13 +85,65 @@ export const GET = withPermission(
       })
     );
 
-    const [totalResult] = await db
-      .select({ count: count() })
+    const outfitTotal = sql<number>`(
+      SELECT COALESCE(SUM(
+        COALESCE(${outfits.price}, 0) + COALESCE((
+          SELECT SUM(COALESCE((addon.value ->> 'price')::numeric, 0))
+          FROM jsonb_array_elements(COALESCE(${outfits.addOns}, '[]'::jsonb)) AS addon(value)
+        ), 0)
+      ), 0)
+      FROM ${outfits}
+      WHERE ${outfits.orderId} = ${orders.id}
+    )`;
+    const settledPayments = sql<number>`(
+      SELECT COALESCE(SUM(${payments.amount}), 0)
+      FROM ${payments}
+      WHERE ${payments.orderId} = ${orders.id}
+        AND ${payments.status} = 'SETTLED'
+    )`;
+
+    const matchingOrderStats = db
+      .select({
+        status: orders.status,
+        estimatedAmount: orders.estimatedAmount,
+        outfitTotal: outfitTotal.as("outfit_total"),
+        settledPayments: settledPayments.as("settled_payments"),
+      })
       .from(orders)
       .innerJoin(customers, eq(orders.customerId, customers.id))
-      .where(condition);
+      .where(condition)
+      .as("matching_order_stats");
 
-    return NextResponse.json({ orders: enriched, total: totalResult.count, page, limit });
+    const [totals] = await db
+      .select({
+        total: count(),
+        inProgressCount: sum(sql<number>`CASE
+          WHEN ${matchingOrderStats.status} <> 'Completed' THEN 1
+          ELSE 0
+        END`),
+        totalRevenue: sum(matchingOrderStats.settledPayments),
+        pendingBalance: sum(sql<number>`CASE
+          WHEN ${matchingOrderStats.status} <> 'Completed' THEN GREATEST(
+            CASE
+              WHEN ${matchingOrderStats.outfitTotal} > 0 THEN ${matchingOrderStats.outfitTotal}
+              ELSE COALESCE(${matchingOrderStats.estimatedAmount}, 0)
+            END - ${matchingOrderStats.settledPayments},
+            0
+          )
+          ELSE 0
+        END`),
+      })
+      .from(matchingOrderStats);
+
+    return NextResponse.json({
+      orders: enriched,
+      total: totals.total,
+      inProgressCount: Number(totals.inProgressCount || 0),
+      page,
+      limit,
+      totalRevenue: Number(totals.totalRevenue || 0),
+      pendingBalance: Number(totals.pendingBalance || 0),
+    });
   }
 );
 
