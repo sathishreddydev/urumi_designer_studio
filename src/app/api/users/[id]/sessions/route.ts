@@ -4,6 +4,11 @@ import { db } from "@/lib/db";
 import { sessions } from "@/lib/db/schema";
 import { getSession } from "@/lib/auth";
 import { withTenant } from "@/lib/tenant-registry/runtime";
+import { z } from "zod";
+
+const revokeSessionsBodySchema = z.object({
+  sessionId: z.string().min(1).optional(),
+}).strict();
 
 // Helper: only ADMIN can manage sessions
 async function requireAdmin() {
@@ -39,6 +44,7 @@ export const GET = withTenant(async (
   return NextResponse.json(activeSessions);
 });
 
+
 export const DELETE = withTenant(async (
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -47,8 +53,20 @@ export const DELETE = withTenant(async (
   if (auth.error) return auth.error;
 
   const { id } = await params;
-  const body = await request.json().catch(() => ({}));
-  const sessionId = typeof body.sessionId === "string" ? body.sessionId : null;
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+  const parsedBody = revokeSessionsBodySchema.safeParse(body);
+  if (!parsedBody.success) {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+  const sessionId = parsedBody.data.sessionId ?? null;
+  const currentSessionRevoked =
+    auth.session.id === id &&
+    (sessionId === null || auth.session.sessionId === sessionId);
 
   await db
     .update(sessions)
@@ -59,7 +77,7 @@ export const DELETE = withTenant(async (
       ...(sessionId ? [eq(sessions.id, sessionId)] : []),
     ));
 
-  // Emit event so revoked device(s) get pushed to logout via SSE
+  // Notify active devices; their session polls also detect revoked rows.
   const { eventBus } = await import("@/lib/events");
   eventBus.emit({
     type: "session_revoked",
@@ -68,5 +86,15 @@ export const DELETE = withTenant(async (
     timestamp: Date.now(),
   });
 
-  return NextResponse.json({ success: true });
+  const response = NextResponse.json({ success: true, currentSessionRevoked });
+  if (currentSessionRevoked) {
+    response.cookies.set("session-token", "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 0,
+      path: "/",
+    });
+  }
+  return response;
 });

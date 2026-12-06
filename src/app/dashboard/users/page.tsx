@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { LogOut, MonitorSmartphone, Plus, UserCircle } from "lucide-react";
 import Link from "next/link";
-import { usePermissions } from "@/hooks/use-permissions";
+import { toast } from "@/hooks/use-toast";
 
 const ROLE_COLORS: Record<string, string> = {
   ADMIN: "bg-red-100 text-red-700",
@@ -30,8 +30,6 @@ const ROLE_COLORS: Record<string, string> = {
 
 export default function UsersPage() {
   const queryClient = useQueryClient();
-  const { session } = usePermissions();
-  const currentUserId = session?.id;
 
   const { data: users, isLoading } = useQuery({
     queryKey: ["users"],
@@ -80,7 +78,7 @@ export default function UsersPage() {
       ) : (
         <div className="space-y-3">
           {users?.map((user: any) => (
-            <UserCard key={user.id} user={user} currentUserId={currentUserId} toggleMutation={toggleMutation} />
+            <UserCard key={user.id} user={user} toggleMutation={toggleMutation} />
           ))}
         </div>
       )}
@@ -90,52 +88,51 @@ export default function UsersPage() {
 
 function UserCard({
   user,
-  currentUserId,
   toggleMutation,
 }: {
   user: any;
-  currentUserId: string | undefined;
   toggleMutation: { mutate: (variables: { id: string; active: boolean }) => void };
 }) {
   const queryClient = useQueryClient();
   const [pendingSessionId, setPendingSessionId] = React.useState<string | null | undefined>(undefined);
-  const { data: sessions = [] } = useQuery({
+  const { data: sessions = [], isLoading: sessionsLoading, isError: sessionsError } = useQuery({
     queryKey: ["user-sessions", user.id],
     queryFn: async () => {
       const res = await fetch(`/api/users/${user.id}/sessions`);
-      if (!res.ok) return [];
+      if (!res.ok) throw new Error("Failed to load user sessions");
       return res.json();
     },
   });
 
   async function revoke() {
     const sessionId = pendingSessionId;
-    const response = await fetch(`/api/users/${user.id}/sessions`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(sessionId ? { sessionId } : {}),
-    });
-    if (response.status === 401) {
-      window.location.href = "/login";
-      return;
+    try {
+      const response = await fetch(`/api/users/${user.id}/sessions`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sessionId ? { sessionId } : {}),
+      });
+      if (response.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+      if (!response.ok) {
+        throw new Error("Failed to sign out device");
+      }
+      const result = await response.json() as { currentSessionRevoked?: boolean };
+      if (result.currentSessionRevoked) {
+        window.location.href = "/login";
+        return;
+      }
+      queryClient.invalidateQueries({ queryKey: ["user-sessions", user.id] });
+      setPendingSessionId(undefined);
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Failed to sign out device",
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
     }
-    if (!response.ok) {
-      throw new Error("Failed to sign out device");
-    }
-    if (sessionId === null && user.id === currentUserId) {
-      fetch("/api/auth/logout", { method: "POST" }).then(
-        () => {
-          window.location.href = "/login";
-        },
-        () => {
-          window.location.href = "/login";
-        }
-      );
-      return;
-    }
-    // Other revoked devices will redirect on their next session poll.
-    queryClient.invalidateQueries({ queryKey: ["user-sessions", user.id] });
-    setPendingSessionId(undefined);
   }
 
   return (
@@ -176,7 +173,13 @@ function UserCard({
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
               <MonitorSmartphone className="h-4 w-4 shrink-0" />
-              <span>{sessions.length} active device{sessions.length === 1 ? "" : "s"}</span>
+              <span>
+                {sessionsLoading
+                  ? "Loading devices…"
+                  : sessionsError
+                    ? "Could not load active devices"
+                    : `${sessions.length} active device${sessions.length === 1 ? "" : "s"}`}
+              </span>
             </div>
             {sessions.length > 0 && (
               <Button variant="outline" size="sm" onClick={() => setPendingSessionId(null)}>
