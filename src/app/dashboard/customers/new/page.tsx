@@ -48,7 +48,7 @@ function NewCustomerPageContent() {
   });
 
   return (
-    <div className="space-y-4 pt-4">
+    <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Link href={fromConsultation ? "/dashboard/consultations?newConsultation=1" : "/dashboard/customers"}>
           <Button variant="ghost" size="icon">

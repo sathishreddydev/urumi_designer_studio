@@ -491,7 +491,7 @@ function OrderDetailPageContent() {
 
   if (isOrderPending) {
     return (
-      <div className="space-y-4 max-w-7xl mx-auto p-4 animate-pulse">
+      <div className="space-y-4 max-w-7xl mx-auto animate-pulse">
         <div className="h-10 bg-surface-secondary rounded-lg w-1/3" />
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="h-64 bg-surface-secondary rounded-lg lg:col-span-2" />
@@ -518,7 +518,7 @@ function OrderDetailPageContent() {
     : null;
 
   return (
-    <div className="font-sans space-y-6 max-w-7xl mx-auto pb-10 pt-4">
+    <div className="font-sans space-y-6 max-w-7xl mx-auto pb-10">
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
         <div className="flex items-center gap-3">

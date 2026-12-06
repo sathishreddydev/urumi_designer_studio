@@ -251,7 +251,7 @@ function DashboardHeader({
   onRangeChange: (range: DateRange) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="text-xs text-muted">Welcome back, {name}</p>

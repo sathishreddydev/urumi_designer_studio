@@ -216,7 +216,7 @@ function StitchingMaggamPageContent() {
   }
 
   return (
-    <div className="min-w-0 space-y-5 pt-4">
+    <div className="min-w-0 space-y-5">
       {/* Page Header */}
       <div>
         <h1 className="text-xl font-bold sm:text-2xl">Stitching &amp; Maggam</h1>

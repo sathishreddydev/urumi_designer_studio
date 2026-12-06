@@ -218,7 +218,7 @@ function ProductionPageContent() {
     <div className="space-y-4">
 
       {/* Header + filters — always visible */}
-      <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-4 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
+      <div className="sticky top-0 z-30 -mt-4 -mx-4 border-b bg-gradient-to-b from-white to-purple-100 px-4 py-4 shadow-sm backdrop-blur dark:from-purple-950 dark:to-black sm:-mx-4 sm:border-0 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8">
         <div className="flex items-center justify-between gap-5">
           <div className="shrink-0">
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">

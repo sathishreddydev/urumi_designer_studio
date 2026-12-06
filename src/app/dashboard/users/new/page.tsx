@@ -51,7 +51,7 @@ export default function NewUserPage() {
   });
 
   return (
-    <div className="space-y-4 pt-4">
+    <div className="space-y-4">
       <div className="flex items-center gap-3">
         <Link href="/dashboard/users">
           <Button variant="ghost" size="icon">

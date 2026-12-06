@@ -109,7 +109,7 @@ export default function EmployeesPage() {
   ];
 
   return (
-    <div className="flex h-[calc(100dvh-5rem)] min-h-0 min-w-0 flex-col gap-4 overflow-hidden sm:h-[calc(100dvh-5.5rem)] lg:h-[calc(100dvh-3rem)] xl:h-[calc(100dvh-4rem)] pt-4 sm:pt-5 lg:pt-6 xl:pt-8">
+    <div className="flex h-[calc(100dvh-6rem)] min-h-0 min-w-0 flex-col gap-4 overflow-hidden sm:h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-4rem)] xl:h-[calc(100dvh-5rem)]">
       <div className="flex shrink-0 min-w-0 items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-xl font-bold sm:text-2xl">Employees</h1>

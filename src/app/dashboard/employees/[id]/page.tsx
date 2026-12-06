@@ -105,7 +105,7 @@ export default function EmployeeDetailPage() {
   }
 
   return (
-    <div className="space-y-4 pt-4">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">

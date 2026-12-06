@@ -139,7 +139,7 @@ function InvoicePageContent() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4 pb-12 pt-4">
+    <div className="max-w-3xl mx-auto space-y-4 pb-12">
       {/* ── Toolbar ── */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 min-w-0">

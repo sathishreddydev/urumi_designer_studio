@@ -288,7 +288,7 @@ function ConsultationsPageContent() {
   }
   // ── List view ─────────────────────────────────────────────────────────
   return (
-    <div className="space-y-4 pt-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-5">
         <div className="shrink-0">
           <h1 className="text-xl font-bold leading-tight sm:text-2xl">Consultations</h1>

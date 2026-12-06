@@ -424,7 +424,7 @@ export default function CustomerDetailPage({
     : cleanDisplayPhone;
 
   return (
-    <div className="space-y-4 pt-4">
+    <div className="space-y-4">
       <div className="flex items-center justify-between">
         <Link href="/dashboard/customers">
           <Button variant="ghost" size="sm" className="gap-1 -ml-2">
