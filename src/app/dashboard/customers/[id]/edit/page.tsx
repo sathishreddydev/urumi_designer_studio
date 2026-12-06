@@ -76,7 +76,7 @@ export default function EditCustomerPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pt-4">
       <div className="flex items-start gap-3">
         <Link href={`/dashboard/customers/${params.id}`}>
           <Button variant="ghost" size="icon">

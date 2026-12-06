@@ -64,7 +64,7 @@ export default function BlockersPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pt-4">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />

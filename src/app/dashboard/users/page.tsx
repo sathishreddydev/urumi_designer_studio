@@ -58,7 +58,7 @@ export default function UsersPage() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pt-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Users</h1>
@@ -126,80 +126,80 @@ function UserCard({
 
   return (
     <Card>
-              <CardContent className="pt-4 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10">
-                    <UserCircle className="h-5 w-5 text-accent" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="truncate font-medium">{user.name}</p>
-                      <Badge className={ROLE_COLORS[user.role]}>{user.role}</Badge>
-                    </div>
-                    <p className="truncate text-sm text-muted">{user.email}</p>
-                    {user.phone && <p className="text-xs text-muted">Phone: {user.phone}</p>}
-                  </div>
+      <CardContent className="pt-4 pb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/10">
+            <UserCircle className="h-5 w-5 text-accent" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <p className="truncate font-medium">{user.name}</p>
+              <Badge className={ROLE_COLORS[user.role]}>{user.role}</Badge>
+            </div>
+            <p className="truncate text-sm text-muted">{user.email}</p>
+            {user.phone && <p className="text-xs text-muted">Phone: {user.phone}</p>}
+          </div>
+        </div>
+        {user.role !== "ADMIN" && (
+          <div className="flex items-center justify-between mt-3 pt-3 border-t ml-[52px]">
+            <div className="flex items-center gap-2">
+              <Switch
+                checked={user.active}
+                onCheckedChange={(checked: boolean) =>
+                  toggleMutation.mutate({ id: user.id, active: checked })
+                }
+              />
+              <span className="text-xs text-muted">
+                {user.active ? "Active" : "Disabled"}
+              </span>
+            </div>
+            <Link href={`/dashboard/users/${user.id}/edit`}>
+              <Button variant="ghost" size="sm">Edit</Button>
+            </Link>
+          </div>
+        )}
+        <div className="ml-[52px] mt-3 border-t pt-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
+              <MonitorSmartphone className="h-4 w-4 shrink-0" />
+              <span>{sessions.length} active device{sessions.length === 1 ? "" : "s"}</span>
+            </div>
+            {sessions.length > 0 && (
+              <Button variant="outline" size="sm" onClick={() => setPendingSessionId(null)}>
+                <LogOut className="h-4 w-4" /> Sign out all
+              </Button>
+            )}
+          </div>
+          {sessions.length > 0 && (
+            <div className="mt-2 space-y-1">
+              {sessions.map((session: any) => (
+                <div key={session.id} className="flex items-center justify-between gap-2 text-xs">
+                  <span className="truncate">{session.deviceName} - {new Date(session.lastActiveAt).toLocaleString()}</span>
+                  <Button variant="ghost" size="sm" className="h-7 shrink-0 px-2" onClick={() => setPendingSessionId(session.id)}>
+                    Sign out
+                  </Button>
                 </div>
-                {user.role !== "ADMIN" && (
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t ml-[52px]">
-                    <div className="flex items-center gap-2">
-                      <Switch
-                        checked={user.active}
-                        onCheckedChange={(checked: boolean) =>
-                          toggleMutation.mutate({ id: user.id, active: checked })
-                        }
-                      />
-                      <span className="text-xs text-muted">
-                        {user.active ? "Active" : "Disabled"}
-                      </span>
-                    </div>
-                    <Link href={`/dashboard/users/${user.id}/edit`}>
-                      <Button variant="ghost" size="sm">Edit</Button>
-                    </Link>
-                  </div>
-                )}
-                <div className="ml-[52px] mt-3 border-t pt-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-2 text-xs text-muted">
-                        <MonitorSmartphone className="h-4 w-4 shrink-0" />
-                        <span>{sessions.length} active device{sessions.length === 1 ? "" : "s"}</span>
-                      </div>
-                      {sessions.length > 0 && (
-                        <Button variant="outline" size="sm" onClick={() => setPendingSessionId(null)}>
-                          <LogOut className="h-4 w-4" /> Sign out all
-                        </Button>
-                      )}
-                    </div>
-                    {sessions.length > 0 && (
-                      <div className="mt-2 space-y-1">
-                        {sessions.map((session: any) => (
-                          <div key={session.id} className="flex items-center justify-between gap-2 text-xs">
-                            <span className="truncate">{session.deviceName} - {new Date(session.lastActiveAt).toLocaleString()}</span>
-                            <Button variant="ghost" size="sm" className="h-7 shrink-0 px-2" onClick={() => setPendingSessionId(session.id)}>
-                              Sign out
-                            </Button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                </div>
-                  <AlertDialog open={pendingSessionId !== undefined} onOpenChange={(open) => !open && setPendingSessionId(undefined)}>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Sign out device{pendingSessionId === null ? "s" : ""}?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          {pendingSessionId === null
-                            ? `This will sign ${user.name} out of all active devices.`
-                            : "This device will need to sign in again."}
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction onClick={revoke}>Sign out</AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-              </CardContent>
+              ))}
+            </div>
+          )}
+        </div>
+        <AlertDialog open={pendingSessionId !== undefined} onOpenChange={(open) => !open && setPendingSessionId(undefined)}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Sign out device{pendingSessionId === null ? "s" : ""}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {pendingSessionId === null
+                  ? `This will sign ${user.name} out of all active devices.`
+                  : "This device will need to sign in again."}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={revoke}>Sign out</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </CardContent>
     </Card>
   );
 }

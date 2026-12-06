@@ -8,7 +8,7 @@ import { isValidYmdDate } from "@/lib/employee-employment";
 
 const holidaySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isValidYmdDate, "Enter a valid holiday date."),
-  name: z.string().trim().min(1).max(100),
+  name: z.string().trim().min(1).max(25),
 });
 
 export const GET = withPermission(

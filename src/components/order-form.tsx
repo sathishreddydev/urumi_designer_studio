@@ -756,7 +756,7 @@ export default function OrderForm({
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-6 pb-12 pt-4">
       {/* Top Header */}
       <div className="flex items-center justify-between border-b pb-4 gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-1">

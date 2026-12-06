@@ -63,7 +63,7 @@ export default function NewEmployeePage() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pt-4">
       <div className="flex items-center gap-3">
         <Link href="/dashboard/employees">
           <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>

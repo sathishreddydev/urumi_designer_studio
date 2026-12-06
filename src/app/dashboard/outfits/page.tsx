@@ -60,8 +60,8 @@ export default function OutfitsPage() {
 }
 
 function OutfitsPageContent() {
-  const router       = useRouter();
-  const pathname     = usePathname();
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const { isMaster } = usePermissions();
 
@@ -73,31 +73,31 @@ function OutfitsPageContent() {
       .filter((v) => v && v !== "ALL")
       .join(",")
   );
-  const [search,         setSearch]         = useState(searchParams.get("search") || "");
-  const [deadline,       setDeadline]       = useState(searchParams.get("deadline") || "");
+  const [search, setSearch] = useState(searchParams.get("search") || "");
+  const [deadline, setDeadline] = useState(searchParams.get("deadline") || "");
   const [priorityFilter, setPriorityFilter] = useState(searchParams.get("priority") || "");
-  const [customDate,     setCustomDate]     = useState<Date | undefined>(
+  const [customDate, setCustomDate] = useState<Date | undefined>(
     searchParams.get("customDate") ? new Date(searchParams.get("customDate")!) : undefined
   );
-  const [page,  setPage]  = useState(Number(searchParams.get("page"))  || 1);
+  const [page, setPage] = useState(Number(searchParams.get("page")) || 1);
   const [limit, setLimit] = useState(Number(searchParams.get("limit")) || DEFAULT_LIMIT);
 
   // ── URL sync ────────────────────────────────────────────────────────────────
   const syncToUrl = useCallback((overrides: Record<string, string | undefined> = {}) => {
     const next: Record<string, string> = {
-      status:     overrides.status     !== undefined ? overrides.status     : status,
-      search:     overrides.search     !== undefined ? overrides.search     : search,
-      deadline:   overrides.deadline   !== undefined ? overrides.deadline   : deadline,
-      priority:   overrides.priority   !== undefined ? overrides.priority   : priorityFilter,
+      status: overrides.status !== undefined ? overrides.status : status,
+      search: overrides.search !== undefined ? overrides.search : search,
+      deadline: overrides.deadline !== undefined ? overrides.deadline : deadline,
+      priority: overrides.priority !== undefined ? overrides.priority : priorityFilter,
       customDate: overrides.customDate !== undefined ? overrides.customDate : (customDate?.toISOString() ?? ""),
-      page:       overrides.page       !== undefined ? overrides.page       : String(page),
-      limit:      overrides.limit      !== undefined ? overrides.limit      : String(limit),
+      page: overrides.page !== undefined ? overrides.page : String(page),
+      limit: overrides.limit !== undefined ? overrides.limit : String(limit),
     };
     const params = new URLSearchParams();
     if (next.status && next.status !== "all") params.set("status", next.status.toLowerCase());
-    if (next.search)     params.set("search", next.search);
-    if (next.deadline)   params.set("deadline", next.deadline);
-    if (next.priority)   params.set("priority", next.priority);
+    if (next.search) params.set("search", next.search);
+    if (next.deadline) params.set("deadline", next.deadline);
+    if (next.priority) params.set("priority", next.priority);
     if (next.customDate) params.set("customDate", next.customDate);
     if (Number(next.page) > 1) params.set("page", next.page);
     if (Number(next.limit) !== DEFAULT_LIMIT) params.set("limit", next.limit);
@@ -107,8 +107,8 @@ function OutfitsPageContent() {
 
   // ── Image viewer ────────────────────────────────────────────────────────────
   const [viewerImages, setViewerImages] = useState<{ id: string; url: string }[]>([]);
-  const [viewerOpen,   setViewerOpen]   = useState(false);
-  const [viewerIndex,  setViewerIndex]  = useState(0);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
 
   function openViewer(images: { id: string; url: string }[], index = 0) {
     setViewerImages(images);
@@ -129,7 +129,7 @@ function OutfitsPageContent() {
     queryFn: async () => {
       const params = new URLSearchParams();
       if (status && status !== "all") params.set("status", status);
-      if (search)         params.set("search", search);
+      if (search) params.set("search", search);
       if (priorityFilter) params.set("priority", priorityFilter);
       params.set("includeStatusCounts", "1");
       if (deadline) {
@@ -138,7 +138,7 @@ function OutfitsPageContent() {
         params.set("deadline", "custom");
         params.set("deadlineDate", customDate.toISOString());
       }
-      params.set("page",  String(page));
+      params.set("page", String(page));
       params.set("limit", String(limit));
       const res = await fetch(`/api/outfits?${params}`);
       if (!res.ok) throw new Error("Failed to fetch outfits");
@@ -146,8 +146,8 @@ function OutfitsPageContent() {
     },
   });
 
-  const outfits    = (data?.outfits ?? []) as OutfitListItem[];
-  const total      = data?.total ?? 0;
+  const outfits = (data?.outfits ?? []) as OutfitListItem[];
+  const total = data?.total ?? 0;
   const statusCounts = data?.statusCounts ?? {};
   const totalOutfits = Object.values(statusCounts).reduce(
     (sum: number, value: unknown) => sum + Number(value || 0),
@@ -159,7 +159,7 @@ function OutfitsPageContent() {
   // ── Filter setters ──────────────────────────────────────────────────────────
   function handleStatus(v: string) {
     const selected = status.split(",").filter(Boolean);
-    const next     = selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v];
+    const next = selected.includes(v) ? selected.filter((s) => s !== v) : [...selected, v];
     const nextStatus = next.join(",");
     setStatus(nextStatus);
     setPage(1);
@@ -172,14 +172,14 @@ function OutfitsPageContent() {
     setPage(1);
     syncToUrl({ status: nextStatus, page: "1" });
   }
-  function handleSearch(v: string)       { setSearch(v);         setPage(1); syncToUrl({ search: v, page: "1" }); }
-  function handleDeadline(v: string)     { setDeadline(v); setCustomDate(undefined); setPage(1); syncToUrl({ deadline: v, customDate: "", page: "1" }); }
-  function handlePriority(v: string)     { setPriorityFilter(v); setPage(1); syncToUrl({ priority: v, page: "1" }); }
+  function handleSearch(v: string) { setSearch(v); setPage(1); syncToUrl({ search: v, page: "1" }); }
+  function handleDeadline(v: string) { setDeadline(v); setCustomDate(undefined); setPage(1); syncToUrl({ deadline: v, customDate: "", page: "1" }); }
+  function handlePriority(v: string) { setPriorityFilter(v); setPage(1); syncToUrl({ priority: v, page: "1" }); }
   function handleCustomDate(d: Date | undefined) {
     setCustomDate(d); setDeadline(""); setPage(1);
     syncToUrl({ customDate: d?.toISOString() ?? "", deadline: "", page: "1" });
   }
-  function handlePageChange(p: number)   { setPage(p); syncToUrl({ page: String(p) }); }
+  function handlePageChange(p: number) { setPage(p); syncToUrl({ page: String(p) }); }
   function handlePageSizeChange(size: number) {
     setLimit(size); setPage(1);
     syncToUrl({ limit: String(size), page: "1" });
@@ -192,11 +192,11 @@ function OutfitsPageContent() {
   const buildReturnUrl = useCallback(() => {
     const params = new URLSearchParams();
     if (status && status !== "all") params.set("status", status.toLowerCase());
-    if (search)         params.set("search", search);
-    if (deadline)       params.set("deadline", deadline);
+    if (search) params.set("search", search);
+    if (deadline) params.set("deadline", deadline);
     if (priorityFilter) params.set("priority", priorityFilter);
-    if (customDate)     params.set("customDate", customDate.toISOString());
-    if (page > 1)       params.set("page", String(page));
+    if (customDate) params.set("customDate", customDate.toISOString());
+    if (page > 1) params.set("page", String(page));
     if (limit !== DEFAULT_LIMIT) params.set("limit", String(limit));
     const qs = params.toString();
     return `/dashboard/outfits${qs ? `?${qs}` : ""}`;
@@ -204,10 +204,10 @@ function OutfitsPageContent() {
 
   // ── UI helpers ──────────────────────────────────────────────────────────────
   const DEADLINE_PILLS = [
-    { value: "overdue",  label: "Overdue",   icon: <AlertTriangle className="h-3 w-3" />, className: "text-red-600 border-red-300 bg-red-50 hover:bg-red-100 data-[active=true]:bg-red-600 data-[active=true]:text-white data-[active=true]:border-red-600" },
-    { value: "today",    label: "Today",     icon: <Clock className="h-3 w-3" />,         className: "text-amber-600 border-amber-300 bg-amber-50 hover:bg-amber-100 data-[active=true]:bg-amber-500 data-[active=true]:text-white data-[active=true]:border-amber-500" },
-    { value: "tomorrow", label: "Tomorrow",  icon: <CalendarIcon className="h-3 w-3" />,  className: "text-blue-600 border-blue-300 bg-blue-50 hover:bg-blue-100 data-[active=true]:bg-blue-600 data-[active=true]:text-white data-[active=true]:border-blue-600" },
-    { value: "week",     label: "This Week", icon: <CalendarIcon className="h-3 w-3" />,  className: "text-violet-600 border-violet-300 bg-violet-50 hover:bg-violet-100 data-[active=true]:bg-violet-600 data-[active=true]:text-white data-[active=true]:border-violet-600" },
+    { value: "overdue", label: "Overdue", icon: <AlertTriangle className="h-3 w-3" />, className: "text-red-600 border-red-300 bg-red-50 hover:bg-red-100 data-[active=true]:bg-red-600 data-[active=true]:text-white data-[active=true]:border-red-600" },
+    { value: "today", label: "Today", icon: <Clock className="h-3 w-3" />, className: "text-amber-600 border-amber-300 bg-amber-50 hover:bg-amber-100 data-[active=true]:bg-amber-500 data-[active=true]:text-white data-[active=true]:border-amber-500" },
+    { value: "tomorrow", label: "Tomorrow", icon: <CalendarIcon className="h-3 w-3" />, className: "text-blue-600 border-blue-300 bg-blue-50 hover:bg-blue-100 data-[active=true]:bg-blue-600 data-[active=true]:text-white data-[active=true]:border-blue-600" },
+    { value: "week", label: "This Week", icon: <CalendarIcon className="h-3 w-3" />, className: "text-violet-600 border-violet-300 bg-violet-50 hover:bg-violet-100 data-[active=true]:bg-violet-600 data-[active=true]:text-white data-[active=true]:border-violet-600" },
   ];
 
   const selectedStatuses = status.split(",").filter((v) => v && v !== "ALL");
@@ -258,7 +258,7 @@ function OutfitsPageContent() {
     <div className="space-y-4">
 
       {/* Header + filters — always visible, never re-mounts */}
-      <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
+      <div className="sticky top-0 z-30 -mx-4 border-b bg-background/95 px-4 pb-3 pt-4 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-0 sm:shadow-none sm:backdrop-blur-none">
         <div className="flex items-center justify-between gap-5">
           <div className="shrink-0">
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">Outfits</h1>
@@ -271,8 +271,8 @@ function OutfitsPageContent() {
           />
         </div>
 
-        <div className="mt-3">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-3 -mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
+          <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
             <FilterChip
               active={!deadline && !customDate && !priorityFilter && (!status || status === "all")}
               onClick={() => {

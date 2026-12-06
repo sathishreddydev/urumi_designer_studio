@@ -522,7 +522,7 @@ function OutfitDetailPageContent() {
   const isDelivered = outfit.status === "DELIVERED";
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pt-4">
       {/* Header — single row: back | title+badge | actions+delete */}
       <div className="flex items-center gap-2 border-b pb-4">
         {/* Back button */}

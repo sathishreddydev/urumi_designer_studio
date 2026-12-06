@@ -39,8 +39,11 @@ export function WorkScheduleSettingsPanel() {
   const [holidayDate, setHolidayDate] = useState("");
   const [holidayDateOpen, setHolidayDateOpen] = useState(false);
   const [holidayName, setHolidayName] = useState("");
+  const [isEditingSchedule, setIsEditingSchedule] = useState(false);
+  const [isAddingHoliday, setIsAddingHoliday] = useState(false);
   const {
     data: savedSettings,
+    isLoading: settingsLoading,
     isError: settingsError,
     error: settingsLoadError,
   } = useQuery<WorkScheduleSettings>({
@@ -54,6 +57,7 @@ export function WorkScheduleSettingsPanel() {
   const settings = savedSettings ?? DEFAULT_WORK_SCHEDULE;
   const {
     data: publicHolidays = [],
+    isLoading: holidaysLoading,
     isError: holidaysError,
     error: holidaysLoadError,
   } = useQuery<PublicHoliday[]>({
@@ -108,6 +112,7 @@ export function WorkScheduleSettingsPanel() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["employee-payroll-settings"] });
       queryClient.invalidateQueries({ queryKey: ["payroll"] });
+      setIsEditingSchedule(false);
     },
     onError: (error) => {
       toast({
@@ -131,7 +136,9 @@ export function WorkScheduleSettingsPanel() {
     },
     onSuccess: () => {
       setHolidayDate("");
+      setHolidayDateOpen(false);
       setHolidayName("");
+      setIsAddingHoliday(false);
       queryClient.invalidateQueries({ queryKey: ["employee-public-holidays"] });
       queryClient.invalidateQueries({ queryKey: ["attendance-range"] });
       queryClient.invalidateQueries({ queryKey: ["payroll"] });
@@ -175,136 +182,240 @@ export function WorkScheduleSettingsPanel() {
 
   return (
     <Card className="bg-surface">
-      <CardContent className="space-y-8 p-5 sm:p-6">
+      <CardContent className="space-y-8 p-3">
         <section className="space-y-4">
-          <div>
-            <h2 className="text-base font-semibold">Default shift</h2>
-            <p className="text-sm text-muted">
-              The unpaid break is excluded from daily worked hours.
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-[1fr_1fr_1.2fr]">
-            <TimeField
-              className="w-full"
-              name="work-shift-start"
-              hourCycle={24}
-              granularity="minute"
-              value={parseShiftTime(shiftStart)}
-              onChange={(value) => setShiftStart(formatShiftTime(value))}
-            >
-              <Label>Shift start</Label>
-              <TimeField.Group variant="secondary" fullWidth>
-                <TimeField.Input>
-                  {(segment) => <TimeField.Segment segment={segment} />}
-                </TimeField.Input>
-              </TimeField.Group>
-              <Description className="text-xs text-muted">Enter the shift start time</Description>
-            </TimeField>
-            <TimeField
-              className="w-full"
-              name="work-shift-end"
-              hourCycle={24}
-              granularity="minute"
-              value={parseShiftTime(shiftEnd)}
-              onChange={(value) => setShiftEnd(formatShiftTime(value))}
-            >
-              <Label>Shift end</Label>
-              <TimeField.Group variant="secondary" fullWidth>
-                <TimeField.Input>
-                  {(segment) => <TimeField.Segment segment={segment} />}
-                </TimeField.Input>
-              </TimeField.Group>
-              <Description className="text-xs text-muted">Enter the shift end time</Description>
-            </TimeField>
-            <div className="space-y-1.5">
-              <Label className="text-xs" htmlFor="work-break">Unpaid break</Label>
-              <SelectField
-                variant="secondary"
-                value={String(breakMinutes)}
-                onChange={(value) => setBreakMinutes(Number(value))}
-                triggerId="work-break"
-                options={[
-                  { id: "30", textValue: "30 minutes", content: "30 minutes" },
-                  { id: "60", textValue: "1 hour", content: "1 hour" },
-                ]}
-              />
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold">Default shift</h2>
+              <p className="text-sm text-muted">
+                The unpaid break is excluded from daily worked hours.
+              </p>
             </div>
+            {!isEditingSchedule && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                disabled={settingsLoading}
+                onClick={() => setIsEditingSchedule(true)}
+              >
+                <span className="sm:hidden">Edit</span>
+                <span className="hidden sm:inline">Edit schedule</span>
+              </Button>
+            )}
           </div>
-          <div className="flex justify-end border-b pb-5">
-            <Button
-              size="sm"
-              className="h-10 rounded-xl px-4"
-              disabled={saveMutation.isPending || getRegularShiftHours({ shiftStart, shiftEnd, breakMinutes }) <= 0}
-              onClick={() => saveMutation.mutate()}
+          {isEditingSchedule ? (
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <TimeField
+                  className="w-full"
+                  name="work-shift-start"
+                  hourCycle={24}
+                  granularity="minute"
+                  value={parseShiftTime(shiftStart)}
+                  onChange={(value) => setShiftStart(formatShiftTime(value))}
+                >
+                  <Label>Shift start</Label>
+                  <TimeField.Group variant="secondary" fullWidth>
+                    <TimeField.Input>
+                      {(segment) => <TimeField.Segment segment={segment} />}
+                    </TimeField.Input>
+                  </TimeField.Group>
+                  <Description className="text-xs text-muted">Enter the shift start time</Description>
+                </TimeField>
+                <TimeField
+                  className="w-full "
+                  name="work-shift-end"
+                  hourCycle={24}
+                  granularity="minute"
+                  value={parseShiftTime(shiftEnd)}
+                  onChange={(value) => setShiftEnd(formatShiftTime(value))}
+                >
+                  <Label>Shift end</Label>
+                  <TimeField.Group variant="secondary" fullWidth>
+                    <TimeField.Input>
+                      {(segment) => <TimeField.Segment segment={segment} />}
+                    </TimeField.Input>
+                  </TimeField.Group>
+                  <Description className="text-xs text-muted">Enter the shift end time</Description>
+                </TimeField>
+                <div className="w-full space-y-1.5">
+                  <Label className="text-sm" htmlFor="work-break">Unpaid break</Label>
+                  <SelectField
+                    className="mt-1"
+                    variant="secondary"
+                    value={String(breakMinutes)}
+                    onChange={(value) => setBreakMinutes(Number(value))}
+                    triggerId="work-break"
+                    options={[
+                      { id: "30", textValue: "30 minutes", content: "30 minutes" },
+                      { id: "60", textValue: "1 hour", content: "1 hour" },
+                    ]}
+                  />
+                </div>
+             
+              </div>
+                 <div className="flex justify-end gap-2">
+                  <Button
+                    size="sm"
+                    disabled={settingsLoading || saveMutation.isPending || getRegularShiftHours({ shiftStart, shiftEnd, breakMinutes }) <= 0}
+                    onClick={() => saveMutation.mutate()}
+                  >
+                    {saveMutation.isPending ? "Saving…" : "Save schedule"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={settingsLoading || saveMutation.isPending}
+                    onClick={() => {
+                      setShiftStart(settings.shiftStart);
+                      setShiftEnd(settings.shiftEnd);
+                      setBreakMinutes(settings.breakMinutes);
+                      setIsEditingSchedule(false);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
+            </div>
+          ) : settingsLoading ? (
+            <div
+              role="status"
+              aria-label="Loading work schedule"
+              className="grid gap-4 sm:grid-cols-3"
             >
-              {saveMutation.isPending ? "Saving…" : "Save schedule"}
-            </Button>
-          </div>
+              {[0, 1, 2].map((item) => (
+                <div key={item} className="space-y-2 animate-pulse">
+                  <div className="h-3 w-20 rounded bg-surface-secondary" />
+                  <div className="h-5 w-24 rounded bg-surface-secondary" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <dl className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <dt className="text-xs text-muted">Shift start</dt>
+                <dd className="font-medium">{settings.shiftStart}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Shift end</dt>
+                <dd className="font-medium">{settings.shiftEnd}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted">Unpaid break</dt>
+                <dd className="font-medium">
+                  {settings.breakMinutes === 60 ? "1 hour" : `${settings.breakMinutes} minutes`}
+                </dd>
+              </div>
+            </dl>
+          )}
         </section>
 
         <section className="space-y-4">
-          <div>
-            <h2 className="text-base font-semibold">Public holidays</h2>
-            <p className="text-sm text-muted">
-              Employees receive normal scheduled-day pay. Public holidays on Sundays are unpaid.
-            </p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
-            <div className="space-y-1.5">
-              <Label className="text-xs" htmlFor="public-holiday-date">Date</Label>
-              <Popover open={holidayDateOpen} onOpenChange={setHolidayDateOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    id="public-holiday-date"
-                    type="button"
-                    variant="outline"
-                    aria-label="Choose public holiday date"
-                    className="w-full flex justify-start gap-2 text-left font-normal"
-                  >
-                    <CalendarDays className="size-4 text-muted" />
-                    {selectedHolidayDate
-                      ? selectedHolidayDate.toLocaleDateString()
-                      : "Choose a date"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent align="start" className="w-auto border border-border bg-background p-2 shadow-lg">
-                  <Calendar
-                    mode="single"
-                    selected={selectedHolidayDate}
-                    defaultMonth={selectedHolidayDate}
-                    onSelect={(date) => {
-                      if (!date) return;
-                      setHolidayDate(
-                        `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
-                      );
-                      setHolidayDateOpen(false);
-                    }}
-                  />
-                </PopoverContent>
-              </Popover>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold">Public holidays</h2>
+              <p className="text-sm text-muted">
+                Employees receive normal scheduled-day pay. Public holidays on Sundays are unpaid.
+              </p>
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs" htmlFor="public-holiday-name">Holiday name</Label>
-              <Input
-                variant="secondary"
-                id="public-holiday-name"
-                value={holidayName}
-                maxLength={100}
-                onChange={(event) => setHolidayName(event.target.value)}
-                placeholder="e.g. Diwali"
-              />
-            </div>
-            <div className="flex justify-end">
+            {!isAddingHoliday && (
               <Button
                 size="sm"
-                className="h-11 rounded-xl px-4"
-                disabled={!holidayDate || !holidayName.trim() || saveHolidayMutation.isPending}
-                onClick={() => saveHolidayMutation.mutate()}
+                variant="outline"
+                className="shrink-0"
+                disabled={holidaysLoading}
+                onClick={() => setIsAddingHoliday(true)}
               >
-                {saveHolidayMutation.isPending ? "Saving…" : "Add holiday"}
-              </Button></div>
+                <span className="sm:hidden">Add</span>
+                <span className="hidden sm:inline">Add holiday</span>
+              </Button>
+            )}
           </div>
-          {publicHolidays.length > 0 && (
+          {isAddingHoliday && (
+            <div className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+              <div className="space-y-1.5">
+                <Label className="text-xs" htmlFor="public-holiday-name">
+                  Holiday name <span aria-hidden="true">*</span>
+                </Label>
+                <Input
+                  variant="secondary"
+                  id="public-holiday-name"
+                  value={holidayName}
+                  maxLength={25}
+                  required
+                  onChange={(event) => setHolidayName(event.target.value)}
+                  placeholder="e.g. Diwali"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs" htmlFor="public-holiday-date">Date</Label>
+                <Popover open={holidayDateOpen} onOpenChange={setHolidayDateOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      id="public-holiday-date"
+                      type="button"
+                      variant="outline"
+                      aria-label="Choose public holiday date"
+                      className="w-full flex justify-start gap-2 text-left font-normal"
+                    >
+                      <CalendarDays className="size-4 text-muted" />
+                      {selectedHolidayDate
+                        ? selectedHolidayDate.toLocaleDateString()
+                        : "Choose a date"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-auto border border-border bg-background p-2 shadow-lg">
+                    <Calendar
+                      mode="single"
+                      selected={selectedHolidayDate}
+                      defaultMonth={selectedHolidayDate}
+                      onSelect={(date) => {
+                        if (!date) return;
+                        setHolidayDate(
+                          `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+                        );
+                        setHolidayDateOpen(false);
+                      }}
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  size="sm"
+                  disabled={holidaysLoading || !holidayDate || !holidayName.trim() || saveHolidayMutation.isPending}
+                  onClick={() => saveHolidayMutation.mutate()}
+                >
+                  {saveHolidayMutation.isPending ? "Adding…" : "Add holiday"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={holidaysLoading || saveHolidayMutation.isPending}
+                  onClick={() => {
+                    setHolidayDate("");
+                    setHolidayDateOpen(false);
+                    setHolidayName("");
+                    setIsAddingHoliday(false);
+                  }}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
+          {holidaysLoading ? (
+            <ul
+              role="status"
+              aria-label="Loading public holidays"
+              className="space-y-2"
+            >
+              {[0, 1, 2].map((item) => (
+                <li key={item} className="h-10 animate-pulse rounded-lg bg-surface-secondary" />
+              ))}
+            </ul>
+          ) : publicHolidays.length > 0 && (
             <ul className="max-h-48 divide-y overflow-y-auto rounded-xl border border-border">
               {publicHolidays.map((holiday) => {
                 const sunday = new Date(`${holiday.date}T00:00:00.000Z`).getUTCDay() === 0;
@@ -317,10 +428,13 @@ export function WorkScheduleSettingsPanel() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      disabled={deleteHolidayMutation.isPending}
+                      disabled={holidaysLoading || deleteHolidayMutation.isPending}
+                      aria-busy={deleteHolidayMutation.isPending && deleteHolidayMutation.variables === holiday.date}
                       onClick={() => deleteHolidayMutation.mutate(holiday.date)}
                     >
-                      Remove
+                      {deleteHolidayMutation.isPending && deleteHolidayMutation.variables === holiday.date
+                        ? "Removing…"
+                        : "Remove"}
                     </Button>
                   </li>
                 );

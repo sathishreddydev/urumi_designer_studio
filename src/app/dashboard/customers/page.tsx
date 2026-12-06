@@ -57,7 +57,7 @@ function CustomersPageContent() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pt-4">
       <div className="flex items-center justify-between gap-5">
         {/* Customer Title */}
         <div className="shrink-0">

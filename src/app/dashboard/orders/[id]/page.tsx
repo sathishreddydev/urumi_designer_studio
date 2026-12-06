@@ -518,7 +518,7 @@ function OrderDetailPageContent() {
     : null;
 
   return (
-    <div className="font-sans space-y-6 max-w-7xl mx-auto pb-10">
+    <div className="font-sans space-y-6 max-w-7xl mx-auto pb-10 pt-4">
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
         <div className="flex items-center gap-3">
