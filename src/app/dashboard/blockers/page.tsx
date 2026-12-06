@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { Card, CardContent } from "@/components/ui/card";
@@ -56,16 +57,18 @@ export default function BlockersPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />
-        <div className="h-24 animate-pulse rounded bg-surface-secondary" />
-        <div className="h-24 animate-pulse rounded bg-surface-secondary" />
+        <DashboardHeader>
+          <div className="h-8 w-48 skeleton-shimmer rounded bg-surface-secondary" />
+        </DashboardHeader>
+        <div className="h-24 skeleton-shimmer rounded bg-surface-secondary" />
+        <div className="h-24 skeleton-shimmer rounded bg-surface-secondary" />
       </div>
     );
   }
 
   return (
     <div className="space-y-4">
-      <div>
+      <DashboardHeader>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
           <span>Blockers</span>
@@ -73,7 +76,7 @@ export default function BlockersPage() {
         <p className="text-xs text-muted">
           {blockers?.length || 0} active dependency blocker{blockers?.length !== 1 ? "s" : ""} across all outfits
         </p>
-      </div>
+      </DashboardHeader>
 
       {(!blockers || blockers.length === 0) ? (
         <Card>

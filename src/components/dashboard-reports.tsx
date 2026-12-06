@@ -55,7 +55,7 @@ export function DashboardReports() {
     return (
       <div className="grid gap-3 grid-cols-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />
+          <div key={i} className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />
         ))}
       </div>
     );

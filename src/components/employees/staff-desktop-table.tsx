@@ -106,7 +106,7 @@ export function StaffDesktopTable({
       return (
         <div className="flex flex-col divide-y divide-border">
           {Array.from({ length: 8 }).map((_, index) => (
-            <div key={index} className="flex animate-pulse items-center gap-4 px-4 py-3">
+            <div key={index} className="flex skeleton-shimmer items-center gap-4 px-4 py-3">
               <div className="h-3 w-32 rounded bg-surface-secondary" />
               <div className="h-3 w-20 rounded bg-surface-secondary" />
               <div className="h-3 w-24 rounded bg-surface-secondary" />

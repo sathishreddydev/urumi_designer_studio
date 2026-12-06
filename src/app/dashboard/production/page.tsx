@@ -1,5 +1,8 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
+
 import { Suspense } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useMemo, useCallback } from "react";
@@ -35,7 +38,7 @@ const PRODUCTION_STATUS_GROUPS: { label: string; statuses: readonly ProductionSt
 
 export default function ProductionPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <ProductionPageContent />
     </Suspense>
   );
@@ -218,7 +221,7 @@ function ProductionPageContent() {
     <div className="space-y-4">
 
       {/* Header + filters — always visible */}
-      <div className="sticky top-0 z-30 -mt-4 -mx-4 border-b bg-gradient-to-b from-white to-purple-100 px-4 py-4 shadow-sm backdrop-blur dark:from-purple-950 dark:to-black sm:-mx-4 sm:border-0 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8">
+      <DashboardHeader>
         <div className="flex items-center justify-between gap-5">
           <div className="shrink-0">
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">
@@ -277,7 +280,7 @@ function ProductionPageContent() {
             )}
           </div>
         </div>
-      </div>
+      </DashboardHeader>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {PRODUCTION_STATUS_GROUPS.map((group, index) => {

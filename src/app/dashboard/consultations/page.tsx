@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
 import { Suspense } from "react";
 import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -203,7 +205,7 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function ConsultationsPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <ConsultationsPageContent />
     </Suspense>
   );
@@ -289,7 +291,7 @@ function ConsultationsPageContent() {
   // ── List view ─────────────────────────────────────────────────────────
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-5">
+      <DashboardHeader className="flex items-center justify-between gap-5">
         <div className="shrink-0">
           <h1 className="text-xl font-bold leading-tight sm:text-2xl">Consultations</h1>
         </div>
@@ -304,7 +306,7 @@ function ConsultationsPageContent() {
             <span className="hidden sm:inline">New Consultation</span>
           </Button>
         </div>
-      </div>
+      </DashboardHeader>
 
       <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:overflow-visible sm:px-0">
         <div className="flex w-max min-w-full flex-nowrap items-center gap-2 sm:w-full sm:min-w-0 sm:flex-wrap">
@@ -334,7 +336,7 @@ function ConsultationsPageContent() {
       {/* List */}
       {isLoading ? (
         <div className="space-y-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-28 animate-pulse rounded-lg bg-surface-secondary" />)}
+          {[1, 2, 3].map((i) => <div key={i} className="h-28 skeleton-shimmer rounded-lg bg-surface-secondary" />)}
         </div>
       ) : consultationList.length === 0 ? (
         <Card>

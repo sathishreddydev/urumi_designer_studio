@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -214,12 +215,12 @@ export default function AppointmentsPage() {
 
   return (
     <div className="min-w-0 space-y-4">
-      <div>
+      <DashboardHeader>
         <h1 className="text-xl font-bold sm:text-2xl">Appointments</h1>
         <p className="text-xs text-muted">
           Schedule trials and deliveries · {trialsCount + deliveriesCount} pending
         </p>
-      </div>
+      </DashboardHeader>
 
       <Tabs
         ariaLabel="Appointments"
@@ -239,7 +240,7 @@ export default function AppointmentsPage() {
             ),
             content: trialsLoading ? (
               <div className="space-y-2">
-                {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />)}
+                {[1, 2, 3].map((i) => <div key={i} className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />)}
               </div>
             ) : trialsCount === 0 ? (
               <Card>
@@ -279,7 +280,7 @@ export default function AppointmentsPage() {
             ),
             content: deliveriesLoading ? (
               <div className="space-y-2">
-                {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />)}
+                {[1, 2, 3].map((i) => <div key={i} className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />)}
               </div>
             ) : deliveriesCount === 0 ? (
               <Card>

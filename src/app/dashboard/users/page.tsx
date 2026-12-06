@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
 import * as React from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -57,7 +58,7 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <DashboardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">Users</h1>
           <p className="text-xs text-muted">Manage team members and roles</p>
@@ -67,12 +68,12 @@ export default function UsersPage() {
             <Plus className="h-4 w-4" /> Add User
           </Button>
         </Link>
-      </div>
+      </DashboardHeader>
 
       {isLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse"><CardContent className="h-16 pt-6" /></Card>
+            <Card key={i} className="skeleton-shimmer"><CardContent className="h-16 pt-6" /></Card>
           ))}
         </div>
       ) : (

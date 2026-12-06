@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -50,13 +52,7 @@ export default function EmployeesPage() {
 
   // Show access denied for store managers
   if (authLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="text-center">
-          <div className="animate-pulse text-muted">Loading...</div>
-        </div>
-      </div>
-    );
+    return <DashboardLoading />;
   }
 
   if (authError || !authData) {
@@ -109,8 +105,8 @@ export default function EmployeesPage() {
   ];
 
   return (
-    <div className="flex h-[calc(100dvh-6rem)] min-h-0 min-w-0 flex-col gap-4 overflow-hidden sm:h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-4rem)] xl:h-[calc(100dvh-5rem)]">
-      <div className="flex shrink-0 min-w-0 items-center justify-between gap-2">
+    <div className="flex h-[calc(100dvh-6rem)] min-h-0 min-w-0 flex-col gap-4 sm:h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-4rem)] xl:h-[calc(100dvh-5rem)]">
+      <DashboardHeader className="flex shrink-0 min-w-0 items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="text-xl font-bold sm:text-2xl">Employees</h1>
           <p className="text-xs text-muted">Staff · Attendance · Payroll · Advances</p>
@@ -126,7 +122,7 @@ export default function EmployeesPage() {
             <span className="hidden sm:inline">Add Employee</span>
           </Button>
         </Link>
-      </div>
+      </DashboardHeader>
 
       <Tabs
         ariaLabel="Employee management"

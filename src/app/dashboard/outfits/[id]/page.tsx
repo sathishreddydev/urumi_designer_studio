@@ -1,5 +1,8 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
+
 import { Suspense } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -88,7 +91,7 @@ const DEPENDENCY_TYPES = [
 
 export default function OutfitDetailPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <OutfitDetailPageContent />
     </Suspense>
   );
@@ -482,10 +485,12 @@ function OutfitDetailPageContent() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-64 animate-pulse rounded bg-surface-secondary" />
+        <DashboardHeader>
+          <div className="h-8 w-64 skeleton-shimmer rounded bg-surface-secondary" />
+        </DashboardHeader>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="h-96 animate-pulse rounded bg-surface-secondary lg:col-span-7" />
-          <div className="h-96 animate-pulse rounded bg-surface-secondary lg:col-span-5" />
+          <div className="h-96 skeleton-shimmer rounded bg-surface-secondary lg:col-span-7" />
+          <div className="h-96 skeleton-shimmer rounded bg-surface-secondary lg:col-span-5" />
         </div>
       </div>
     );
@@ -524,7 +529,7 @@ function OutfitDetailPageContent() {
   return (
     <div className="space-y-4">
       {/* Header — single row: back | title+badge | actions+delete */}
-      <div className="flex items-center gap-2 border-b pb-4">
+      <DashboardHeader className="flex items-center gap-2">
         {/* Back button */}
         <Link href={backHref} className="shrink-0">
           <Button variant="ghost" size="icon" className="h-8 w-8" title={`Back to ${backLabel}`}>
@@ -575,7 +580,7 @@ function OutfitDetailPageContent() {
             </Button>
           )}
         </div>
-      </div>
+      </DashboardHeader>
 
       {/* Completion photo warning — shown when ready for delivery but no photos uploaded */}
       {outfit.status === "READY_FOR_DELIVERY" && completionRefs.length === 0 && (

@@ -109,7 +109,7 @@ export function StaffTab() {
       {isLoading ? (
         <div className="space-y-3 md:hidden">
           {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse"><CardContent className="h-20 pt-6" /></Card>
+            <Card key={i} className="skeleton-shimmer"><CardContent className="h-20 pt-6" /></Card>
           ))}
         </div>
       ) : isError ? (

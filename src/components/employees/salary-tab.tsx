@@ -205,7 +205,7 @@ export function SalaryTab() {
             {isLoading ? (
                 <div className="space-y-3">
                     {[1, 2, 3].map((i) => (
-                        <Card key={i} className="animate-pulse"><CardContent className="h-20 pt-4" /></Card>
+                        <Card key={i} className="skeleton-shimmer"><CardContent className="h-20 pt-4" /></Card>
                     ))}
                 </div>
             ) : payrollError ? (

@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
 import { Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -12,7 +14,7 @@ import { CustomerForm } from "@/components/customers/customer-form";
 
 export default function NewCustomerPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <NewCustomerPageContent />
     </Suspense>
   );
@@ -49,14 +51,14 @@ function NewCustomerPageContent() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
+      <DashboardHeader className="flex items-center gap-3">
         <Link href={fromConsultation ? "/dashboard/consultations?newConsultation=1" : "/dashboard/customers"}>
           <Button variant="ghost" size="icon">
             <ArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
         <h1 className="text-2xl font-bold">New Customer</h1>
-      </div>
+      </DashboardHeader>
 
       <CustomerForm
         onSubmit={(data) => createMutation.mutate(data)}

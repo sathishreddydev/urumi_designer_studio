@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { DateRange } from "@/components/ui/calendar";
@@ -47,19 +48,19 @@ export default function DashboardPage() {
   if (isLoading || !stats) {
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <DashboardHeader className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />
-            <div className="h-4 w-32 mt-2 animate-pulse rounded bg-surface-secondary" />
+            <div className="h-8 w-48 skeleton-shimmer rounded bg-surface-secondary" />
+            <div className="h-4 w-32 mt-2 skeleton-shimmer rounded bg-surface-secondary" />
           </div>
           <DashboardDateRangePicker range={dateRange} onChange={setDateRange} />
-        </div>
+        </DashboardHeader>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <Card key={i}>
               <CardContent className="p-4">
-                <div className="h-4 w-20 animate-pulse rounded bg-surface-secondary mb-2" />
-                <div className="h-6 w-12 animate-pulse rounded bg-surface-secondary" />
+                <div className="h-4 w-20 skeleton-shimmer rounded bg-surface-secondary mb-2" />
+                <div className="h-6 w-12 skeleton-shimmer rounded bg-surface-secondary" />
               </CardContent>
             </Card>
           ))}
@@ -71,7 +72,7 @@ export default function DashboardPage() {
   if (stats.role === "ADMIN" || stats.role === "STORE_MANAGER" || stats.role === "RECEPTION") {
     return (
       <div className="space-y-6">
-        <DashboardHeader title="Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
+        <DashboardOverviewHeader title="Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
 
         <div>
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
@@ -105,7 +106,7 @@ export default function DashboardPage() {
 
     return (
       <div className="space-y-6">
-        <DashboardHeader title="Designer Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
+        <DashboardOverviewHeader title="Designer Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
 
         {/* Needs attention */}
         {actionRequired > 0 && (
@@ -166,7 +167,7 @@ export default function DashboardPage() {
 
     return (
       <div className="space-y-6">
-        <DashboardHeader title="Production Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
+        <DashboardOverviewHeader title="Production Dashboard" name={stats.name} range={dateRange} onRangeChange={setDateRange} />
 
         {/* Summary row */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -239,7 +240,7 @@ export default function DashboardPage() {
   return null;
 }
 
-function DashboardHeader({
+function DashboardOverviewHeader({
   title,
   name,
   range,
@@ -251,13 +252,13 @@ function DashboardHeader({
   onRangeChange: (range: DateRange) => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
+    <DashboardHeader className="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 className="text-2xl font-bold">{title}</h1>
         <p className="text-xs text-muted">Welcome back, {name}</p>
       </div>
       <DashboardDateRangePicker range={range} onChange={onRangeChange} />
-    </div>
+    </DashboardHeader>
   );
 }
 

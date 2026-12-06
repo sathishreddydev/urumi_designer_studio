@@ -28,7 +28,7 @@ function SkeletonRows() {
   return (
     <div className="flex flex-col divide-y divide-border">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 px-4 py-3 animate-pulse">
+        <div key={i} className="flex items-center gap-4 px-4 py-3 skeleton-shimmer">
           <div className="h-3 w-20 rounded bg-surface-secondary" />
           <div className="h-3 w-28 rounded bg-surface-secondary" />
           <div className="h-5 w-24 rounded-full bg-surface-secondary" />

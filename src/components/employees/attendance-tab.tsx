@@ -590,8 +590,19 @@ export function AttendanceTab({ isAdmin = false }: { isAdmin?: boolean }) {
         renderEmptyState={() => {
           if (isLoading) {
             return (
-              <div className="py-10 text-center text-muted text-sm animate-pulse">
-                Loading attendance…
+              <div
+                className="space-y-2 py-4"
+                role="status"
+                aria-label="Loading attendance"
+              >
+                <span className="sr-only">Loading attendance…</span>
+                {[1, 2, 3, 4].map((row) => (
+                  <div
+                    key={row}
+                    aria-hidden="true"
+                    className="h-10 skeleton-shimmer rounded-lg bg-surface-secondary"
+                  />
+                ))}
               </div>
             );
           }

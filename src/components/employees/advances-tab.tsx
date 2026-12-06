@@ -122,7 +122,7 @@ export function AdvancesTab() {
       {employeesLoading || advancesLoading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <Card key={i} className="animate-pulse">
+            <Card key={i} className="skeleton-shimmer">
               <CardContent className="h-24 pt-4" />
             </Card>
           ))}

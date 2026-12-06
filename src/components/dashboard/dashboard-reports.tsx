@@ -56,14 +56,14 @@ export function DashboardReports({ range }: { range: DateRange }) {
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <div className="h-4 w-32 animate-pulse rounded bg-surface-secondary" />
+          <div className="h-4 w-32 skeleton-shimmer rounded bg-surface-secondary" />
         </div>
 
-        <div className="h-28 animate-pulse rounded-xl bg-surface-secondary sm:h-24" />
+        <div className="h-28 skeleton-shimmer rounded-xl bg-surface-secondary sm:h-24" />
 
         <div className="space-y-3">
-          <div className="h-4 w-36 animate-pulse rounded bg-surface-secondary" />
-          <div className="h-24 animate-pulse rounded-xl bg-surface-secondary" />
+          <div className="h-4 w-36 skeleton-shimmer rounded bg-surface-secondary" />
+          <div className="h-24 skeleton-shimmer rounded-xl bg-surface-secondary" />
         </div>
       </div>
     );

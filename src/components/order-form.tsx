@@ -1,5 +1,8 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -731,19 +734,11 @@ export default function OrderForm({
 
   // ── Loading state (edit only) ────────────────────────────────────────────────
   if (isEditMode && isOrderPending) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-muted" />
-      </div>
-    );
+    return <DashboardLoading />;
   }
 
   if (!isConsultationMode && consultationId && isConsultationPending) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-muted" />
-      </div>
-    );
+    return <DashboardLoading />;
   }
 
   if (!isConsultationMode && consultationId && consultationError) {
@@ -756,9 +751,9 @@ export default function OrderForm({
 
   // ── Render ───────────────────────────────────────────────────────────────────
   return (
-    <div className="space-y-6 pb-12 pt-4">
+    <div className="space-y-6 pb-12">
       {/* Top Header */}
-      <div className="flex items-center justify-between border-b pb-4 gap-3">
+      <DashboardHeader className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           {onCancel ? (
             <Button variant="outline" size="icon" className="h-8 w-8 shrink-0" onClick={onCancel}>
@@ -815,7 +810,7 @@ export default function OrderForm({
             )}
           </Button>
         </div>
-      </div>
+      </DashboardHeader>
 
       {/* Main Grid Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

@@ -27,7 +27,7 @@ interface OrderMobileListProps {
 
 function OrderCardSkeleton() {
   return (
-    <div className="rounded-xl border bg-surface p-4 space-y-2 animate-pulse">
+    <div className="rounded-xl border bg-surface p-4 space-y-2 skeleton-shimmer">
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1.5 flex-1">
           <div className="h-3.5 w-24 rounded bg-surface-secondary" />

@@ -1,5 +1,8 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
+
 
 import { Suspense } from "react";
 import { useState, useMemo, useCallback } from "react";
@@ -45,7 +48,7 @@ const ALL_TABS = [
 type TabKey = (typeof ALL_TABS)[number]["key"];
 export default function StitchingMaggamPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <StitchingMaggamPageContent />
     </Suspense>
   );
@@ -206,11 +209,16 @@ function StitchingMaggamPageContent() {
   if (isLoading) {
     return (
       <div className="min-w-0 space-y-4">
-        <div className="h-8 w-64 animate-pulse rounded bg-surface-secondary" />
+        <DashboardHeader>
+          <div className="space-y-2">
+            <div className="h-7 w-64 skeleton-shimmer rounded bg-surface-secondary sm:h-8" />
+            <div className="h-3.5 w-72 skeleton-shimmer rounded bg-surface-secondary" />
+          </div>
+        </DashboardHeader>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-20 animate-pulse rounded-lg bg-surface-secondary" />)}
+          {[1, 2, 3].map((i) => <div key={i} className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />)}
         </div>
-        <div className="h-40 animate-pulse rounded bg-surface-secondary" />
+        <div className="h-40 skeleton-shimmer rounded bg-surface-secondary" />
       </div>
     );
   }
@@ -218,12 +226,12 @@ function StitchingMaggamPageContent() {
   return (
     <div className="min-w-0 space-y-5">
       {/* Page Header */}
-      <div>
+      <DashboardHeader>
         <h1 className="text-xl font-bold sm:text-2xl">Stitching &amp; Maggam</h1>
         <p className="text-xs text-muted">
           Track production from pattern drafting through stitching
         </p>
-      </div>
+      </DashboardHeader>
 
       {/* Summary Cards */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">

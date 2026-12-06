@@ -1,5 +1,8 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
+
 import { Suspense } from "react";
 import { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -188,7 +191,7 @@ function formatOrderDate(date: Date | string | null) {
 
 export default function OrderDetailPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <OrderDetailPageContent />
     </Suspense>
   );
@@ -491,8 +494,10 @@ function OrderDetailPageContent() {
 
   if (isOrderPending) {
     return (
-      <div className="space-y-4 max-w-7xl mx-auto animate-pulse">
-        <div className="h-10 bg-surface-secondary rounded-lg w-1/3" />
+      <div className="space-y-4 max-w-7xl mx-auto skeleton-shimmer">
+        <DashboardHeader>
+          <div className="h-10 bg-surface-secondary rounded-lg w-1/3" />
+        </DashboardHeader>
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="h-64 bg-surface-secondary rounded-lg lg:col-span-2" />
           <div className="h-64 bg-surface-secondary rounded-lg" />
@@ -520,7 +525,7 @@ function OrderDetailPageContent() {
   return (
     <div className="font-sans space-y-6 max-w-7xl mx-auto pb-10">
       {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
+      <DashboardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <Link
             href={
@@ -595,7 +600,7 @@ function OrderDetailPageContent() {
             )}
           </div>
         )}
-      </div>
+      </DashboardHeader>
 
       <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
         <AlertDialogContent>

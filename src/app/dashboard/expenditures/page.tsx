@@ -1,5 +1,8 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
+
 import { Suspense } from "react";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -196,7 +199,7 @@ type ExpenditureMonthStatsResponse = {
 
 export default function ExpendituresPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <ExpendituresPageContent />
     </Suspense>
   );
@@ -221,11 +224,7 @@ function ExpendituresPageContent() {
   }, [authData, authLoading, router]);
 
   if (authLoading) {
-    return (
-      <div className="flex h-96 items-center justify-center">
-        <div className="animate-pulse text-muted text-sm">Loading…</div>
-      </div>
-    );
+    return <DashboardLoading />;
   }
 
   if (authData?.role !== "ADMIN" && authData?.role !== "STORE_MANAGER") {
@@ -606,23 +605,21 @@ function ExpendituresContent() {
     <div className="min-w-0 space-y-4">
 
       {/* ── Page header ── */}
-      <div className="sticky top-0 z-30 -mt-4 -mx-4 border-b bg-gradient-to-b from-white to-purple-100 px-4 py-4 shadow-sm backdrop-blur dark:from-purple-950 dark:to-black sm:-mx-4 sm:border-0 sm:px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-xl font-bold leading-tight sm:text-2xl">Expenditures</h1>
-            <p className="text-xs text-muted">Track store expenses — rent, materials &amp; more</p>
-          </div>
-          <Button
-            size="sm"
-            className="shrink-0"
-            onClick={() => { cancelForm(); setShowForm(true); }}
-          >
-            <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Add Expenditure</span>
-            <span className="sm:hidden">Add</span>
-          </Button>
+      <DashboardHeader className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold leading-tight sm:text-2xl">Expenditures</h1>
+          <p className="text-xs text-muted">Track store expenses — rent, materials &amp; more</p>
         </div>
-      </div>
+        <Button
+          size="sm"
+          className="shrink-0"
+          onClick={() => { cancelForm(); setShowForm(true); }}
+        >
+          <Plus className="h-4 w-4" />
+          <span className="hidden sm:inline">Add Expenditure</span>
+          <span className="sm:hidden">Add</span>
+        </Button>
+      </DashboardHeader>
 
       {/* ── Add / Edit dialog ── */}
       <Dialog
@@ -873,7 +870,7 @@ function ExpendituresContent() {
       ) : isMonthStatsLoading ? (
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[1,2,3,4].map((i) => (
-            <div key={i} className="h-20 animate-pulse rounded-xl border bg-surface" />
+            <div key={i} className="h-20 skeleton-shimmer rounded-xl border bg-surface" />
           ))}
         </div>
       ) : (
@@ -974,7 +971,7 @@ function ExpendituresContent() {
       ) : isLoading ? (
         <div className="space-y-2">
           {[1,2,3,4,5].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-xl bg-surface-secondary" />
+            <div key={i} className="h-16 skeleton-shimmer rounded-xl bg-surface-secondary" />
           ))}
         </div>
       ) : filteredExpenditures.length === 0 ? (

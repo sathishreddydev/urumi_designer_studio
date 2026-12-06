@@ -1,5 +1,6 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -348,15 +349,17 @@ export default function CustomerDetailPage({
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-10 w-32 animate-pulse rounded bg-surface-secondary" />
+        <DashboardHeader>
+          <div className="h-10 w-32 skeleton-shimmer rounded bg-surface-secondary" />
+        </DashboardHeader>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-7 space-y-4">
-            <div className="h-20 animate-pulse rounded-lg bg-surface-secondary" />
-            <div className="h-40 animate-pulse rounded-lg bg-surface-secondary" />
+            <div className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />
+            <div className="h-40 skeleton-shimmer rounded-lg bg-surface-secondary" />
           </div>
           <div className="lg:col-span-5 space-y-4">
-            <div className="h-60 animate-pulse rounded-lg bg-surface-secondary" />
-            <div className="h-40 animate-pulse rounded-lg bg-surface-secondary" />
+            <div className="h-60 skeleton-shimmer rounded-lg bg-surface-secondary" />
+            <div className="h-40 skeleton-shimmer rounded-lg bg-surface-secondary" />
           </div>
         </div>
       </div>
@@ -425,13 +428,13 @@ export default function CustomerDetailPage({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <DashboardHeader className="flex items-center justify-between">
         <Link href="/dashboard/customers">
           <Button variant="ghost" size="sm" className="gap-1 -ml-2">
             <ArrowLeft className="h-4 w-4" /> Customers
           </Button>
         </Link>
-      </div>
+      </DashboardHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* ========================================================= */}

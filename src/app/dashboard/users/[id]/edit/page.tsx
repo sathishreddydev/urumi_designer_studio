@@ -1,5 +1,8 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
+
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
@@ -28,7 +31,7 @@ export default function EditUserPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data: users } = useQuery({
+  const { data: users, isLoading, isError } = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
       const res = await fetch("/api/users");
@@ -39,8 +42,23 @@ export default function EditUserPage() {
 
   const user = users?.find((u: any) => u.id === params.id);
 
-  if (!user) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
+  if (isLoading) {
+    return <DashboardLoading />;
+  }
+
+  if (isError || !user) {
+    return (
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <p className="text-sm text-muted">
+            {isError ? "Could not load this user." : "User not found."}
+          </p>
+          <Link href="/dashboard/users">
+            <Button variant="outline">Back to users</Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
   }
 
   // Only rendered once user is available — form is initialised with real values
@@ -95,12 +113,12 @@ function EditUserForm({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
+      <DashboardHeader className="flex items-center gap-3">
         <Link href="/dashboard/users">
           <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
         </Link>
         <h1 className="text-2xl font-bold">Edit User</h1>
-      </div>
+      </DashboardHeader>
 
       <Card>
         <CardHeader>

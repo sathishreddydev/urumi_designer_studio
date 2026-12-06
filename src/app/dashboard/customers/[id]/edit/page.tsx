@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -14,7 +16,7 @@ export default function EditCustomerPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { data: customer } = useQuery({
+  const { data: customer, isLoading, isError } = useQuery({
     queryKey: ["customer", params.id],
     queryFn: async () => {
       const res = await fetch(`/api/customers/${params.id}`);
@@ -47,8 +49,23 @@ export default function EditCustomerPage() {
     },
   });
 
-  if (!customer) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
+  if (isLoading) {
+    return <DashboardLoading />;
+  }
+
+  if (isError || !customer) {
+    return (
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <p className="text-sm text-muted">
+            {isError ? "Could not load this customer." : "Customer not found."}
+          </p>
+          <Link href="/dashboard/customers">
+            <Button variant="outline">Back to customers</Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
   }
 
   // Build defaultValues from the fetched customer
@@ -77,7 +94,7 @@ export default function EditCustomerPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-start gap-3">
+      <DashboardHeader className="flex items-start gap-3">
         <Link href={`/dashboard/customers/${params.id}`}>
           <Button variant="ghost" size="icon">
             <ArrowLeft className="h-4 w-4" />
@@ -90,7 +107,7 @@ export default function EditCustomerPage() {
             {customer.name}
           </span>
         </div>
-      </div>
+      </DashboardHeader>
 
       <CustomerForm
         defaultValues={defaultValues}

@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
@@ -28,7 +30,7 @@ export default function EditEmployeePage() {
   const params = useParams();
   const id = params.id as string;
 
-  const { data: emp, isLoading } = useQuery({
+  const { data: emp, isLoading, isError } = useQuery({
     queryKey: ["employee", id],
     queryFn: async () => {
       const res = await fetch(`/api/employees/${id}`);
@@ -37,8 +39,23 @@ export default function EditEmployeePage() {
     },
   });
 
-  if (isLoading || !emp) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
+  if (isLoading) {
+    return <DashboardLoading />;
+  }
+
+  if (isError || !emp) {
+    return (
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <p className="text-sm text-muted">
+            {isError ? "Could not load this employee." : "Employee not found."}
+          </p>
+          <Link href="/dashboard/employees">
+            <Button variant="outline">Back to employees</Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
   }
 
   return <EditForm emp={emp} id={id} />;
@@ -83,12 +100,12 @@ function EditForm({ emp, id }: { emp: any; id: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
+      <DashboardHeader className="flex items-center gap-3">
         <Link href={`/dashboard/employees/${id}`}>
           <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
         </Link>
         <h1 className="text-2xl font-bold">Edit Employee</h1>
-      </div>
+      </DashboardHeader>
 
       <Card>
         <CardHeader>

@@ -285,7 +285,7 @@ export function WorkScheduleSettingsPanel() {
               className="grid gap-4 sm:grid-cols-3"
             >
               {[0, 1, 2].map((item) => (
-                <div key={item} className="space-y-2 animate-pulse">
+                <div key={item} className="space-y-2 skeleton-shimmer">
                   <div className="h-3 w-20 rounded bg-surface-secondary" />
                   <div className="h-5 w-24 rounded bg-surface-secondary" />
                 </div>
@@ -412,7 +412,7 @@ export function WorkScheduleSettingsPanel() {
               className="space-y-2"
             >
               {[0, 1, 2].map((item) => (
-                <li key={item} className="h-10 animate-pulse rounded-lg bg-surface-secondary" />
+                <li key={item} className="h-10 skeleton-shimmer rounded-lg bg-surface-secondary" />
               ))}
             </ul>
           ) : publicHolidays.length > 0 && (

@@ -39,7 +39,7 @@ interface MobileOutfitListProps {
 
 function OutfitCardSkeleton() {
   return (
-    <div className="overflow-hidden rounded-xl border bg-surface animate-pulse">
+    <div className="overflow-hidden rounded-xl border bg-surface skeleton-shimmer">
       <div className="flex items-start gap-2.5 p-3.5">
         <div className="h-9 w-9 rounded-full bg-surface-secondary shrink-0" />
         <div className="flex-1 space-y-2">

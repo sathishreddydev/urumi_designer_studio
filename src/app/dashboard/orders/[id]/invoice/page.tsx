@@ -1,5 +1,8 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
+
 import React, { Suspense } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -32,7 +35,7 @@ async function downloadInvoicePDF(data: InvoicePDFData) {
 
 export default function InvoicePage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <InvoicePageContent />
     </Suspense>
   );
@@ -119,8 +122,10 @@ function InvoicePageContent() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />
-        <div className="h-[600px] animate-pulse rounded-lg bg-surface-secondary" />
+        <DashboardHeader>
+          <div className="h-8 w-48 skeleton-shimmer rounded bg-surface-secondary" />
+        </DashboardHeader>
+        <div className="h-[600px] skeleton-shimmer rounded-lg bg-surface-secondary" />
       </div>
     );
   }
@@ -141,7 +146,7 @@ function InvoicePageContent() {
   return (
     <div className="max-w-3xl mx-auto space-y-4 pb-12">
       {/* ── Toolbar ── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <DashboardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 min-w-0">
           <Link href={backHref}>
             <Button variant="ghost" size="icon" className="shrink-0 h-8 w-8">
@@ -196,7 +201,7 @@ function InvoicePageContent() {
             Print
           </Button>
         </div>
-      </div>
+      </DashboardHeader>
 
       {!invoice && (
         <div className="rounded-md border border-amber-200 bg-amber-50 dark:bg-amber-950/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-400">

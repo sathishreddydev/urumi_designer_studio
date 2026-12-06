@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
 import { Suspense } from "react";
 import { useState, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -17,7 +19,7 @@ const LIMIT = 20;
 
 export default function CustomersPage() {
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<DashboardLoading />}>
       <CustomersPageContent />
     </Suspense>
   );
@@ -58,7 +60,7 @@ function CustomersPageContent() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-5">
+      <DashboardHeader className="flex items-center justify-between gap-5">
         {/* Customer Title */}
         <div className="shrink-0">
           <h1 className="text-xl font-bold leading-tight sm:text-2xl">
@@ -88,14 +90,14 @@ function CustomersPageContent() {
             </Button>
           </Link>
         </div>
-      </div>
+      </DashboardHeader>
 
 
 
       {isLoading ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Card key={i} className="animate-pulse">
+            <Card key={i} className="skeleton-shimmer">
               <CardContent className="h-28 pt-6" />
             </Card>
           ))}

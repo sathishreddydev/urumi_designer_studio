@@ -158,7 +158,11 @@ export function CustomerForm({
     name: "linkedCustomerId",
   });
 
-  const { data: linkedSearchResults, isFetching } = useQuery({
+  const {
+    data: linkedSearchResults,
+    isFetching,
+    isError: linkedSearchError,
+  } = useQuery({
     queryKey: ["customers-search", linkedSearch],
     queryFn: async () => {
       if (!linkedSearch.trim()) return { customers: [] };
@@ -167,12 +171,15 @@ export function CustomerForm({
         `/api/customers?search=${encodeURIComponent(linkedSearch)}&limit=8`
       );
 
-      if (!res.ok) return { customers: [] };
+      if (!res.ok) throw new Error("Failed to search customers.");
 
       return res.json();
     },
     enabled: linkedSearch.trim().length > 0 && useLinked,
   });
+  const matchingLinkedCustomers = (linkedSearchResults?.customers ?? []).filter(
+    (customer: { id: string }) => customer.id !== editingCustomerId
+  );
 
   const handleSelectLinked = (customer: {
     id: string;
@@ -327,14 +334,14 @@ export function CustomerForm({
                         placeholder="Search name or phone"
                         className="h-9 rounded-lg pl-9"
                       />
-                      {showLinkedDropdown && linkedSearch.trim() && linkedSearchResults?.customers && (
+                      {showLinkedDropdown && linkedSearch.trim() && (
                         <div className="absolute inset-x-0 top-full z-20 mt-1 max-h-56 overflow-y-auto rounded-xl border border-border bg-overlay shadow-lg">
-                          {linkedSearchResults.customers.filter(
-                            (customer: { id: string }) => customer.id !== editingCustomerId
-                          ).length > 0 ? (
-                            linkedSearchResults.customers
-                              .filter((customer: { id: string }) => customer.id !== editingCustomerId)
-                              .map((customer: { id: string; name: string; mobile: string | null }) => {
+                          {linkedSearchError ? (
+                            <p className="px-4 py-3 text-sm text-danger" role="alert">
+                              Could not search customers. Please try again.
+                            </p>
+                          ) : matchingLinkedCustomers.length > 0 ? (
+                            matchingLinkedCustomers.map((customer: { id: string; name: string; mobile: string | null }) => {
                                 const phone = customer.mobile?.startsWith("no-phone_")
                                   ? "No phone"
                                   : customer.mobile ?? "No phone";
@@ -351,11 +358,11 @@ export function CustomerForm({
                                   </button>
                                 );
                               })
-                          ) : (
+                          ) : linkedSearchResults ? (
                             <p className="px-4 py-3 text-sm text-muted">
                               {isFetching ? "Searching customers..." : "No matching customers found"}
                             </p>
-                          )}
+                          ) : null}
                         </div>
                       )}
                       {isFetching && <p className="mt-1 text-xs text-muted">Searching...</p>}

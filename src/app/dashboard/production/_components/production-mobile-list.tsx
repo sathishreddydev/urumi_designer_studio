@@ -29,7 +29,7 @@ interface ProductionMobileListProps {
 
 function ProductionCardSkeleton() {
   return (
-    <div className="rounded-xl border bg-surface p-4 space-y-3 animate-pulse">
+    <div className="rounded-xl border bg-surface p-4 space-y-3 skeleton-shimmer">
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1.5 flex-1">
           <div className="h-3.5 w-32 rounded bg-surface-secondary" />

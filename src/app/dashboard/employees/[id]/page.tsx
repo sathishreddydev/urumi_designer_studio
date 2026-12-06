@@ -1,5 +1,7 @@
 "use client";
 
+import { DashboardHeader } from "@/app/dashboard/dashboard-header";
+import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -77,7 +79,7 @@ export default function EmployeeDetailPage() {
   const [tab, setTab] = useState<"attendance" | "salary" | "advances">("attendance");
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const { data: emp, isLoading } = useQuery({
+  const { data: emp, isLoading, isError } = useQuery({
     queryKey: ["employee", id],
     queryFn: async () => {
       const res = await fetch(`/api/employees/${id}`);
@@ -100,14 +102,29 @@ export default function EmployeeDetailPage() {
     },
   });
 
-  if (isLoading || !emp) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
+  if (isLoading) {
+    return <DashboardLoading />;
+  }
+
+  if (isError || !emp) {
+    return (
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <p className="text-sm text-muted">
+            {isError ? "Could not load this employee." : "Employee not found."}
+          </p>
+          <Link href="/dashboard/employees">
+            <Button variant="outline">Back to employees</Button>
+          </Link>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
+      <DashboardHeader className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <Link href="/dashboard/employees">
             <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>
@@ -131,7 +148,7 @@ export default function EmployeeDetailPage() {
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>
-      </div>
+      </DashboardHeader>
 
       {/* Info strip */}
       <Card>
@@ -571,7 +588,7 @@ function SalaryTab({
 
       {isLoading ? (
         <div className="space-y-2">
-          {[1, 2].map((i) => <Card key={i} className="animate-pulse"><CardContent className="h-14 pt-4" /></Card>)}
+          {[1, 2].map((i) => <Card key={i} className="skeleton-shimmer"><CardContent className="h-14 pt-4" /></Card>)}
         </div>
       ) : payments.length === 0 ? (
         <Card><CardContent className="py-8 text-center text-muted">No salary payments recorded yet.</CardContent></Card>
@@ -736,7 +753,7 @@ function AdvancesTab({ employeeId }: { employeeId: string }) {
 
       {isLoading ? (
         <div className="space-y-2">
-          {[1, 2].map((i) => <Card key={i} className="animate-pulse"><CardContent className="h-14 pt-4" /></Card>)}
+          {[1, 2].map((i) => <Card key={i} className="skeleton-shimmer"><CardContent className="h-14 pt-4" /></Card>)}
         </div>
       ) : advances.length === 0 ? (
         <Card><CardContent className="py-8 text-center text-muted">No advances recorded yet.</CardContent></Card>
