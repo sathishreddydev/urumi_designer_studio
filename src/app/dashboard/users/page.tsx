@@ -115,11 +115,25 @@ function UserCard({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(sessionId ? { sessionId } : {}),
     });
-    if (!response.ok && response.status !== 401) {
+    if (response.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+    if (!response.ok) {
       throw new Error("Failed to sign out device");
     }
-    // SSE will handle redirecting the revoked device(s) to /login automatically.
-    // Just refresh the sessions list.
+    if (sessionId === null && user.id === currentUserId) {
+      fetch("/api/auth/logout", { method: "POST" }).then(
+        () => {
+          window.location.href = "/login";
+        },
+        () => {
+          window.location.href = "/login";
+        }
+      );
+      return;
+    }
+    // Other revoked devices will redirect on their next session poll.
     queryClient.invalidateQueries({ queryKey: ["user-sessions", user.id] });
     setPendingSessionId(undefined);
   }

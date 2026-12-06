@@ -9,6 +9,17 @@ const POLL_INTERVAL_MS = 6000; // poll every 6 seconds
 // Module-level flag to prevent duplicate polling loops (React StrictMode double-mount)
 let pollingActive = false;
 
+function redirectToLogin() {
+  fetch("/api/auth/logout", { method: "POST" }).then(
+    () => {
+      window.location.href = "/login";
+    },
+    () => {
+      window.location.href = "/login";
+    }
+  );
+}
+
 /**
  * Polls /api/events?since=<timestamp> on an interval and auto-invalidates
  * React Query cache when events arrive. Replaces the previous SSE approach
@@ -35,6 +46,10 @@ export function useRealtime() {
           cache: "no-store",
         });
 
+        if (res.status === 401) {
+          redirectToLogin();
+          return;
+        }
         if (!res.ok) return;
 
         const { events, serverTime } = await res.json() as {
@@ -148,19 +163,26 @@ function handleEvent(data: AppEvent, queryClient: ReturnType<typeof useQueryClie
       // If this device's session was revoked, force logout
       if (data.userId || data.sessionId) {
         fetch("/api/auth/me")
-          .then((r) => r.json())
+          .then(async (response) => {
+            if (response.status === 401) {
+              redirectToLogin();
+              return null;
+            }
+            if (!response.ok) {
+              throw new Error(`Failed to verify session: ${response.status}`);
+            }
+            return response.json();
+          })
           .then((me) => {
+            if (!me) return;
             const targetedByUserId = data.sessionId === undefined && me.id === data.userId;
             const targetedBySessionId = data.sessionId && me.sessionId === data.sessionId;
             if (targetedByUserId || targetedBySessionId) {
-              fetch("/api/auth/logout", { method: "POST" }).finally(() => {
-                window.location.href = "/login";
-              });
+              redirectToLogin();
             }
           })
-          .catch(() => {
-            // /me returned 401 — session already invalid
-            window.location.href = "/login";
+          .catch((error: unknown) => {
+            console.error("Failed to check whether the session was revoked:", error);
           });
       }
       break;
