@@ -101,9 +101,9 @@ const AlertDialogAction = React.forwardRef<
 >(({ children, onClick, className, disabled, ...props }, ref) => {
   const { setOpen } = React.useContext(AlertDialogContext);
   return (
-    <Button
+    <Button 
+      variant="danger"
       ref={ref}
-      variant="solid"
       className={cn(
         "min-w-[80px]",
         className,
@@ -134,7 +134,7 @@ const AlertDialogCancel = React.forwardRef<
   return (
     <Button
       ref={ref}
-      variant="bordered"
+      variant="outline"
       className={cn("min-w-[80px]", className)}
       isDisabled={disabled}
       onPress={(e) => {
