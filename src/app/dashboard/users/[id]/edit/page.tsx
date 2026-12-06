@@ -40,7 +40,7 @@ export default function EditUserPage() {
   const user = users?.find((u: any) => u.id === params.id);
 
   if (!user) {
-    return <div className="h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
+    return <div className="mt-4 h-8 w-48 animate-pulse rounded bg-surface-secondary" />;
   }
 
   // Only rendered once user is available — form is initialised with real values
@@ -94,7 +94,7 @@ function EditUserForm({
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pt-4">
       <div className="flex items-center gap-3">
         <Link href="/dashboard/users">
           <Button variant="ghost" size="icon"><ArrowLeft className="h-4 w-4" /></Button>

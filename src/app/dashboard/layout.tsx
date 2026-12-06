@@ -33,7 +33,7 @@ export default async function DashboardLayout({
           />
           <main className="flex-1 overflow-y-auto overflow-x-hidden font-sans text-sm leading-5 pt-14 lg:pt-0 min-w-0">
             <RealtimeProvider>
-              <div className="pt-0 p-3 sm:p-4 lg:p-6 xl:p-8 max-w-full space-y-3">
+              <div className="px-3 pb-3 pt-0 sm:px-4 sm:pb-4 sm:pt-0 lg:px-6 lg:pb-6 lg:pt-0 xl:px-8 xl:pb-8 xl:pt-0 max-w-full space-y-3">
                 {/* <BlockersBanner /> */}
                 {children}
               </div>
