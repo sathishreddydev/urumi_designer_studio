@@ -5,10 +5,10 @@ import { Calendar, Shirt, Upload, Check, Lock, ChevronRight } from "lucide-react
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OutfitStatusBadge, APPROVAL_ALLOWED_STATUSES } from "@/components/outfit-status-badge";
-import { InlinePhotoStrip } from "@/components/portal/portal-reference-card";
-import { DesktopUploadZone } from "@/components/portal/portal-upload";
-import { PaymentHistoryDialog } from "@/components/portal/payment-history-dialog";
-import { fmtPrice, outfitTotals, orderTotals, isCompletionVisible, outfitThumbnail } from "@/components/portal/portal-utils";
+import { InlinePhotoStrip } from "@/components/portal/shared/portal-reference-card";
+import { DesktopUploadZone } from "@/components/portal/shared/portal-upload";
+import { PaymentHistoryDialog } from "@/components/portal/shared/payment-history-dialog";
+import { fmtPrice, outfitTotals, orderTotals, isCompletionVisible, outfitThumbnail } from "@/components/portal/shared/portal-utils";
 import { formatDate } from "@/lib/utils";
 
 /* ── Stat Card ──────────────────────────────────────────── */

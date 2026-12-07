@@ -2,7 +2,6 @@
 
 export type MobileScreen =
   | { view: "orders" }
-  | { view: "measurements" }
   | { view: "order-detail"; orderId: string }
   | { view: "outfit-detail"; orderId: string; outfitId: string };
 

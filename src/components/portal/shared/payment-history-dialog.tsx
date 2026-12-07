@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import type { InvoicePDFData } from "@/components/invoice-pdf";
-import { orderTotals } from "@/components/portal/portal-utils";
+import { orderTotals } from "@/components/portal/shared/portal-utils";
 
 export function PaymentHistoryDialog({ order }: { order: any }) {
     const [isDownloading, setIsDownloading] = useState(false);
