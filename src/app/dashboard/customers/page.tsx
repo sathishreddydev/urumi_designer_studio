@@ -40,7 +40,7 @@ type CustomerPage = {
 
 export default function CustomersPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="list" />}>
       <CustomersPageContent />
     </Suspense>
   );
@@ -200,10 +200,26 @@ function CustomersPageContent() {
       </DashboardHeader>
 
       {isLoading ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+          role="status"
+          aria-label="Loading customers"
+        >
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Card key={i} className="skeleton-shimmer">
-              <CardContent className="h-28 pt-6" />
+            <Card key={i} aria-hidden="true">
+              <CardContent className="space-y-4 p-4">
+                <div className="flex items-center gap-3">
+                  <div className="skeleton-shimmer h-10 w-10 shrink-0 rounded-full bg-surface-secondary" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="skeleton-shimmer h-4 w-36 max-w-full rounded bg-surface-secondary" />
+                    <div className="skeleton-shimmer h-3 w-28 rounded bg-surface-secondary" />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t pt-3">
+                  <div className="skeleton-shimmer h-3 w-24 rounded bg-surface-secondary" />
+                  <div className="skeleton-shimmer h-7 w-20 rounded bg-surface-secondary" />
+                </div>
+              </CardContent>
             </Card>
           ))}
         </div>

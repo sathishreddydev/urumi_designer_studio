@@ -14,7 +14,7 @@ import { CustomerForm } from "@/components/customers/customer-form";
 
 export default function NewCustomerPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="form" />}>
       <NewCustomerPageContent />
     </Suspense>
   );

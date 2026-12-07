@@ -50,7 +50,7 @@ export default function EditCustomerPage() {
   });
 
   if (isLoading) {
-    return <DashboardLoading />;
+    return <DashboardLoading variant="form" />;
   }
 
   if (isError || !customer) {

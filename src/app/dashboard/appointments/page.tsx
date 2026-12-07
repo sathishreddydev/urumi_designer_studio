@@ -178,6 +178,28 @@ function AppointmentCard({
   );
 }
 
+function AppointmentCardSkeleton() {
+  const shimmer = "skeleton-shimmer rounded bg-surface-secondary";
+
+  return (
+    <Card aria-hidden="true">
+      <CardContent className="space-y-3 pt-4 pb-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className={`${shimmer} h-4 w-40 max-w-full`} />
+            <div className={`${shimmer} ml-5 h-3 w-48 max-w-full`} />
+          </div>
+          <div className={`${shimmer} h-5 w-24 rounded-full`} />
+        </div>
+        <div className="ml-5 flex flex-col gap-2 border-t pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className={`${shimmer} h-4 w-32`} />
+          <div className={`${shimmer} h-7 w-28`} />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 // ─── Page ────────────────────────────────────────────────────────────────────
 export default function AppointmentsPage() {
   const { data: trials, isLoading: trialsLoading } = useQuery({
@@ -239,8 +261,8 @@ export default function AppointmentsPage() {
               </>
             ),
             content: trialsLoading ? (
-              <div className="space-y-2">
-                {[1, 2, 3].map((i) => <div key={i} className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />)}
+              <div className="space-y-2" role="status" aria-label="Loading trials">
+                {[1, 2, 3].map((i) => <AppointmentCardSkeleton key={i} />)}
               </div>
             ) : trialsCount === 0 ? (
               <Card>
@@ -279,8 +301,8 @@ export default function AppointmentsPage() {
               </>
             ),
             content: deliveriesLoading ? (
-              <div className="space-y-2">
-                {[1, 2, 3].map((i) => <div key={i} className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />)}
+              <div className="space-y-2" role="status" aria-label="Loading deliveries">
+                {[1, 2, 3].map((i) => <AppointmentCardSkeleton key={i} />)}
               </div>
             ) : deliveriesCount === 0 ? (
               <Card>

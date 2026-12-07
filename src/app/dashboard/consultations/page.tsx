@@ -53,6 +53,8 @@ type Consultation = {
   updatedAt: string;
 };
 
+const consultationShimmer = "skeleton-shimmer rounded bg-surface-secondary";
+
 function customerPhone(customer: any): string {
   if (customer?.mobile && !customer.mobile.startsWith("no-phone_")) return customer.mobile;
   if (customer?.linkedCustomer?.mobile && !customer.linkedCustomer.mobile.startsWith("no-phone_")) {
@@ -205,7 +207,7 @@ function ConsultationCard({ consultation }: { consultation: Consultation }) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function ConsultationsPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="list" />}>
       <ConsultationsPageContent />
     </Suspense>
   );
@@ -335,8 +337,34 @@ function ConsultationsPageContent() {
 
       {/* List */}
       {isLoading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-28 skeleton-shimmer rounded-lg bg-surface-secondary" />)}
+        <div className="space-y-3" role="status" aria-label="Loading consultations">
+          {[0, 1, 2].map((row) => (
+            <Card key={row} aria-hidden="true">
+              <CardContent className="space-y-3 pt-4 pb-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className={`${consultationShimmer} h-4 w-40 max-w-full`} />
+                    <div className={`${consultationShimmer} h-3 w-32`} />
+                  </div>
+                  <div className="flex gap-2">
+                    <div className={`${consultationShimmer} h-5 w-20 rounded-full`} />
+                    <div className={`${consultationShimmer} h-3 w-16`} />
+                  </div>
+                </div>
+                <div className={`${consultationShimmer} h-10 w-full`} />
+                <div className="flex flex-wrap gap-2">
+                  <div className={`${consultationShimmer} h-3 w-24`} />
+                  <div className={`${consultationShimmer} h-3 w-28`} />
+                  <div className={`${consultationShimmer} h-3 w-24`} />
+                </div>
+                <div className={`${consultationShimmer} h-8 w-full`} />
+                <div className="flex items-center justify-between border-t pt-3">
+                  <div className={`${consultationShimmer} h-4 w-36`} />
+                  <div className={`${consultationShimmer} h-7 w-32`} />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       ) : consultationList.length === 0 ? (
         <Card>

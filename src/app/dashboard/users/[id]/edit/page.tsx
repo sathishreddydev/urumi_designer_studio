@@ -43,7 +43,7 @@ export default function EditUserPage() {
   const user = users?.find((u: any) => u.id === params.id);
 
   if (isLoading) {
-    return <DashboardLoading />;
+    return <DashboardLoading variant="form" />;
   }
 
   if (isError || !user) {

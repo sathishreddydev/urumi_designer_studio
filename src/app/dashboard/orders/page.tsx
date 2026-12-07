@@ -33,7 +33,7 @@ const ORDER_STATUS_CHIP_LABELS: Record<OrderStatusChip, string> = {
 
 export default function OrdersPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="list" />}>
       <OrdersPageContent />
     </Suspense>
   );
@@ -296,6 +296,16 @@ function OrdersPageContent() {
       </DashboardHeader>
 
       {/* Stat cards */}
+      {isLoading && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="status" aria-label="Loading order totals">
+          {[0, 1, 2, 3].map((item) => (
+            <div key={item} aria-hidden="true" className="space-y-2 rounded-xl border bg-surface px-4 py-3">
+              <div className="skeleton-shimmer h-3 w-24 max-w-full rounded bg-surface-secondary" />
+              <div className="skeleton-shimmer h-6 w-16 rounded bg-surface-secondary" />
+            </div>
+          ))}
+        </div>
+      )}
       {!isLoading && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {hasFilters && (

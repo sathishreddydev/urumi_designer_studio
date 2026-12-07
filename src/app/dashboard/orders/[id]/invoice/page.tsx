@@ -37,7 +37,7 @@ async function downloadInvoicePDF(data: InvoicePDFData) {
 
 export default function InvoicePage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="detail" />}>
       <InvoicePageContent />
     </Suspense>
   );

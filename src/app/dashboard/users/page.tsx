@@ -71,10 +71,28 @@ export default function UsersPage() {
       </DashboardHeader>
 
       {isLoading ? (
-        <div className="space-y-3">
+        <div className="space-y-3" role="status" aria-label="Loading users">
           {[1, 2, 3].map((i) => (
-            <Card key={i} className="skeleton-shimmer"><CardContent className="h-16 pt-6" /></Card>
+            <Card key={i} aria-hidden="true">
+              <CardContent className="space-y-4 py-4">
+                <div className="flex items-center gap-3">
+                  <div className="skeleton-shimmer h-10 w-10 shrink-0 rounded-full bg-surface-secondary" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="skeleton-shimmer h-4 w-36 rounded bg-surface-secondary" />
+                      <div className="skeleton-shimmer h-5 w-20 rounded-full bg-surface-secondary" />
+                    </div>
+                    <div className="skeleton-shimmer h-3 w-48 max-w-full rounded bg-surface-secondary" />
+                  </div>
+                </div>
+                <div className="ml-[52px] flex items-center justify-between border-t pt-3">
+                  <div className="skeleton-shimmer h-4 w-20 rounded bg-surface-secondary" />
+                  <div className="skeleton-shimmer h-7 w-24 rounded bg-surface-secondary" />
+                </div>
+              </CardContent>
+            </Card>
           ))}
+          <span className="sr-only">Loading users…</span>
         </div>
       ) : (
         <div className="space-y-3">

@@ -347,21 +347,79 @@ export default function CustomerDetailPage({
   }, [customer]);
 
   if (isLoading) {
+    const shimmer = "skeleton-shimmer rounded bg-surface-secondary";
+
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" role="status" aria-label="Loading customer">
         <DashboardHeader>
-          <div className="h-10 w-32 skeleton-shimmer rounded bg-surface-secondary" />
-        </DashboardHeader>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 space-y-4">
-            <div className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />
-            <div className="h-40 skeleton-shimmer rounded-lg bg-surface-secondary" />
+          <div aria-hidden="true" className="flex items-center gap-2">
+            <div className={`${shimmer} h-8 w-8`} />
+            <div className={`${shimmer} h-4 w-24`} />
           </div>
-          <div className="lg:col-span-5 space-y-4">
-            <div className="h-60 skeleton-shimmer rounded-lg bg-surface-secondary" />
-            <div className="h-40 skeleton-shimmer rounded-lg bg-surface-secondary" />
+        </DashboardHeader>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          <div className="order-2 space-y-4 lg:order-1 lg:col-span-7" aria-hidden="true">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className={`${shimmer} h-5 w-5`} />
+                  <div className={`${shimmer} h-5 w-32`} />
+                </div>
+                <div className="flex gap-2">
+                  <div className={`${shimmer} h-8 w-20`} />
+                  <div className={`${shimmer} h-8 w-24`} />
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className={`${shimmer} h-9 w-full`} />
+                {[0, 1, 2].map((row) => (
+                  <div key={row} className="space-y-3 rounded-lg border p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className={`${shimmer} h-4 w-32`} />
+                      <div className={`${shimmer} h-5 w-24 rounded-full`} />
+                    </div>
+                    <div className={`${shimmer} h-12 w-full`} />
+                    <div className="flex justify-between border-t pt-3">
+                      <div className={`${shimmer} h-4 w-28`} />
+                      <div className={`${shimmer} h-4 w-20`} />
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+          <div className="order-1 space-y-4 lg:sticky lg:top-4 lg:order-2 lg:col-span-5" aria-hidden="true">
+            <Card>
+              <CardHeader className="pb-3">
+                <div className={`${shimmer} h-6 w-40`} />
+                <div className={`${shimmer} mt-2 h-3 w-24`} />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {[0, 1, 2, 3].map((row) => (
+                  <div key={row} className="flex items-center justify-between gap-3">
+                    <div className={`${shimmer} h-4 w-24`} />
+                    <div className={`${shimmer} h-4 w-36 max-w-full`} />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+                <div className={`${shimmer} h-5 w-40`} />
+                <div className={`${shimmer} h-8 w-20`} />
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {[0, 1, 2, 3].map((row) => (
+                  <div key={row} className="flex items-center justify-between border-b pb-2 last:border-0">
+                    <div className={`${shimmer} h-3 w-24`} />
+                    <div className={`${shimmer} h-3 w-12`} />
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
           </div>
         </div>
+        <span className="sr-only">Loading customer…</span>
       </div>
     );
   }

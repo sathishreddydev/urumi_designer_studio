@@ -192,7 +192,7 @@ function formatOrderDate(date: Date | string | null) {
 
 export default function OrderDetailPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="detail" />}>
       <OrderDetailPageContent />
     </Suspense>
   );

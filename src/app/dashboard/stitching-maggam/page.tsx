@@ -48,7 +48,7 @@ const ALL_TABS = [
 type TabKey = (typeof ALL_TABS)[number]["key"];
 export default function StitchingMaggamPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="list" />}>
       <StitchingMaggamPageContent />
     </Suspense>
   );
@@ -207,18 +207,46 @@ function StitchingMaggamPageContent() {
   }, [allOutfits, resolvedTab, typeFilter]);
 
   if (isLoading) {
+    const shimmer = "skeleton-shimmer rounded bg-surface-secondary";
+
     return (
-      <div className="min-w-0 space-y-4">
+      <div className="min-w-0 space-y-5" role="status" aria-label="Loading production board">
         <DashboardHeader>
-          <div className="space-y-2">
-            <div className="h-7 w-64 skeleton-shimmer rounded bg-surface-secondary sm:h-8" />
-            <div className="h-3.5 w-72 skeleton-shimmer rounded bg-surface-secondary" />
+          <div aria-hidden="true" className="space-y-2">
+            <div className={`${shimmer} h-7 w-64 sm:h-8`} />
+            <div className={`${shimmer} h-3.5 w-72 max-w-full`} />
           </div>
         </DashboardHeader>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-          {[1, 2, 3].map((i) => <div key={i} className="h-20 skeleton-shimmer rounded-lg bg-surface-secondary" />)}
+        <div aria-hidden="true" className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+          {[0, 1, 2].map((item) => (
+            <div key={item} className="flex items-center gap-2 rounded-xl border bg-surface p-3">
+              <div className={`${shimmer} h-9 w-9 shrink-0`} />
+              <div className="space-y-2">
+                <div className={`${shimmer} h-5 w-12`} />
+                <div className={`${shimmer} h-3 w-20`} />
+              </div>
+            </div>
+          ))}
         </div>
-        <div className="h-40 skeleton-shimmer rounded bg-surface-secondary" />
+        <div aria-hidden="true" className="space-y-4">
+          <div className="flex gap-2 overflow-hidden border-b pb-2">
+            {[0, 1, 2, 3, 4].map((tab) => (
+              <div key={tab} className={`${shimmer} h-9 w-28 shrink-0`} />
+            ))}
+          </div>
+          <div className={`${shimmer} h-9 w-full sm:max-w-sm`} />
+          <div className="overflow-hidden rounded-xl border bg-surface">
+            {[0, 1, 2, 3, 4, 5].map((row) => (
+              <div key={row} className="flex items-center gap-4 border-b px-4 py-3 last:border-0">
+                <div className={`${shimmer} h-4 w-32 max-w-[30%]`} />
+                <div className={`${shimmer} hidden h-4 w-24 sm:block`} />
+                <div className={`${shimmer} h-5 w-24 rounded-full`} />
+                <div className={`${shimmer} ml-auto h-4 w-20`} />
+              </div>
+            ))}
+          </div>
+        </div>
+        <span className="sr-only">Loading production board…</span>
       </div>
     );
   }

@@ -199,7 +199,7 @@ type ExpenditureMonthStatsResponse = {
 
 export default function ExpendituresPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="list" />}>
       <ExpendituresPageContent />
     </Suspense>
   );
@@ -224,7 +224,7 @@ function ExpendituresPageContent() {
   }, [authData, authLoading, router]);
 
   if (authLoading) {
-    return <DashboardLoading />;
+    return <DashboardLoading variant="list" />;
   }
 
   if (authData?.role !== "ADMIN" && authData?.role !== "STORE_MANAGER") {
@@ -868,9 +868,15 @@ function ExpendituresContent() {
           Could not load expenditure stats: {monthStatsError.message}
         </p>
       ) : isMonthStatsLoading ? (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="status" aria-label="Loading expense totals">
           {[1,2,3,4].map((i) => (
-            <div key={i} className="h-20 skeleton-shimmer rounded-xl border bg-surface" />
+            <div key={i} aria-hidden="true" className="space-y-3 rounded-xl border bg-surface p-4">
+              <div className="flex items-center gap-2">
+                <div className="skeleton-shimmer h-4 w-4 rounded bg-surface-secondary" />
+                <div className="skeleton-shimmer h-3 w-28 max-w-full rounded bg-surface-secondary" />
+              </div>
+              <div className="skeleton-shimmer h-6 w-24 rounded bg-surface-secondary" />
+            </div>
           ))}
         </div>
       ) : (
@@ -969,9 +975,18 @@ function ExpendituresContent() {
           </CardContent>
         </Card>
       ) : isLoading ? (
-        <div className="space-y-2">
+        <div className="space-y-2" role="status" aria-label="Loading expenses">
           {[1,2,3,4,5].map((i) => (
-            <div key={i} className="h-16 skeleton-shimmer rounded-xl bg-surface-secondary" />
+            <div key={i} aria-hidden="true" className="flex items-center justify-between gap-4 rounded-xl border bg-surface p-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="skeleton-shimmer h-9 w-9 shrink-0 rounded-lg bg-surface-secondary" />
+                <div className="min-w-0 space-y-2">
+                  <div className="skeleton-shimmer h-4 w-40 max-w-full rounded bg-surface-secondary" />
+                  <div className="skeleton-shimmer h-3 w-28 rounded bg-surface-secondary" />
+                </div>
+              </div>
+              <div className="skeleton-shimmer h-5 w-20 shrink-0 rounded bg-surface-secondary" />
+            </div>
           ))}
         </div>
       ) : filteredExpenditures.length === 0 ? (

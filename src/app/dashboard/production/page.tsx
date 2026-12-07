@@ -38,7 +38,7 @@ const PRODUCTION_STATUS_GROUPS: { label: string; statuses: readonly ProductionSt
 
 export default function ProductionPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="list" />}>
       <ProductionPageContent />
     </Suspense>
   );
@@ -306,7 +306,11 @@ function ProductionPageContent() {
                 <Icon className="h-3.5 w-3.5 shrink-0 text-accent" />
                 <p className="truncate text-[11px] text-muted">{group.label}</p>
               </div>
-              <p className="text-lg font-bold tracking-tight tabular-nums">{count}</p>
+              <p className="text-lg font-bold tracking-tight tabular-nums">
+                {isLoading
+                  ? <span aria-hidden="true" className="skeleton-shimmer inline-block h-5 w-10 rounded bg-surface-secondary" />
+                  : count}
+              </p>
             </button>
           );
         })}

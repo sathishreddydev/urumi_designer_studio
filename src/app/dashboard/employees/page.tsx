@@ -52,7 +52,7 @@ export default function EmployeesPage() {
 
   // Show access denied for store managers
   if (authLoading) {
-    return <DashboardLoading />;
+    return <DashboardLoading variant="list" />;
   }
 
   if (authError || !authData) {

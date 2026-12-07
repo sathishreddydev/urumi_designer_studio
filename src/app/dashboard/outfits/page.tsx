@@ -56,7 +56,7 @@ const READY_TO_DELIVERY_STATUSES = [
 
 export default function OutfitsPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="list" />}>
       <OutfitsPageContent />
     </Suspense>
   );
@@ -342,7 +342,9 @@ function OutfitsPageContent() {
             <Layers className="h-3.5 w-3.5 shrink-0 text-blue-600" />
             <p className="truncate text-[11px] text-muted">Total Outfits</p>
           </div>
-          <p className="text-lg font-bold tracking-tight tabular-nums">{totalOutfits}</p>
+          <p className="text-lg font-bold tracking-tight tabular-nums">
+            {isLoading ? <span aria-hidden="true" className="skeleton-shimmer inline-block h-5 w-10 rounded bg-surface-secondary" /> : totalOutfits}
+          </p>
         </button>
         <button
           type="button"
@@ -356,7 +358,9 @@ function OutfitsPageContent() {
             <p className="truncate text-[11px] text-muted">Design</p>
           </div>
           <p className="text-lg font-bold tracking-tight tabular-nums">
-            {DESIGN_STATUSES.reduce((sum, value) => sum + Number(statusCounts[value] || 0), 0)}
+            {isLoading
+              ? <span aria-hidden="true" className="skeleton-shimmer inline-block h-5 w-10 rounded bg-surface-secondary" />
+              : DESIGN_STATUSES.reduce((sum, value) => sum + Number(statusCounts[value] || 0), 0)}
           </p>
         </button>
         <button
@@ -371,10 +375,12 @@ function OutfitsPageContent() {
             <p className="truncate text-[11px] text-muted">In Production</p>
           </div>
           <p className="text-lg font-bold tracking-tight tabular-nums">
-            {IN_PRODUCTION_STATUSES.reduce(
-              (sum, value) => sum + Number(statusCounts[value] || 0),
-              0
-            )}
+            {isLoading
+              ? <span aria-hidden="true" className="skeleton-shimmer inline-block h-5 w-10 rounded bg-surface-secondary" />
+              : IN_PRODUCTION_STATUSES.reduce(
+                  (sum, value) => sum + Number(statusCounts[value] || 0),
+                  0
+                )}
           </p>
         </button>
         <button
@@ -389,7 +395,9 @@ function OutfitsPageContent() {
             <p className="truncate text-[11px] text-muted">Finishing &amp; Delivery</p>
           </div>
           <p className="text-lg font-bold tracking-tight tabular-nums">
-            {READY_TO_DELIVERY_STATUSES.reduce((sum, value) => sum + Number(statusCounts[value] || 0), 0)}
+            {isLoading
+              ? <span aria-hidden="true" className="skeleton-shimmer inline-block h-5 w-10 rounded bg-surface-secondary" />
+              : READY_TO_DELIVERY_STATUSES.reduce((sum, value) => sum + Number(statusCounts[value] || 0), 0)}
           </p>
         </button>
       </div>

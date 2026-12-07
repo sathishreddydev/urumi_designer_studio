@@ -91,7 +91,7 @@ const DEPENDENCY_TYPES = [
 
 export default function OutfitDetailPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="detail" />}>
       <OutfitDetailPageContent />
     </Suspense>
   );
@@ -483,17 +483,7 @@ function OutfitDetailPageContent() {
   });
 
   if (isLoading) {
-    return (
-      <div className="space-y-4">
-        <DashboardHeader>
-          <div className="h-8 w-64 skeleton-shimmer rounded bg-surface-secondary" />
-        </DashboardHeader>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="h-96 skeleton-shimmer rounded bg-surface-secondary lg:col-span-7" />
-          <div className="h-96 skeleton-shimmer rounded bg-surface-secondary lg:col-span-5" />
-        </div>
-      </div>
-    );
+    return <DashboardLoading variant="detail" />;
   }
 
   if (!outfit) return <p className="text-muted">Outfit not found</p>;

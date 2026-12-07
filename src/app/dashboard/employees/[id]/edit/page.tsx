@@ -40,7 +40,7 @@ export default function EditEmployeePage() {
   });
 
   if (isLoading) {
-    return <DashboardLoading />;
+    return <DashboardLoading variant="form" />;
   }
 
   if (isError || !emp) {

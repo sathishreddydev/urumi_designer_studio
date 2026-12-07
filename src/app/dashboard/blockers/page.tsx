@@ -55,13 +55,40 @@ export default function BlockersPage() {
   });
 
   if (isLoading) {
+    const shimmer = "skeleton-shimmer rounded bg-surface-secondary";
+
     return (
-      <div className="space-y-4">
+      <div className="space-y-4" role="status" aria-label="Loading blockers">
         <DashboardHeader>
-          <div className="h-8 w-48 skeleton-shimmer rounded bg-surface-secondary" />
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <div aria-hidden="true" className={`${shimmer} h-5 w-5`} />
+              <div aria-hidden="true" className={`${shimmer} h-8 w-40`} />
+            </div>
+            <div aria-hidden="true" className={`${shimmer} h-4 w-64 max-w-full`} />
+          </div>
         </DashboardHeader>
-        <div className="h-24 skeleton-shimmer rounded bg-surface-secondary" />
-        <div className="h-24 skeleton-shimmer rounded bg-surface-secondary" />
+        <div className="space-y-3" aria-hidden="true">
+          {[0, 1, 2].map((row) => (
+            <Card key={row} className="border-l-4 border-l-red-400">
+              <CardContent className="space-y-3 pt-4 pb-4">
+                <div className="flex flex-wrap gap-2">
+                  <div className={`${shimmer} h-5 w-24 rounded-full`} />
+                  <div className={`${shimmer} h-5 w-20 rounded-full`} />
+                </div>
+                <div className={`${shimmer} h-4 w-52 max-w-full`} />
+                <div className="flex flex-wrap gap-3">
+                  <div className={`${shimmer} h-3 w-28`} />
+                  <div className={`${shimmer} h-3 w-24`} />
+                </div>
+                <div className="flex justify-end">
+                  <div className={`${shimmer} h-8 w-32`} />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <span className="sr-only">Loading blockers…</span>
       </div>
     );
   }

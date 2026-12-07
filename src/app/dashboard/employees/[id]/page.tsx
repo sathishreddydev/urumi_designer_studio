@@ -117,7 +117,7 @@ export default function EmployeeDetailPage() {
   });
 
   if (isLoading) {
-    return <DashboardLoading />;
+    return <DashboardLoading variant="detail" />;
   }
 
   if (isError || !emp) {

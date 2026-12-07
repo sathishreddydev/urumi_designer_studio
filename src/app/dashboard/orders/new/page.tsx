@@ -4,7 +4,7 @@ import { DashboardLoading } from "@/app/dashboard/dashboard-loading";
 
 export default function NewOrderPage() {
   return (
-    <Suspense fallback={<DashboardLoading />}>
+    <Suspense fallback={<DashboardLoading variant="form" />}>
       <OrderForm />
     </Suspense>
   );
