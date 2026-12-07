@@ -134,6 +134,9 @@ function OutfitStatusUpdater({
   });
 
   const available: OutfitTransition[] = transitions?.availableTransitions ?? [];
+  const blockedDelivery = available.find(
+    (transition) => transition.status === "DELIVERED" && transition.blocked
+  );
 
   return (
     <div className="contents">
@@ -159,6 +162,16 @@ function OutfitStatusUpdater({
             <span className="text-xs text-muted">No status updates available</span>
           )}
         </div>
+      )}
+      {!disabled && blockedDelivery?.reason && (
+        <p
+          className="flex items-start gap-1.5 rounded-md bg-amber-50/70 px-2 py-1.5 text-[11px] text-amber-800 dark:bg-amber-950/20 dark:text-amber-300"
+          role="status"
+          aria-live="polite"
+        >
+          <AlertTriangle aria-hidden="true" className="mt-0.5 h-3 w-3 shrink-0" />
+          <span>Cannot mark as delivered: {blockedDelivery.reason}.</span>
+        </p>
       )}
       <WhatsAppNotificationDialog
         prompt={whatsappPrompt}
