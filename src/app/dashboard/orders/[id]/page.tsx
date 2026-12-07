@@ -847,7 +847,7 @@ function OrderDetailPageContent() {
         </div>
 
         {/* Right Column: Key Schedule & Financials */}
-        <div className="font-sans text-sm lg:col-span-5 space-y-4 lg:sticky lg:top-4 order-1 lg:order-2">
+        <div className="font-sans text-sm lg:col-span-5 space-y-4 lg:sticky lg:top-20 order-1 lg:order-2">
           {/* Order Details & Dates */}
           <Card>
             <CardHeader className="pb-3">

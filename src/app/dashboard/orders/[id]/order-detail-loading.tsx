@@ -80,7 +80,7 @@ export function OrderDetailLoading() {
         </div>
 
         <div
-          className="order-1 space-y-4 lg:sticky lg:top-4 lg:order-2 lg:col-span-5"
+          className="order-1 space-y-4 lg:sticky lg:top-20 lg:order-2 lg:col-span-5"
           aria-hidden="true"
         >
           <Card>
