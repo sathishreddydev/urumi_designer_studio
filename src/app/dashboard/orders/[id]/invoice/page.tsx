@@ -17,6 +17,8 @@ import { formatDate, formatStatus, getStatusColor } from "@/lib/utils";
 import { toast } from "@/hooks/use-toast";
 import type { InvoicePDFData } from "@/components/invoice-pdf";
 
+const invoiceShimmer = "skeleton-shimmer rounded bg-surface-secondary";
+
 // ─── PDF download helper ─────────────────────────────────────────────────────
 // Loaded dynamically so @react-pdf/renderer never runs during SSR
 async function downloadInvoicePDF(data: InvoicePDFData) {
@@ -121,11 +123,104 @@ function InvoicePageContent() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        <DashboardHeader>
-          <div className="h-8 w-48 skeleton-shimmer rounded bg-surface-secondary" />
+      <div
+        className="min-w-0 mx-auto space-y-4 pb-12"
+        role="status"
+        aria-label="Loading invoice"
+      >
+        <DashboardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:px-4 xl:px-4">
+          <div className="flex items-center gap-2">
+            <div aria-hidden="true" className={`${invoiceShimmer} h-8 w-8`} />
+            <div aria-hidden="true" className="flex items-center gap-2">
+              <div className={`${invoiceShimmer} h-5 w-5`} />
+              <div className={`${invoiceShimmer} h-6 w-24`} />
+            </div>
+          </div>
+          <div aria-hidden="true" className="flex flex-wrap gap-2">
+            <div className={`${invoiceShimmer} h-9 w-32`} />
+            <div className={`${invoiceShimmer} h-9 w-20`} />
+            <div className={`${invoiceShimmer} h-9 w-24`} />
+          </div>
         </DashboardHeader>
-        <div className="h-[600px] skeleton-shimmer rounded-lg bg-surface-secondary" />
+
+        <div aria-hidden="true" className={`${invoiceShimmer} h-16 w-full`} />
+
+        <Card>
+          <CardContent className="space-y-6 p-4 sm:space-y-8 sm:p-8 lg:p-10">
+            <div aria-hidden="true" className="flex justify-between gap-6">
+              <div className="space-y-2">
+                <div className={`${invoiceShimmer} h-7 w-40`} />
+                <div className={`${invoiceShimmer} h-4 w-56 max-w-full`} />
+              </div>
+              <div className="space-y-2 text-right">
+                <div className={`${invoiceShimmer} ml-auto h-7 w-32`} />
+                <div className={`${invoiceShimmer} ml-auto h-4 w-28`} />
+              </div>
+            </div>
+
+            <div className="border-t" />
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6" aria-hidden="true">
+              <div className="space-y-2">
+                <div className={`${invoiceShimmer} mb-3 h-3 w-16`} />
+                <div className={`${invoiceShimmer} h-5 w-36`} />
+                <div className={`${invoiceShimmer} h-4 w-28`} />
+                <div className={`${invoiceShimmer} h-4 w-44 max-w-full`} />
+              </div>
+              <div className="space-y-2 sm:text-right">
+                <div className={`${invoiceShimmer} mb-3 h-3 w-24 sm:ml-auto`} />
+                <div className={`${invoiceShimmer} h-4 w-40 max-w-full sm:ml-auto`} />
+                <div className={`${invoiceShimmer} h-4 w-32 sm:ml-auto`} />
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-lg border">
+              <table className="w-full min-w-[320px]" aria-hidden="true">
+                <thead className="border-b bg-surface-secondary/50">
+                  <tr>
+                    <th className="w-6 px-4 py-3"><div className={`${invoiceShimmer} h-3 w-3`} /></th>
+                    <th className="px-4 py-3"><div className={`${invoiceShimmer} h-3 w-14`} /></th>
+                    <th className="hidden w-32 px-4 py-3 sm:table-cell"><div className={`${invoiceShimmer} h-3 w-12`} /></th>
+                    <th className="hidden w-36 px-4 py-3 lg:table-cell"><div className={`${invoiceShimmer} h-3 w-16`} /></th>
+                    <th className="w-28 px-4 py-3"><div className={`${invoiceShimmer} ml-auto h-3 w-16`} /></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[0, 1, 2].map((row) => (
+                    <React.Fragment key={row}>
+                      <tr className="border-b border-border/50">
+                        <td className="px-4 py-4"><div className={`${invoiceShimmer} h-3 w-3`} /></td>
+                        <td className="px-4 py-4"><div className={`${invoiceShimmer} h-4 w-36 max-w-full`} /></td>
+                        <td className="hidden px-4 py-4 sm:table-cell"><div className={`${invoiceShimmer} h-4 w-20`} /></td>
+                        <td className="hidden px-4 py-4 lg:table-cell"><div className={`${invoiceShimmer} h-5 w-24 rounded-full`} /></td>
+                        <td className="px-4 py-4"><div className={`${invoiceShimmer} ml-auto h-4 w-16`} /></td>
+                      </tr>
+                      <tr className="border-b border-border/30">
+                        <td className="px-4 py-2" />
+                        <td className="px-4 py-2 pl-8"><div className={`${invoiceShimmer} h-3 w-28`} /></td>
+                        <td className="hidden px-4 py-2 sm:table-cell" />
+                        <td className="hidden px-4 py-2 lg:table-cell" />
+                        <td className="px-4 py-2"><div className={`${invoiceShimmer} ml-auto h-3 w-14`} /></td>
+                      </tr>
+                    </React.Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div aria-hidden="true" className="space-y-3">
+              <div className="border-t" />
+              <div className={`${invoiceShimmer} ml-auto h-4 w-40`} />
+              <div className={`${invoiceShimmer} ml-auto h-12 w-full rounded-lg`} />
+            </div>
+
+            <div aria-hidden="true" className="space-y-2 border-t pt-4">
+              <div className={`${invoiceShimmer} mx-auto h-4 w-52 max-w-full`} />
+              <div className={`${invoiceShimmer} mx-auto h-3 w-40 max-w-full`} />
+            </div>
+          </CardContent>
+        </Card>
+        <span className="sr-only">Loading invoice…</span>
       </div>
     );
   }
@@ -144,9 +239,9 @@ function InvoicePageContent() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4 pb-12">
+    <div className="min-w-0 space-y-4 pb-12">
       {/* ── Toolbar ── */}
-      <DashboardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <DashboardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between lg:px-4 xl:px-4">
         <div className="flex items-center gap-2 min-w-0">
           <Link href={backHref}>
             <Button variant="ghost" size="icon" className="shrink-0 h-8 w-8">
@@ -283,14 +378,19 @@ function InvoicePageContent() {
                     <th className="py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wide">Item</th>
                     <th className="hidden sm:table-cell w-32 py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wide">Type</th>
                     <th className="hidden lg:table-cell w-36 py-2.5 px-4 text-left text-xs font-semibold text-muted uppercase tracking-wide">Status</th>
-                    <th className="w-24 py-2.5 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wide">Price</th>
+                    <th className="w-28 whitespace-nowrap py-2.5 px-4 text-right text-xs font-semibold text-muted uppercase tracking-wide">Item Total</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/50">
                   {outfits.map((outfit: any, index: number) => {
                     const addOnCount = (outfit.addOns || []).length;
                     const isExpanded = expandedOutfits.has(outfit.id);
-                    const hasPrice = Number(outfit.price) > 0;
+                    const itemPrice = Number(outfit.price) || 0;
+                    const addOnsTotal = (outfit.addOns || []).reduce(
+                      (sum: number, addOn: any) => sum + (Number(addOn.price) || 0),
+                      0,
+                    );
+                    const itemTotal = itemPrice + addOnsTotal;
 
                     return (
                       <React.Fragment key={outfit.id}>
@@ -309,9 +409,23 @@ function InvoicePageContent() {
                             <OutfitStatusBadge status={outfit.status} className="text-[10px]" responsive={false} />
                           </td>
                           <td className="py-3 px-4 text-right font-semibold whitespace-nowrap align-top">
-                            {hasPrice ? `₹${Number(outfit.price).toLocaleString()}` : '—'}
+                            {itemTotal > 0 ? `₹${itemTotal.toLocaleString()}` : '—'}
                           </td>
                         </tr>
+
+                        {itemPrice > 0 && (
+                          <tr className="border-b border-border/30 bg-surface-secondary/20">
+                            <td className="py-1.5 px-4"></td>
+                            <td className="py-1.5 px-4 pl-8 text-xs text-muted min-w-0">
+                              <span>↳ Item price</span>
+                            </td>
+                            <td className="hidden sm:table-cell py-1.5 px-4"></td>
+                            <td className="hidden lg:table-cell py-1.5 px-4"></td>
+                            <td className="py-1.5 px-4 text-right text-xs font-medium whitespace-nowrap text-muted">
+                              ₹{itemPrice.toLocaleString()}
+                            </td>
+                          </tr>
+                        )}
 
                         {/* Add-on Rows (collapsible) */}
                         {isExpanded && (outfit.addOns || []).map((addOn: any) => (
@@ -379,19 +493,19 @@ function InvoicePageContent() {
 
               {/* Balance */}
               <div className={`flex justify-between items-center rounded-lg px-3 py-3 sm:px-4 gap-2 ${balance < 0
-                  ? "bg-amber-50 dark:bg-amber-950/20"
-                  : balance === 0
-                    ? "bg-green-50 dark:bg-green-950/20"
-                    : "bg-red-50 dark:bg-red-950/20"
+                ? "bg-amber-50 dark:bg-amber-950/20"
+                : balance === 0
+                  ? "bg-green-50 dark:bg-green-950/20"
+                  : "bg-red-50 dark:bg-red-950/20"
                 }`}>
                 <span className="font-bold text-sm sm:text-base">
                   {balance < 0 ? "Overpaid (Credit Due)" : "Balance Due"}
                 </span>
                 <span className={`font-extrabold text-base sm:text-lg whitespace-nowrap ${balance < 0
-                    ? "text-amber-600"
-                    : balance === 0
-                      ? "text-green-600"
-                      : "text-red-600"
+                  ? "text-amber-600"
+                  : balance === 0
+                    ? "text-green-600"
+                    : "text-red-600"
                   }`}>
                   {balance < 0
                     ? `₹${Math.abs(balance).toLocaleString()}`

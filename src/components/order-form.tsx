@@ -845,6 +845,12 @@ export default function OrderForm({
                 EDITABLE_STATUSES.includes(outfit.status || "DRAFT");
 
               const displayIndex = activeOutfits.indexOf(outfit) + 1;
+              const outfitTotal =
+                (Number(outfit.price) || 0) +
+                (outfit.addOns || []).reduce(
+                  (sum, addOn) => sum + (Number(addOn.price) || 0),
+                  0,
+                );
 
               return (
                 <Card
@@ -852,7 +858,7 @@ export default function OrderForm({
                   className={`relative overflow-hidden border ${!isEditable ? "opacity-80" : ""}`}
                 >
                   <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
                       <Badge variant="outline" className="font-medium bg-background">
                         #{displayIndex}
                       </Badge>
@@ -866,16 +872,21 @@ export default function OrderForm({
                         {outfit.name || `Outfit Item ${displayIndex}`}
                       </CardTitle>
                     </div>
-                    {activeOutfits.length > 1 && isEditable && (
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-muted hover:text-danger"
-                        onClick={() => removeOutfit(index)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    )}
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="text-xs font-semibold text-slate-700 sm:text-sm">
+                        Total: ₹{outfitTotal.toLocaleString("en-IN")}
+                      </span>
+                      {activeOutfits.length > 1 && isEditable && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted hover:text-danger"
+                          onClick={() => removeOutfit(index)}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
                   </CardHeader>
 
                   <CardContent >

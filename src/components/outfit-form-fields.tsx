@@ -222,7 +222,7 @@ export function OutfitFormFields({
 
         {/* Price */}
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold">Estimated Price (₹)</Label>
+          <Label className="text-xs font-semibold">Price (₹)</Label>
           <div className="relative">
             <span className="absolute left-3 top-2.5 text-xs text-muted">
               ₹

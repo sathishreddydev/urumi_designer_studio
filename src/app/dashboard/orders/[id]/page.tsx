@@ -61,6 +61,7 @@ import {
   WHATSAPP_NOTIFICATIONS_ENABLED,
   type WhatsAppNotificationPrompt,
 } from "@/components/whatsapp-notification-dialog";
+import { OrderDetailLoading } from "./order-detail-loading";
 
 // ─── Per-Outfit Status Updater ───────────────────────────────────────────────
 
@@ -493,17 +494,7 @@ function OrderDetailPageContent() {
   });
 
   if (isOrderPending) {
-    return (
-      <div className="space-y-4 max-w-7xl mx-auto skeleton-shimmer">
-        <DashboardHeader>
-          <div className="h-10 bg-surface-secondary rounded-lg w-1/3" />
-        </DashboardHeader>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="h-64 bg-surface-secondary rounded-lg lg:col-span-2" />
-          <div className="h-64 bg-surface-secondary rounded-lg" />
-        </div>
-      </div>
-    );
+    return <OrderDetailLoading />;
   }
 
   if (!order) {

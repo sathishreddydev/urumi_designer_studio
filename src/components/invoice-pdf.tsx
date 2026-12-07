@@ -362,33 +362,51 @@ export function InvoicePDFDocument({ data }: { data: InvoicePDFData }) {
           <Text style={S.colHeaderNo}>#</Text>
           <Text style={S.colHeaderName}>Item</Text>
           <Text style={S.colHeaderType}>Type</Text>
-          <Text style={S.colHeaderPrice}>Price</Text>
+          <Text style={S.colHeaderPrice}>Item Total</Text>
         </View>
-        {outfits.map((outfit, i) => (
-          <React.Fragment key={outfit.id}>
-            <View
-              style={i === outfits.length - 1 && !(outfit.addOns?.length) ? S.tableRowLast : S.tableRow}
-            >
-              <Text style={S.colNo}>{i + 1}</Text>
-              <Text style={S.colName}>{outfit.name}</Text>
-              <Text style={S.colType}>{outfit.type}</Text>
-              <Text style={S.colPrice}>{Number(outfit.price) > 0 ? fmtCurrency(outfit.price) : ""}</Text>
-            </View>
-            {(outfit.addOns || []).map((addOn, ai) => (
+        {outfits.map((outfit, i) => {
+          const itemPrice = Number(outfit.price) || 0;
+          const addOns = outfit.addOns || [];
+          const itemTotal = itemPrice + addOns.reduce(
+            (sum, addOn) => sum + (Number(addOn.price) || 0),
+            0,
+          );
+          const isLastOutfit = i === outfits.length - 1;
+
+          return (
+            <React.Fragment key={outfit.id}>
               <View
-                key={addOn.id}
-                style={i === outfits.length - 1 && ai === (outfit.addOns || []).length - 1 ? S.tableRowLast : S.tableRow}
+                style={isLastOutfit && itemPrice === 0 && addOns.length === 0 ? S.tableRowLast : S.tableRow}
               >
-                <Text style={S.colNo} />
-                <Text style={{ ...S.colName, color: "#666666", fontSize: 9 }}>
-                  ↳ {addOn.name}{addOn.notes ? ` — ${addOn.notes}` : ""}
-                </Text>
-                <Text style={{ ...S.colType, color: "#666666", fontSize: 9 }}>Add-on</Text>
-                <Text style={{ ...S.colPrice, color: "#666666", fontSize: 9 }}>{fmtCurrency(addOn.price)}</Text>
+                <Text style={S.colNo}>{i + 1}</Text>
+                <Text style={S.colName}>{outfit.name}</Text>
+                <Text style={S.colType}>{outfit.type}</Text>
+                <Text style={S.colPrice}>{itemTotal > 0 ? fmtCurrency(itemTotal) : ""}</Text>
               </View>
-            ))}
-          </React.Fragment>
-        ))}
+              {itemPrice > 0 && (
+                <View style={isLastOutfit && addOns.length === 0 ? S.tableRowLast : S.tableRow}>
+                  <Text style={S.colNo} />
+                  <Text style={{ ...S.colName, color: "#666666", fontSize: 9 }}>↳ Item price</Text>
+                  <Text style={S.colType} />
+                  <Text style={{ ...S.colPrice, color: "#666666", fontSize: 9 }}>{fmtCurrency(itemPrice)}</Text>
+                </View>
+              )}
+              {addOns.map((addOn, ai) => (
+                <View
+                  key={addOn.id}
+                  style={isLastOutfit && ai === addOns.length - 1 ? S.tableRowLast : S.tableRow}
+                >
+                  <Text style={S.colNo} />
+                  <Text style={{ ...S.colName, color: "#666666", fontSize: 9 }}>
+                    ↳ {addOn.name}{addOn.notes ? ` — ${addOn.notes}` : ""}
+                  </Text>
+                  <Text style={{ ...S.colType, color: "#666666", fontSize: 9 }}>Add-on</Text>
+                  <Text style={{ ...S.colPrice, color: "#666666", fontSize: 9 }}>{fmtCurrency(addOn.price)}</Text>
+                </View>
+              ))}
+            </React.Fragment>
+          );
+        })}
 
         {/* ── Payments ── */}
         {settledPayments.length > 0 && (
