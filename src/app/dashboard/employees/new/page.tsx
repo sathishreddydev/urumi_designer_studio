@@ -125,13 +125,7 @@ export default function NewEmployeePage() {
                     content: role,
                   }))}
                 />
-                <Input
-                  variant="secondary"
 
-                  {...register("jobRole", { required: "Job role is required" })}
-                  placeholder="Or type a custom role"
-                  className="mt-1"
-                />
                 {errors.jobRole && <p className="text-xs text-danger">{errors.jobRole.message}</p>}
               </div>
 

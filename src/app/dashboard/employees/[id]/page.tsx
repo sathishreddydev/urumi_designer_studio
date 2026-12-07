@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectField } from "@/components/ui/select-field";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -56,6 +58,18 @@ function formatDate(d: string) {
   return new Date(d + "T00:00:00").toLocaleDateString("en-IN", {
     day: "numeric", month: "short", year: "numeric",
   });
+}
+
+function dateFromYMD(value: string | null) {
+  if (!value) return undefined;
+  const [year, month, day] = value.split("-").map(Number);
+  return Number.isFinite(year) && Number.isFinite(month) && Number.isFinite(day)
+    ? new Date(year, month - 1, day)
+    : undefined;
+}
+
+function dateToYMD(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 const ATTENDANCE_COLORS: Record<string, string> = {
@@ -230,6 +244,72 @@ export default function EmployeeDetailPage() {
   );
 }
 
+function EmploymentDateButton({
+  label,
+  value,
+  onChange,
+  disabled,
+  isCurrent,
+}: {
+  label: string;
+  value: string | null;
+  onChange: (value: string | null) => void;
+  disabled?: { before?: Date; after?: Date };
+  isCurrent?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const selectedDate = dateFromYMD(value);
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          aria-label={label}
+          className="w-full justify-start gap-2 text-left font-normal"
+        >
+          <CalendarDays className="size-4 shrink-0 text-muted" />
+          {isCurrent && !value
+            ? "Current period"
+            : selectedDate
+              ? selectedDate.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+              : "Choose date"}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-auto border border-border bg-background p-2 shadow-lg">
+        <Calendar
+          mode="single"
+          selected={selectedDate}
+          defaultMonth={selectedDate ?? new Date()}
+          disabled={disabled}
+          onSelect={(date) => {
+            if (!date) return;
+            onChange(dateToYMD(date));
+            setOpen(false);
+          }}
+        />
+        {isCurrent && (
+          <div className="border-t border-border px-2 pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="w-full"
+              onClick={() => {
+                onChange(null);
+                setOpen(false);
+              }}
+            >
+              Leave open (current period)
+            </Button>
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function EmploymentHistory({ employeeId, periods }: { employeeId: string; periods: EmploymentPeriod[] }) {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<EmploymentPeriod[]>(periods);
@@ -270,23 +350,28 @@ function EmploymentHistory({ employeeId, periods }: { employeeId: string; period
           Attendance is allowed only on dates inside these periods. Leave the end date empty for a current period.
         </p>
         {draft.map((period, index) => (
-          <div key={`${index}-${period.startDate}`} className="grid grid-cols-[1fr_1fr_auto] items-end gap-2">
+          <div key={`${index}-${period.startDate}`} className="grid grid-cols-1 items-end gap-2 sm:grid-cols-[1fr_1fr_auto]">
             <div className="space-y-1">
               <Label className="text-xs">From</Label>
-              <Input
-                variant="secondary"
-                type="date"
+              <EmploymentDateButton
+                label={`Choose start date for employment period ${index + 1}`}
                 value={period.startDate}
-                onChange={(event) => setDraft((items) => items.map((item, i) => i === index ? { ...item, startDate: event.target.value } : item))}
+                disabled={period.endDate ? { after: dateFromYMD(period.endDate) } : undefined}
+                onChange={(value) => setDraft((items) => items.map((item, i) =>
+                  i === index ? { ...item, startDate: value ?? today() } : item
+                ))}
               />
             </div>
             <div className="space-y-1">
               <Label className="text-xs">Through</Label>
-              <Input
-                variant="secondary"
-                type="date"
-                value={period.endDate ?? ""}
-                onChange={(event) => setDraft((items) => items.map((item, i) => i === index ? { ...item, endDate: event.target.value || null } : item))}
+              <EmploymentDateButton
+                label={`Choose end date for employment period ${index + 1}`}
+                value={period.endDate}
+                isCurrent
+                disabled={period.startDate ? { before: dateFromYMD(period.startDate) } : undefined}
+                onChange={(value) => setDraft((items) => items.map((item, i) =>
+                  i === index ? { ...item, endDate: value } : item
+                ))}
               />
             </div>
             <Button variant="outline" size="sm" onClick={() => setDraft((items) => items.filter((_, i) => i !== index))}>
