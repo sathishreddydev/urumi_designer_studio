@@ -13,6 +13,7 @@ export default async function PortalIndexPage() {
     phone: string | null;
     email: string | null;
     instagramHandle: string | null;
+    addresses: string[];
   } | null = null;
 
   try {
@@ -25,6 +26,7 @@ export default async function PortalIndexPage() {
         phone: tenant.phone,
         email: tenant.email,
         instagramHandle: tenant.instagramHandle,
+        addresses: tenant.addresses,
       };
     });
   } catch (error) {

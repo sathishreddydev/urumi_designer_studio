@@ -1,9 +1,10 @@
 "use client";
 
-import { Scissors, Shirt, Ruler, Star, Mail, Phone, MessageCircle, Instagram } from "lucide-react";
+import { Scissors, Shirt, Ruler, Star, Mail, Phone, MessageCircle, Instagram, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { LinkifiedAddress } from "@/components/portal/shared/linkified-address";
 
 interface Studio {
   name: string;
@@ -12,6 +13,7 @@ interface Studio {
   phone: string | null;
   email: string | null;
   instagramHandle: string | null;
+  addresses: string[];
 }
 
 const features = [
@@ -249,6 +251,24 @@ export function PortalLandingPage({ studio }: { studio: Studio | null }) {
                   Visit the studio in person or ask them to share their contact details with you.
                 </p>
               )}
+              {studio?.addresses?.length ? (
+                <div className="mt-5 space-y-3 border-t pt-4">
+                  <h3 className="flex items-center gap-2 text-sm font-semibold">
+                    <MapPin className="h-4 w-4 text-purple-700 dark:text-purple-300" />
+                    Studio locations
+                  </h3>
+                  <ul className="grid max-w-2xl gap-2 sm:grid-cols-2">
+                    {studio.addresses.map((address, index) => (
+                      <li
+                        key={`${address}-${index}`}
+                        className="whitespace-pre-line rounded-lg border bg-surface-secondary/20 px-3 py-2 text-sm"
+                      >
+                        <LinkifiedAddress address={address} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           </CardContent>
         </Card>

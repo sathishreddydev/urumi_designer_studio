@@ -11,13 +11,14 @@ import { PortalSidebar } from "@/components/portal/layout/portal-sidebar";
 import { PortalContextProvider } from "@/components/portal/portal-context";
 import { usePortalTheme } from "@/components/portal/portal-theme-provider";
 import { fmtPrice, outfitTotals } from "@/components/portal/shared/portal-utils";
+import { PortalOrderHelpLink } from "@/components/portal/shared/portal-order-help-link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/searchInput";
 
 /* ── Portal loading skeleton ───────────────────────────── */
 
-type PortalRoute = "orders" | "measurements" | "detail";
+type PortalRoute = "orders" | "measurements" | "contact" | "detail";
 
 function PortalLoadingSkeleton({ route }: { route: PortalRoute }) {
   const bone = "skeleton-shimmer rounded bg-white/15";
@@ -80,6 +81,7 @@ function PortalLoadingSkeleton({ route }: { route: PortalRoute }) {
           {/* Content skeleton based on route */}
           {route === "orders" && <OrdersContentSkeleton lightBone={lightBone} />}
           {route === "measurements" && <MeasurementsContentSkeleton lightBone={lightBone} />}
+          {route === "contact" && <MeasurementsContentSkeleton lightBone={lightBone} />}
           {route === "detail" && <DetailContentSkeleton lightBone={lightBone} />}
         </div>
       </main>
@@ -249,19 +251,34 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const { theme } = usePortalTheme();
   const [searchQuery, setSearchQuery] = useState("");
   const isMeasurements = pathname.endsWith("/measurements");
+  const isContact = pathname.endsWith("/contactUS");
   const isOutfitDetail = /\/orders\/[^/]+\/?$/.test(pathname);
-  const activeView = isMeasurements ? "measurements" : "orders";
+  const activeView = isMeasurements
+    ? "measurements"
+    : isContact
+      ? "contactUS"
+      : "orders";
   const outfitId = isOutfitDetail
     ? pathname.split("/").filter(Boolean).pop()
     : undefined;
-  const currentOutfit = outfitId
-    ? data?.orders
-      ?.flatMap((order: any) => order.outfits ?? [])
-      .find((outfit: any) => outfit.id === outfitId)
+  const currentOrder = outfitId
+    ? data?.orders?.find((order: any) =>
+        order.outfits?.some((outfit: any) => outfit.id === outfitId),
+      )
     : undefined;
+  const currentOutfit = currentOrder?.outfits?.find(
+    (outfit: any) => outfit.id === outfitId,
+  );
 
   if (loading) {
-    return <PortalLoadingSkeleton route={isMeasurements ? "measurements" : isOutfitDetail ? "detail" : "orders"} />;
+    const route = isMeasurements
+      ? "measurements"
+      : isContact
+        ? "contact"
+        : isOutfitDetail
+          ? "detail"
+          : "orders";
+    return <PortalLoadingSkeleton route={route} />;
   }
 
   if (error || !data) {
@@ -338,12 +355,22 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                       </span>
                     )}
                   </div>
+                  {currentOrder && currentOutfit && (
+                    <PortalOrderHelpLink
+                      orderNumber={currentOrder.orderNumber}
+                      outfitName={currentOutfit.name}
+                    />
+                  )}
                 </div>
               ) : (
                 <div className="flex w-full items-center justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">
-                      {isMeasurements ? "Measurements" : "Orders"}
+                      {isMeasurements
+                        ? "Measurements"
+                        : isContact
+                          ? "Contact Us"
+                          : "Orders"}
                     </h1>
                     {data.customer?.name && (
                       <p className="mt-1 truncate text-xs text-muted">

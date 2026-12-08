@@ -26,6 +26,7 @@ import {
   Mail,
   MessageCircle,
   Instagram,
+  MapPin,
 } from "lucide-react";
 import { compressImageForUpload } from "@/lib/compress-image";
 
@@ -41,6 +42,7 @@ interface Studio {
   phone: string | null;
   email: string | null;
   instagramHandle: string | null;
+  addresses: string[];
 }
 
 interface StudioFormProps {
@@ -195,6 +197,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
     phone: null,
     email: null,
     instagramHandle: null,
+    addresses: [""],
   });
   // Track the original loaded deactivateAt so we can tell if the user changed it
   const [savedDeactivateAt, setSavedDeactivateAt] = useState<string | null>(null);
@@ -237,7 +240,10 @@ export function StudioForm({ studioId }: StudioFormProps) {
       })
       .then((result) => {
         if (result) {
-          setStudio(result);
+          setStudio({
+            ...result,
+            addresses: result.addresses?.length ? result.addresses : [""],
+          });
           setSavedDeactivateAt(result.deactivateAt);
           setUseLogoAsFavicon(false);
         }
@@ -273,6 +279,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
       formData.set("deactivateAt", studio.deactivateAt ?? "");
     }
     formData.set("notes", studio.notes);
+    formData.set("addresses", JSON.stringify(studio.addresses));
     if (studio.whatsapp !== null && studio.whatsapp !== undefined) formData.set("whatsapp", studio.whatsapp);
     if (studio.phone !== null && studio.phone !== undefined) formData.set("phone", studio.phone);
     if (studio.email !== null && studio.email !== undefined) formData.set("email", studio.email);
@@ -292,7 +299,13 @@ export function StudioForm({ studioId }: StudioFormProps) {
       if (editing) {
         // Sync state from server response so displayed values are accurate
         if (result.studio) {
-          setStudio((s) => ({ ...s, ...result.studio }));
+          setStudio((s) => ({
+            ...s,
+            ...result.studio,
+            addresses: result.studio.addresses?.length
+              ? result.studio.addresses
+              : [""],
+          }));
           setSavedDeactivateAt(result.studio.deactivateAt ?? null);
         }
         setSuccessMessage("Studio updated successfully.");
@@ -610,6 +623,88 @@ export function StudioForm({ studioId }: StudioFormProps) {
                 </div>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* ── Studio addresses ── */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <MapPin className="h-4 w-4 text-muted" />
+              Studio addresses
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-xs text-muted">
+              Add one or more studio locations. These addresses are shown to
+              customers on the portal.
+            </p>
+            <div className="space-y-4">
+              {studio.addresses.map((address, index) => (
+                <div
+                  key={index}
+                  className="space-y-2 rounded-lg border p-3"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <Label
+                      htmlFor={`studio-address-${index}`}
+                      className="text-xs font-medium uppercase tracking-wide text-muted"
+                    >
+                      Address {index + 1}
+                    </Label>
+                    {studio.addresses.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={saving}
+                        aria-label={`Remove address ${index + 1}`}
+                        onClick={() =>
+                          setStudio((current) => ({
+                            ...current,
+                            addresses: current.addresses.filter(
+                              (_, addressIndex) => addressIndex !== index,
+                            ),
+                          }))
+                        }
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                  <Textarea
+                    id={`studio-address-${index}`}
+                    maxLength={500}
+                    rows={3}
+                    placeholder="Street, city, state, postal code"
+                    value={address}
+                    disabled={saving}
+                    onChange={(event) =>
+                      setStudio((current) => ({
+                        ...current,
+                        addresses: current.addresses.map((value, addressIndex) =>
+                          addressIndex === index ? event.target.value : value,
+                        ),
+                      }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() =>
+                setStudio((current) => ({
+                  ...current,
+                  addresses: [...current.addresses, ""],
+                }))
+              }
+            >
+              Add another address
+            </Button>
           </CardContent>
         </Card>
 

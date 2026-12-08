@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { PaymentHistoryDialog } from "@/components/portal/shared/payment-history-dialog";
+import { PortalOrderHelpLink } from "@/components/portal/shared/portal-order-help-link";
 import {
   fmtPrice,
   orderTotals,
@@ -55,7 +56,10 @@ export function MobileOrdersView({
                 <Badge className="shrink-0 bg-accent/10 text-accent border-accent/20 text-[9px] font-semibold px-1.5">
                   {order.outfits.length} Outfit{order.outfits.length !== 1 ? "s" : ""}
                 </Badge>
-                <PaymentHistoryDialog order={order} />
+                <div className="flex items-center gap-1">
+                  <PortalOrderHelpLink orderNumber={order.orderNumber} />
+                  <PaymentHistoryDialog order={order} />
+                </div>
               </div>
             </div>
 

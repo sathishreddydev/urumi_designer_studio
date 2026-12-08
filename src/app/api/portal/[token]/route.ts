@@ -136,16 +136,22 @@ export const GET = withTenant(async (
       })
     );
 
+    const tenant = getTenantContext();
     return NextResponse.json({
       studio: {
-        name: getTenantContext().name,
-        logoUrl: getTenantContext().logoUrl,
+        name: tenant.name,
+        logoUrl: tenant.logoUrl,
+        whatsapp: tenant.whatsapp,
+        phone: tenant.phone,
+        email: tenant.email,
+        instagramHandle: tenant.instagramHandle,
+        addresses: tenant.addresses,
       },
       customer: { name: customer.name },
       measurements: latestMeasurement ? latestMeasurement.values : null,
       orders: ordersWithDetails.map((order) => ({
         ...order,
-        studioName: getTenantContext().name,
+        studioName: tenant.name,
       })),
     });
   } catch (error) {

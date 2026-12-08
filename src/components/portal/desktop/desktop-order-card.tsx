@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { PaymentHistoryDialog } from "@/components/portal/shared/payment-history-dialog";
+import { PortalOrderHelpLink } from "@/components/portal/shared/portal-order-help-link";
 import { fmtPrice, outfitTotals, orderTotals, outfitThumbnail } from "@/components/portal/shared/portal-utils";
 import { formatDate } from "@/lib/utils";
 
@@ -59,6 +60,7 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
             )}
           </div>
           <PaymentHistoryDialog order={order} />
+          <PortalOrderHelpLink orderNumber={order.orderNumber} />
           {/* <Button
             variant="outline"
             size="sm"

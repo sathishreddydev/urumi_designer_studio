@@ -6,6 +6,7 @@ import { queryMaster } from "@/lib/tenant-registry/db";
 import { getStudioFaviconUrl, getStudioLogoUrl } from "@/lib/tenant-registry/logo-data";
 import { isOwnerAuthenticated } from "@/lib/tenant-registry/owner-auth";
 import { decryptTenantSecret } from "@/lib/tenant-registry/crypto";
+import { parseStudioAddresses } from "@/lib/tenant-registry/addresses";
 import { Pool } from "pg";
 
 export const runtime = "nodejs";
@@ -25,6 +26,7 @@ interface StudioRow {
   phone: string | null;
   email: string | null;
   instagram_handle: string | null;
+  addresses: string[] | null;
 }
 
 type StudioHealthRow = StudioRow & { database_url_encrypted: string };
@@ -178,6 +180,7 @@ export async function POST(request: Request) {
     const phoneValue = formData.get("phone");
     const emailValue = formData.get("email");
     const instagramHandleValue = formData.get("instagramHandle");
+    const addressResult = parseStudioAddresses(formData.get("addresses"));
     if (
       typeof nameValue !== "string" ||
       typeof domainValue !== "string" ||
@@ -188,9 +191,13 @@ export async function POST(request: Request) {
       (whatsappValue !== null && typeof whatsappValue !== "string") ||
       (phoneValue !== null && typeof phoneValue !== "string") ||
       (emailValue !== null && typeof emailValue !== "string") ||
-      (instagramHandleValue !== null && typeof instagramHandleValue !== "string")
+      (instagramHandleValue !== null && typeof instagramHandleValue !== "string") ||
+      addressResult.error
     ) {
-      return NextResponse.json({ error: "All studio fields are required" }, { status: 400 });
+      return NextResponse.json(
+        { error: addressResult.error || "All studio fields are required" },
+        { status: 400 },
+      );
     }
 
     const name = nameValue.trim();
@@ -251,12 +258,13 @@ export async function POST(request: Request) {
     const { rows } = await queryMaster<StudioRow>(
       `INSERT INTO tenant_registry_studios
          (id, name, domain, logo_url, logo_data, favicon_data, database_url_encrypted, cloudinary_url_encrypted,
-          deactivate_at, notes, whatsapp, phone, email, instagram_handle)
-       VALUES ($1, $2, $3, '', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+          deactivate_at, notes, whatsapp, phone, email, instagram_handle, addresses)
+       VALUES ($1, $2, $3, '', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb)
        RETURNING id, name, domain, logo_url, logo_data, favicon_data, active, deactivate_at, notes, created_at,
-                 whatsapp, phone, email, instagram_handle`,
+                 whatsapp, phone, email, instagram_handle, addresses`,
       [randomUUID(), name, domain, logoData, faviconData, databaseUrlEncrypted, cloudinaryUrlEncrypted,
-       deactivateAt, notes, whatsapp, phone, email, instagramHandle]
+       deactivateAt, notes, whatsapp, phone, email, instagramHandle,
+       JSON.stringify(addressResult.addresses ?? [])]
     );
 
     const studio = rows[0];
@@ -275,6 +283,7 @@ export async function POST(request: Request) {
         phone: studio.phone,
         email: studio.email,
         instagramHandle: studio.instagram_handle,
+        addresses: studio.addresses ?? [],
       },
     }, { status: 201 });
   } catch (error) {

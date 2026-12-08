@@ -18,6 +18,7 @@ export interface TenantContext {
   phone:           string | null;
   email:           string | null;
   instagramHandle: string | null;
+  addresses:       string[];
 }
 
 const tenantContext = new AsyncLocalStorage<TenantContext>();

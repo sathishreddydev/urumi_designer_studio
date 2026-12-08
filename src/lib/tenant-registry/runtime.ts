@@ -5,6 +5,7 @@ import { runWithTenantContext, type TenantContext } from "@/lib/tenant-registry/
 import { normalizeCloudinaryUrl, normalizeDomain, normalizePostgresUrl } from "@/lib/tenant-registry/domain";
 import { getStudioLogoUrl } from "@/lib/tenant-registry/logo-data";
 import { queryMaster } from "@/lib/tenant-registry/db";
+import { parseStudioAddresses } from "@/lib/tenant-registry/addresses";
 
 interface TenantRow {
   id: string;
@@ -20,6 +21,7 @@ interface TenantRow {
   phone: string | null;
   email: string | null;
   instagram_handle: string | null;
+  addresses: string[] | null;
 }
 
 export class TenantResolutionError extends Error {
@@ -42,6 +44,7 @@ export class InactiveStudioError extends TenantResolutionError {
  *   DATABASE_URL      – the tenant Neon (or local) postgres URL
  *   CLOUDINARY_URL    – cloudinary://key:secret@cloud_name  (optional; uploads are skipped if absent)
  *   LOCAL_STUDIO_NAME – display name shown in the UI  (default: "Local Studio")
+ *   LOCAL_ADDRESSES   – JSON array of studio addresses (default: [])
  */
 function resolveLocalTenantContext(): TenantContext | null {
   if (process.env.NODE_ENV !== "development") return null;
@@ -62,6 +65,15 @@ function resolveLocalTenantContext(): TenantContext | null {
   }
 
   const tenantDbUrl = normalizePostgresUrl(databaseUrl);
+  const parsedAddresses = parseStudioAddresses(
+    process.env.LOCAL_ADDRESSES?.trim() || "[]",
+  );
+  if (parsedAddresses.error || parsedAddresses.addresses === null) {
+    throw new Error(
+      `Invalid LOCAL_ADDRESSES: ${parsedAddresses.error ?? "expected a JSON array"}`,
+    );
+  }
+
   return {
     id: "local",
     name: process.env.LOCAL_STUDIO_NAME ?? "Local Studio",
@@ -74,6 +86,7 @@ function resolveLocalTenantContext(): TenantContext | null {
     phone:           process.env.LOCAL_PHONE?.trim()            || null,
     email:           process.env.LOCAL_EMAIL?.trim()            || null,
     instagramHandle: process.env.LOCAL_INSTAGRAM_HANDLE?.trim() || null,
+    addresses: parsedAddresses.addresses,
   };
 }
 
@@ -96,7 +109,7 @@ async function resolveTenantContext(host: string | null): Promise<TenantContext>
 
   const { rows } = await queryMaster<TenantRow>(
     `SELECT id, name, domain, logo_url, logo_data, active, deactivate_at, database_url_encrypted, cloudinary_url_encrypted,
-            whatsapp, phone, email, instagram_handle
+            whatsapp, phone, email, instagram_handle, addresses
      FROM tenant_registry_studios
      WHERE domain = $1
      LIMIT 1`,
@@ -136,6 +149,7 @@ async function resolveTenantContext(host: string | null): Promise<TenantContext>
     phone:           studio.phone           ?? null,
     email:           studio.email           ?? null,
     instagramHandle: studio.instagram_handle ?? null,
+    addresses:       studio.addresses       ?? [],
   };
 }
 

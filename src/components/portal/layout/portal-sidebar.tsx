@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Button } from "@heroui/react";
-import { Menu, Moon, Ruler, Scissors, ShoppingBag, Sun, X } from "lucide-react";
+import { Mail, Menu, Moon, Ruler, Scissors, ShoppingBag, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { usePortalTheme } from "@/components/portal/portal-theme-provider";
 
-export type PortalView = "orders" | "measurements";
+export type PortalView = "orders" | "measurements" | "contactUS";
 
 interface PortalSidebarProps {
   studioName: string;
@@ -30,6 +30,7 @@ export function PortalSidebar({
   const navItems = [
     { view: "orders" as const, label: "Orders", icon: ShoppingBag },
     { view: "measurements" as const, label: "Measurements", icon: Ruler },
+    { view: "contactUS" as const, label: "Contact Us", icon: Mail },
   ];
 
   return (
