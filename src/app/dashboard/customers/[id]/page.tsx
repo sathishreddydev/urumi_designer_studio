@@ -546,7 +546,7 @@ export default function CustomerDetailPage({
                       className="pl-9"
                     />
                   </div>
-                  {orderStatuses.length > 1 && (
+                  {/* {orderStatuses.length > 1 && (
                     <SelectField
                       value={orderStatusFilter}
                       onChange={setOrderStatusFilter}
@@ -563,7 +563,7 @@ export default function CustomerDetailPage({
                         })),
                       ]}
                     />
-                  )}
+                  )} */}
                 </div>
               </CardContent>
             )}
