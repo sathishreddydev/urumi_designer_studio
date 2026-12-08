@@ -26,7 +26,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { SelectField } from "@/components/ui/select-field";
 import { usePermissions } from "@/hooks/use-permissions";
 import { toast } from "@/hooks/use-toast";
 import { formatDate, formatStatus, getStatusColor } from "@/lib/utils";
@@ -66,6 +65,7 @@ import { use, useCallback, useEffect, useMemo, useState } from "react";
 import { MeasurementVoiceInput } from "@/components/measurement-voice-input";
 import { CameraCaptureModal } from "@/components/camera-capture-modal";
 import { MeasurementZoomModal } from "@/components/measurement-zoom-modal";
+import { SearchInput } from "@/components/ui/searchInput";
 // Body measurements grouped into sections.
 // Each section has a number, title, and ordered fields.
 const BODY_MEASUREMENT_SECTIONS = [
@@ -486,12 +486,31 @@ export default function CustomerDetailPage({
 
   return (
     <div className="space-y-4">
-      <DashboardHeader className="flex items-center justify-between">
-        <Link href="/dashboard/customers">
-          <Button variant="ghost" size="sm" className="gap-1 -ml-2">
-            <ArrowLeft className="h-4 w-4" /> Customers
-          </Button>
-        </Link>
+      <DashboardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2">
+          <Link href="/dashboard/customers" aria-label="Back to customers" title="Back to customers">
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          </Link>
+          <h1 className="text-lg font-semibold">Customer</h1>
+        </div>
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          {totalOrders > 0 && (
+            <SearchInput
+              placeholder="Search orders or outfits..."
+              value={orderSearch}
+              onChange={(value) => setOrderSearch(value)}
+              className="pl-9"
+            />
+          )}
+          <Link href={`/dashboard/orders/new?customerId=${customer.id}`} className="shrink-0">
+            <Button size="sm" className="text-xs px-2 h-8">
+              <Plus className="h-3.5 w-3.5 sm:mr-1" />
+              <span className="hidden sm:inline">New Order</span>
+            </Button>
+          </Link>
+        </div>
       </DashboardHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -504,69 +523,7 @@ export default function CustomerDetailPage({
               <CardTitle className="text-lg font-semibold flex items-center gap-2 truncate pr-2">
                 <ShoppingBag className="h-5 w-5 shrink-0" /> <span className="truncate">Orders ({totalOrders})</span>
               </CardTitle>
-              <div className="flex items-center gap-1.5 shrink-0">
-                {customer.portalToken && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-xs px-2 h-8"
-                    onClick={() => {
-                      const url = `${window.location.origin}/portal/${customer.portalToken}`;
-                      const message = `Hi ${customer.name}! Track your outfit progress here: ${url}`;
-                      window.open(
-                        `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-                          message,
-                        )}`,
-                        "_blank",
-                      );
-                    }}
-                  >
-                    <Share2 className="h-3.5 w-3.5 sm:mr-1" />
-                    <span className="hidden sm:inline">Share Portal</span>
-                  </Button>
-                )}
-                <Link href={`/dashboard/orders/new?customerId=${customer.id}`}>
-                  <Button size="sm" className="text-xs px-2 h-8">
-                    <Plus className="h-3.5 w-3.5 sm:mr-1" />
-                    <span className="hidden sm:inline">New Order</span>
-                  </Button>
-                </Link>
-              </div>
             </CardHeader>
-            {totalOrders > 0 && (
-              <CardContent className="pt-0 space-y-3">
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
-                    <Input
-                      variant="secondary"
-                      placeholder="Search orders or outfits..."
-                      value={orderSearch}
-                      onChange={(e) => setOrderSearch(e.target.value)}
-                      className="pl-9"
-                    />
-                  </div>
-                  {/* {orderStatuses.length > 1 && (
-                    <SelectField
-                      value={orderStatusFilter}
-                      onChange={setOrderStatusFilter}
-                      variant="secondary"
-                      className="sm:w-[160px] shrink-0"
-                      triggerClassName="px-3"
-                      placeholder="All Statuses"
-                      options={[
-                        { id: "all", textValue: "All Statuses", content: "All Statuses" },
-                        ...orderStatuses.map((status: string) => ({
-                          id: status,
-                          textValue: status,
-                          content: status,
-                        })),
-                      ]}
-                    />
-                  )} */}
-                </div>
-              </CardContent>
-            )}
           </Card>
 
           {totalOrders === 0 ? (
@@ -741,6 +698,26 @@ export default function CustomerDetailPage({
                 </p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
+                {customer.portalToken && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-xs px-2 h-8"
+                    onClick={() => {
+                      const url = `${window.location.origin}/portal/${customer.portalToken}`;
+                      const message = `Hi ${customer.name}! Track your outfit progress here: ${url}`;
+                      window.open(
+                        `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
+                          message,
+                        )}`,
+                        "_blank",
+                      );
+                    }}
+                  >
+                    <Share2 className="h-3.5 w-3.5 sm:mr-1" />
+                    <span className="hidden sm:inline">Share Portal</span>
+                  </Button>
+                )}
                 <Link href={`/dashboard/customers/${customer.id}/edit`}>
                   <Button variant="ghost" size="icon" className="h-8 w-8">
                     <Pencil className="h-4 w-4" />
