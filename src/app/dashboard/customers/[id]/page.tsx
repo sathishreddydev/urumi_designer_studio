@@ -487,13 +487,18 @@ export default function CustomerDetailPage({
   return (
     <div className="space-y-4">
       <DashboardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex items-start gap-2">
           <Link href="/dashboard/customers" aria-label="Back to customers" title="Back to customers">
             <Button variant="ghost" size="icon" className="h-8 w-8">
               <ArrowLeft className="h-4 w-4" />
             </Button>
           </Link>
-          <h1 className="text-lg font-semibold">Customer</h1>
+          <div>
+            <h1 className="text-lg font-semibold">Customer</h1>
+            <p className="text-xs text-muted">
+              {totalOrders} {totalOrders === 1 ? "order" : "orders"}
+            </p>
+          </div>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">
           {totalOrders > 0 && (
@@ -518,13 +523,7 @@ export default function CustomerDetailPage({
         {/* LEFT COLUMN: ORDERS & TRACKING                            */}
         {/* ========================================================= */}
         <div className="lg:col-span-7 space-y-4 lg:overflow-y-auto order-2 lg:order-1">
-          <Card>
-            <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0">
-              <CardTitle className="text-lg font-semibold flex items-center gap-2 truncate pr-2">
-                <ShoppingBag className="h-5 w-5 shrink-0" /> <span className="truncate">Orders ({totalOrders})</span>
-              </CardTitle>
-            </CardHeader>
-          </Card>
+
 
           {totalOrders === 0 ? (
             <Card>
