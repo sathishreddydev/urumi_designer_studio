@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import {
   Building2,
   KeyRound,
@@ -15,6 +14,10 @@ import {
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  ThemeScopeProvider,
+  useThemeScope,
+} from "@/components/theme-scope-provider";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -22,12 +25,13 @@ const navItems = [
   { label: "Add studio", href: "/owner/newStudio", icon: Plus },
   { label: "Account", href: "/owner/account", icon: KeyRound },
 ];
+const OWNER_THEME_STORAGE_KEY = "owner-theme";
 
-export default function OwnerLayout({ children }: { children: React.ReactNode }) {
+function OwnerLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, toggleTheme } = useThemeScope();
   const navSections = [
     { label: "Overview", items: navItems.slice(0, 1) },
     { label: "Studio Management", items: navItems.slice(1) },
@@ -124,12 +128,16 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
           <div className="mb-1 flex items-center justify-between">
             <Button
               variant="ghost"
-              size="sm"
-              onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-              aria-label="Toggle theme"
+              size="icon"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
             >
-              <Sun className="h-4 w-4 dark:hidden" />
-              <Moon className="hidden h-4 w-4 dark:block" />
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
             </Button>
             <Button variant="ghost" size="sm" className="flex-none justify-center gap-2" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
@@ -143,5 +151,21 @@ export default function OwnerLayout({ children }: { children: React.ReactNode })
         <div className="mx-auto w-full max-w-6xl p-3 sm:p-5 lg:p-6 xl:p-8">{children}</div>
       </main>
     </div>
+  );
+}
+
+export default function OwnerLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <ThemeScopeProvider
+      storageKey={OWNER_THEME_STORAGE_KEY}
+      scopeClassName="owner-theme-root"
+      applyToDocument
+    >
+      <OwnerLayoutContent>{children}</OwnerLayoutContent>
+    </ThemeScopeProvider>
   );
 }

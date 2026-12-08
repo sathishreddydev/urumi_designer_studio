@@ -6,7 +6,7 @@ import { AlertTriangle } from "lucide-react";
 
 export function OwnerSessionExpiryWarning() {
   const [expiresAt, setExpiresAt] = useState<number | null>(null);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(0);
   const [expired, setExpired] = useState(false);
   const [error, setError] = useState("");
 
@@ -41,19 +41,20 @@ export function OwnerSessionExpiryWarning() {
     }
 
     void loadSession();
-    const refreshInterval = window.setInterval(loadSession, 60_000);
+    const refreshInterval = setInterval(loadSession, 60_000);
     const renewalHandler = () => { void loadSession(); };
     window.addEventListener("owner-session-renewed", renewalHandler);
     return () => {
       active = false;
-      window.clearInterval(refreshInterval);
+      clearInterval(refreshInterval);
       window.removeEventListener("owner-session-renewed", renewalHandler);
     };
   }, []);
 
   useEffect(() => {
-    const clockInterval = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(clockInterval);
+    setNow(Date.now());
+    const clockInterval = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(clockInterval);
   }, []);
 
   const remainingMs = expiresAt === null ? null : expiresAt - now;

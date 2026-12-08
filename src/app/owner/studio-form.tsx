@@ -22,6 +22,11 @@ import {
   Loader2,
   CalendarClock,
   X,
+  Phone,
+  Mail,
+  MessageCircle,
+  Instagram,
+  MapPin,
 } from "lucide-react";
 import { compressImageForUpload } from "@/lib/compress-image";
 
@@ -33,6 +38,11 @@ interface Studio {
   active: boolean;
   deactivateAt: string | null;
   notes: string;
+  whatsapp: string | null;
+  phone: string | null;
+  email: string | null;
+  instagramHandle: string | null;
+  addresses: string[];
 }
 
 interface StudioFormProps {
@@ -183,6 +193,11 @@ export function StudioForm({ studioId }: StudioFormProps) {
     active: true,
     deactivateAt: null,
     notes: "",
+    whatsapp: null,
+    phone: null,
+    email: null,
+    instagramHandle: null,
+    addresses: [""],
   });
   // Track the original loaded deactivateAt so we can tell if the user changed it
   const [savedDeactivateAt, setSavedDeactivateAt] = useState<string | null>(null);
@@ -225,7 +240,10 @@ export function StudioForm({ studioId }: StudioFormProps) {
       })
       .then((result) => {
         if (result) {
-          setStudio(result);
+          setStudio({
+            ...result,
+            addresses: result.addresses?.length ? result.addresses : [""],
+          });
           setSavedDeactivateAt(result.deactivateAt);
           setUseLogoAsFavicon(false);
         }
@@ -261,6 +279,11 @@ export function StudioForm({ studioId }: StudioFormProps) {
       formData.set("deactivateAt", studio.deactivateAt ?? "");
     }
     formData.set("notes", studio.notes);
+    formData.set("addresses", JSON.stringify(studio.addresses));
+    if (studio.whatsapp !== null && studio.whatsapp !== undefined) formData.set("whatsapp", studio.whatsapp);
+    if (studio.phone !== null && studio.phone !== undefined) formData.set("phone", studio.phone);
+    if (studio.email !== null && studio.email !== undefined) formData.set("email", studio.email);
+    if (studio.instagramHandle !== null && studio.instagramHandle !== undefined) formData.set("instagramHandle", studio.instagramHandle);
 
     try {
       const response = await fetch(
@@ -276,7 +299,13 @@ export function StudioForm({ studioId }: StudioFormProps) {
       if (editing) {
         // Sync state from server response so displayed values are accurate
         if (result.studio) {
-          setStudio((s) => ({ ...s, ...result.studio }));
+          setStudio((s) => ({
+            ...s,
+            ...result.studio,
+            addresses: result.studio.addresses?.length
+              ? result.studio.addresses
+              : [""],
+          }));
           setSavedDeactivateAt(result.studio.deactivateAt ?? null);
         }
         setSuccessMessage("Studio updated successfully.");
@@ -293,12 +322,75 @@ export function StudioForm({ studioId }: StudioFormProps) {
   }
 
   if (loading) {
+    const bone = "skeleton-shimmer rounded bg-surface-secondary";
     return (
-      <main className="flex min-h-64 items-center justify-center">
-        <div className="flex items-center gap-2 text-muted">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          <span className="text-sm">Loading studio…</span>
+      <main
+        className="mx-auto w-full max-w-2xl space-y-6"
+        role="status"
+        aria-label="Loading studio"
+      >
+        {/* Back link + title */}
+        <header className="space-y-1">
+          <div aria-hidden="true" className={`${bone} h-3 w-24`} />
+          <div aria-hidden="true" className={`${bone} h-8 w-48`} />
+          <div aria-hidden="true" className={`${bone} h-4 w-72 max-w-full`} />
+        </header>
+
+        {/* Studio identity card */}
+        <div className="rounded-xl border bg-surface p-5 space-y-4">
+          <div aria-hidden="true" className={`${bone} h-5 w-36`} />
+          {/* Name + Domain row */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <div aria-hidden="true" className={`${bone} h-3 w-20`} />
+              <div aria-hidden="true" className={`${bone} h-10 w-full rounded-lg`} />
+            </div>
+            <div className="space-y-1.5">
+              <div aria-hidden="true" className={`${bone} h-3 w-16`} />
+              <div aria-hidden="true" className={`${bone} h-10 w-full rounded-lg`} />
+            </div>
+          </div>
+          {/* Active checkbox */}
+          <div aria-hidden="true" className={`${bone} h-12 w-full rounded-lg`} />
+          {/* Date field */}
+          <div className="space-y-1.5">
+            <div aria-hidden="true" className={`${bone} h-3 w-28`} />
+            <div aria-hidden="true" className={`${bone} h-10 w-full rounded-lg`} />
+          </div>
+          {/* Notes */}
+          <div className="space-y-1.5">
+            <div aria-hidden="true" className={`${bone} h-3 w-24`} />
+            <div aria-hidden="true" className={`${bone} h-24 w-full rounded-lg`} />
+          </div>
         </div>
+
+        {/* Branding card */}
+        <div className="rounded-xl border bg-surface p-5 space-y-4">
+          <div aria-hidden="true" className={`${bone} h-5 w-24`} />
+          {/* Logo picker */}
+          <div className="flex items-center gap-4 rounded-xl border bg-surface-secondary/30 p-4">
+            <div aria-hidden="true" className={`${bone} h-20 w-20 shrink-0 rounded-lg`} />
+            <div className="flex-1 space-y-2">
+              <div aria-hidden="true" className={`${bone} h-4 w-32`} />
+              <div aria-hidden="true" className={`${bone} h-7 w-24 rounded`} />
+            </div>
+          </div>
+          {/* Favicon picker */}
+          <div className="flex items-center gap-4 rounded-xl border bg-surface-secondary/30 p-4">
+            <div aria-hidden="true" className={`${bone} h-16 w-16 shrink-0 rounded-lg`} />
+            <div className="flex-1 space-y-2">
+              <div aria-hidden="true" className={`${bone} h-4 w-28`} />
+              <div aria-hidden="true" className={`${bone} h-7 w-24 rounded`} />
+            </div>
+          </div>
+        </div>
+
+        {/* Submit button */}
+        <div className="flex justify-end">
+          <div aria-hidden="true" className={`${bone} h-10 w-32 rounded-lg`} />
+        </div>
+
+        <span className="sr-only">Loading studio…</span>
       </main>
     );
   }
@@ -455,9 +547,169 @@ export function StudioForm({ studioId }: StudioFormProps) {
           </CardContent>
         </Card>
 
-        {/* ── Branding ── */}
+        {/* ── Contact ── */}
         <Card>
           <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Phone className="h-4 w-4 text-muted" />
+              Contact details
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="rounded-lg bg-surface-secondary/40 px-3 py-2 text-xs text-muted">
+              Shown on the customer portal page. Leave blank to hide a button.
+            </p>
+            {/* WhatsApp + Phone */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="whatsapp" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
+                  <MessageCircle className="h-3 w-3" /> WhatsApp number
+                </Label>
+                <Input
+                  id="whatsapp"
+                  placeholder="e.g. 919876543210"
+                  value={studio.whatsapp ?? ""}
+                  onChange={(e) => setStudio((s) => ({ ...s, whatsapp: e.target.value.trim() || null }))}
+                  className="h-10"
+                />
+                <p className="text-xs text-muted">Country code + number, no spaces or +</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="phone" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
+                  <Phone className="h-3 w-3" /> Phone number
+                </Label>
+                <Input
+                  id="phone"
+                  placeholder="e.g. +91 98765 43210"
+                  value={studio.phone ?? ""}
+                  onChange={(e) => setStudio((s) => ({ ...s, phone: e.target.value.trim() || null }))}
+                  className="h-10"
+                />
+              </div>
+            </div>
+            {/* Email + Instagram */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
+                  <Mail className="h-3 w-3" /> Email address
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="e.g. hello@studio.com"
+                  value={studio.email ?? ""}
+                  onChange={(e) => setStudio((s) => ({ ...s, email: e.target.value.trim() || null }))}
+                  className="h-10"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="instagramHandle" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
+                  <Instagram className="h-3 w-3" /> Instagram username
+                </Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">@</span>
+                  <Input
+                    id="instagramHandle"
+                    placeholder="yourhandle"
+                    value={studio.instagramHandle ?? ""}
+                    onChange={(e) =>
+                      setStudio((s) => ({
+                        ...s,
+                        instagramHandle: e.target.value.replace(/^@/, "").trim() || null,
+                      }))
+                    }
+                    className="h-10 pl-7"
+                  />
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* ── Studio addresses ── */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <MapPin className="h-4 w-4 text-muted" />
+              Studio addresses
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-xs text-muted">
+              Add one or more studio locations. These addresses are shown to
+              customers on the portal.
+            </p>
+            <div className="space-y-4">
+              {studio.addresses.map((address, index) => (
+                <div
+                  key={index}
+                  className="space-y-2 rounded-lg border p-3"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <Label
+                      htmlFor={`studio-address-${index}`}
+                      className="text-xs font-medium uppercase tracking-wide text-muted"
+                    >
+                      Address {index + 1}
+                    </Label>
+                    {studio.addresses.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={saving}
+                        aria-label={`Remove address ${index + 1}`}
+                        onClick={() =>
+                          setStudio((current) => ({
+                            ...current,
+                            addresses: current.addresses.filter(
+                              (_, addressIndex) => addressIndex !== index,
+                            ),
+                          }))
+                        }
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                  <Textarea
+                    id={`studio-address-${index}`}
+                    maxLength={500}
+                    rows={3}
+                    placeholder="Street, city, state, postal code"
+                    value={address}
+                    disabled={saving}
+                    onChange={(event) =>
+                      setStudio((current) => ({
+                        ...current,
+                        addresses: current.addresses.map((value, addressIndex) =>
+                          addressIndex === index ? event.target.value : value,
+                        ),
+                      }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() =>
+                setStudio((current) => ({
+                  ...current,
+                  addresses: [...current.addresses, ""],
+                }))
+              }
+            >
+              Add another address
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* ── Branding ── */}
+        <Card>          <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <ImageIcon className="h-4 w-4 text-muted" />
               Branding

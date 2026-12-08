@@ -21,6 +21,10 @@ import { Plus, Phone } from "lucide-react";
 import Link from "next/link";
 import { SearchInput } from "@/components/ui/searchInput";
 
+// Use useLayoutEffect only on client to avoid SSR warning
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 const LIMIT = 20;
 
 type CustomerListItem = {
@@ -133,7 +137,7 @@ function CustomersPageContent() {
     [data]
   );
 
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const updateScrollMargin = () => {
       const listElement = listRef.current;
       const scrollElement = scrollRef.current?.closest("main");

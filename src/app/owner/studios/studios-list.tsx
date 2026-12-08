@@ -101,12 +101,71 @@ async function readApiResponse(response: Response): Promise<ApiResponse> {
   return result as ApiResponse;
 }
 
+function StudioListSkeleton() {
+  const bone = "skeleton-shimmer rounded bg-neutral-200 dark:bg-neutral-800";
+  const rows = [0, 1, 2];
+
+  return (
+    <div
+      className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white dark:divide-neutral-800 dark:border-neutral-800 dark:bg-neutral-950"
+      role="status"
+      aria-label="Loading studios"
+    >
+      {rows.map((i) => (
+        <div key={i} className="p-4 sm:px-5">
+          {/* TOP ROW: logo + name/domain + toggle placeholder */}
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              {/* Logo box */}
+              <div
+                aria-hidden="true"
+                className={`${bone} h-10 w-10 shrink-0 rounded-lg`}
+              />
+              <div className="min-w-0 space-y-1.5">
+                {/* Studio name */}
+                <div
+                  aria-hidden="true"
+                  className={`${bone} h-4 w-36 sm:w-48`}
+                />
+                {/* Domain */}
+                <div
+                  aria-hidden="true"
+                  className={`${bone} h-3 w-28 sm:w-40`}
+                />
+              </div>
+            </div>
+            {/* Chevron placeholder */}
+            <div
+              aria-hidden="true"
+              className={`${bone} h-9 w-9 shrink-0 rounded-lg`}
+            />
+          </div>
+
+          {/* MIDDLE: health + storage + expiry badges */}
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:pl-[52px]">
+            <div aria-hidden="true" className={`${bone} h-3 w-24`} />
+            <div aria-hidden="true" className={`${bone} h-3 w-20`} />
+          </div>
+
+          {/* BOTTOM (mobile only): action button row */}
+          <div className="mt-3.5 flex items-center gap-2 sm:hidden">
+            <div aria-hidden="true" className={`${bone} h-8 flex-1 rounded-lg`} />
+            <div aria-hidden="true" className={`${bone} h-8 flex-1 rounded-lg`} />
+            <div aria-hidden="true" className={`${bone} h-8 flex-1 rounded-lg`} />
+          </div>
+        </div>
+      ))}
+      <span className="sr-only">Loading studios…</span>
+    </div>
+  );
+}
+
 export function StudiosList() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [updatingIds, setUpdatingIds] = useState<Set<string>>(new Set());
   const [statusError, setStatusError] = useState("");
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(0);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -140,8 +199,8 @@ export function StudiosList() {
   };
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setDebouncedSearch(search), search ? 300 : 0);
-    return () => window.clearTimeout(timer);
+    const timer = setTimeout(() => setDebouncedSearch(search), search ? 300 : 0);
+    return () => clearTimeout(timer);
   }, [search]);
 
   const studiosQueryKey = useMemo(
@@ -193,8 +252,9 @@ export function StudiosList() {
   const error = loadError?.message ?? "";
 
   useEffect(() => {
-    const interval = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(interval);
+    setNow(Date.now());
+    const interval = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(interval);
   }, []);
 
   const filteredStudios = useMemo(() => {
@@ -342,10 +402,7 @@ export function StudiosList() {
       />
       <div>
         {loading ? (
-          <div className="flex items-center gap-2 text-sm text-muted">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            Loading studios…
-          </div>
+          <StudioListSkeleton />
         ) : error ? (
           <p role="alert" className="text-sm text-danger">{error}</p>
         ) : studios.length === 0 && hasActiveFilters ? (

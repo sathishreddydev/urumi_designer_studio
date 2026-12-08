@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 import type { InvoicePDFData } from "@/components/invoice-pdf";
-import { orderTotals } from "@/components/portal/portal-utils";
+import { orderTotals } from "@/components/portal/shared/portal-utils";
 
 export function PaymentHistoryDialog({ order }: { order: any }) {
     const [isDownloading, setIsDownloading] = useState(false);
@@ -109,7 +109,7 @@ export function PaymentHistoryDialog({ order }: { order: any }) {
     if (displayTotal <= 0) return null;
 
     return (
-        <div className="min-w-0 space-y-2 self-end text-right">
+        <div className="min-w-0 space-y-2 text-right">
             <a
                 href="#download-invoice"
                 aria-disabled={isDownloading}
@@ -117,7 +117,7 @@ export function PaymentHistoryDialog({ order }: { order: any }) {
                     event.preventDefault();
                     if (!isDownloading) void handleDownloadInvoice();
                 }}
-                className={`inline-flex items-center justify-end gap-1 whitespace-nowrap text-xs font-medium text-accent underline-offset-4 hover:underline ${isDownloading ? "pointer-events-none opacity-60" : ""}`}
+                className={`inline-flex lg:flex-col items-center justify-end gap-1 whitespace-nowrap text-xs font-medium text-accent underline-offset-4 hover:underline ${isDownloading ? "pointer-events-none opacity-60" : ""}`}
             >
                 {isDownloading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

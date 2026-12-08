@@ -86,6 +86,7 @@ export const GET = withTenant(async (
                 type: r.type,
                 url: r.url,
                 filename: r.filename,
+                isCustomerUpload: r.isCustomerUpload,
                 // Any LOCKED ref shows as "approved" in the portal — whether locked by
                 // admin, designer, or the customer themselves. The customer doesn't need
                 // to know who locked it, just that it's confirmed for production.
@@ -135,16 +136,22 @@ export const GET = withTenant(async (
       })
     );
 
+    const tenant = getTenantContext();
     return NextResponse.json({
       studio: {
-        name: getTenantContext().name,
-        logoUrl: getTenantContext().logoUrl,
+        name: tenant.name,
+        logoUrl: tenant.logoUrl,
+        whatsapp: tenant.whatsapp,
+        phone: tenant.phone,
+        email: tenant.email,
+        instagramHandle: tenant.instagramHandle,
+        addresses: tenant.addresses,
       },
       customer: { name: customer.name },
       measurements: latestMeasurement ? latestMeasurement.values : null,
       orders: ordersWithDetails.map((order) => ({
         ...order,
-        studioName: getTenantContext().name,
+        studioName: tenant.name,
       })),
     });
   } catch (error) {
