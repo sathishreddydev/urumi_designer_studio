@@ -293,12 +293,75 @@ export function StudioForm({ studioId }: StudioFormProps) {
   }
 
   if (loading) {
+    const bone = "skeleton-shimmer rounded bg-surface-secondary";
     return (
-      <main className="flex min-h-64 items-center justify-center">
-        <div className="flex items-center gap-2 text-muted">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          <span className="text-sm">Loading studio…</span>
+      <main
+        className="mx-auto w-full max-w-2xl space-y-6"
+        role="status"
+        aria-label="Loading studio"
+      >
+        {/* Back link + title */}
+        <header className="space-y-1">
+          <div aria-hidden="true" className={`${bone} h-3 w-24`} />
+          <div aria-hidden="true" className={`${bone} h-8 w-48`} />
+          <div aria-hidden="true" className={`${bone} h-4 w-72 max-w-full`} />
+        </header>
+
+        {/* Studio identity card */}
+        <div className="rounded-xl border bg-surface p-5 space-y-4">
+          <div aria-hidden="true" className={`${bone} h-5 w-36`} />
+          {/* Name + Domain row */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <div aria-hidden="true" className={`${bone} h-3 w-20`} />
+              <div aria-hidden="true" className={`${bone} h-10 w-full rounded-lg`} />
+            </div>
+            <div className="space-y-1.5">
+              <div aria-hidden="true" className={`${bone} h-3 w-16`} />
+              <div aria-hidden="true" className={`${bone} h-10 w-full rounded-lg`} />
+            </div>
+          </div>
+          {/* Active checkbox */}
+          <div aria-hidden="true" className={`${bone} h-12 w-full rounded-lg`} />
+          {/* Date field */}
+          <div className="space-y-1.5">
+            <div aria-hidden="true" className={`${bone} h-3 w-28`} />
+            <div aria-hidden="true" className={`${bone} h-10 w-full rounded-lg`} />
+          </div>
+          {/* Notes */}
+          <div className="space-y-1.5">
+            <div aria-hidden="true" className={`${bone} h-3 w-24`} />
+            <div aria-hidden="true" className={`${bone} h-24 w-full rounded-lg`} />
+          </div>
         </div>
+
+        {/* Branding card */}
+        <div className="rounded-xl border bg-surface p-5 space-y-4">
+          <div aria-hidden="true" className={`${bone} h-5 w-24`} />
+          {/* Logo picker */}
+          <div className="flex items-center gap-4 rounded-xl border bg-surface-secondary/30 p-4">
+            <div aria-hidden="true" className={`${bone} h-20 w-20 shrink-0 rounded-lg`} />
+            <div className="flex-1 space-y-2">
+              <div aria-hidden="true" className={`${bone} h-4 w-32`} />
+              <div aria-hidden="true" className={`${bone} h-7 w-24 rounded`} />
+            </div>
+          </div>
+          {/* Favicon picker */}
+          <div className="flex items-center gap-4 rounded-xl border bg-surface-secondary/30 p-4">
+            <div aria-hidden="true" className={`${bone} h-16 w-16 shrink-0 rounded-lg`} />
+            <div className="flex-1 space-y-2">
+              <div aria-hidden="true" className={`${bone} h-4 w-28`} />
+              <div aria-hidden="true" className={`${bone} h-7 w-24 rounded`} />
+            </div>
+          </div>
+        </div>
+
+        {/* Submit button */}
+        <div className="flex justify-end">
+          <div aria-hidden="true" className={`${bone} h-10 w-32 rounded-lg`} />
+        </div>
+
+        <span className="sr-only">Loading studio…</span>
       </main>
     );
   }
