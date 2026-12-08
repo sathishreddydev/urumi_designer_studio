@@ -21,6 +21,10 @@ interface StudioRow {
   active: boolean;
   deactivate_at: Date | null;
   notes: string;
+  whatsapp: string | null;
+  phone: string | null;
+  email: string | null;
+  instagram_handle: string | null;
 }
 
 type RouteContext = {
@@ -35,7 +39,8 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
     const { id } = await params;
     const { rows } = await queryMaster<StudioRow>(
-      `SELECT id, name, domain, logo_url, logo_data, favicon_data, active, deactivate_at, notes
+      `SELECT id, name, domain, logo_url, logo_data, favicon_data, active, deactivate_at, notes,
+              whatsapp, phone, email, instagram_handle
        FROM tenant_registry_studios
        WHERE id = $1
        LIMIT 1`,
@@ -56,6 +61,10 @@ export async function GET(_request: Request, { params }: RouteContext) {
         active: studio.active,
         deactivateAt: studio.deactivate_at?.toISOString() ?? null,
         notes: studio.notes,
+        whatsapp: studio.whatsapp,
+        phone: studio.phone,
+        email: studio.email,
+        instagramHandle: studio.instagram_handle,
       },
     });
   } catch (error) {
@@ -80,6 +89,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     // deactivateAt: ISO date string, "clear" to remove, or absent to leave unchanged
     const deactivateAtValue = formData.get("deactivateAt");
     const notesValue = formData.get("notes");
+    const whatsappValue = formData.get("whatsapp");
+    const phoneValue = formData.get("phone");
+    const emailValue = formData.get("email");
+    const instagramHandleValue = formData.get("instagramHandle");
 
     if (
       typeof nameValue !== "string" ||
@@ -89,7 +102,11 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       (databaseUrlValue !== null && typeof databaseUrlValue !== "string") ||
       (cloudinaryUrlValue !== null && typeof cloudinaryUrlValue !== "string") ||
       (deactivateAtValue !== null && typeof deactivateAtValue !== "string") ||
-      (notesValue !== null && typeof notesValue !== "string")
+      (notesValue !== null && typeof notesValue !== "string") ||
+      (whatsappValue !== null && typeof whatsappValue !== "string") ||
+      (phoneValue !== null && typeof phoneValue !== "string") ||
+      (emailValue !== null && typeof emailValue !== "string") ||
+      (instagramHandleValue !== null && typeof instagramHandleValue !== "string")
     ) {
       return NextResponse.json({ error: "Invalid studio details" }, { status: 400 });
     }
@@ -102,6 +119,13 @@ export async function PATCH(request: Request, { params }: RouteContext) {
     if (notes !== null && notes.length > 5000) {
       return NextResponse.json({ error: "Studio notes must be 5000 characters or fewer" }, { status: 400 });
     }
+
+    const whatsapp = typeof whatsappValue === "string" ? whatsappValue.trim() || null : null;
+    const phone    = typeof phoneValue    === "string" ? phoneValue.trim()    || null : null;
+    const email    = typeof emailValue    === "string" ? emailValue.trim()    || null : null;
+    const instagramHandle = typeof instagramHandleValue === "string"
+      ? instagramHandleValue.trim().replace(/^@/, "") || null
+      : null;
 
     // Parse and validate deactivateAt
     // "clear" → set to NULL, ISO string → parse as date, null/absent → leave unchanged
@@ -164,9 +188,14 @@ export async function PATCH(request: Request, { params }: RouteContext) {
            active = $9,
            deactivate_at = CASE WHEN $10::boolean THEN $11::timestamptz ELSE deactivate_at END,
            notes = COALESCE($12, notes),
+           whatsapp = $13,
+           phone = $14,
+           email = $15,
+           instagram_handle = $16,
            updated_at = now()
        WHERE id = $1
-       RETURNING id, name, domain, logo_url, logo_data, favicon_data, active, deactivate_at, notes`,
+       RETURNING id, name, domain, logo_url, logo_data, favicon_data, active, deactivate_at, notes,
+                 whatsapp, phone, email, instagram_handle`,
       [
         id,
         name,
@@ -180,6 +209,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         deactivateAt !== undefined,  // $10: whether to update deactivate_at
         deactivateAt ?? null,        // $11: the new value (null clears it)
         notes,
+        whatsapp,
+        phone,
+        email,
+        instagramHandle,
       ]
     );
     const studio = rows[0];
@@ -197,6 +230,10 @@ export async function PATCH(request: Request, { params }: RouteContext) {
         active: studio.active,
         deactivateAt: studio.deactivate_at?.toISOString() ?? null,
         notes: studio.notes,
+        whatsapp: studio.whatsapp,
+        phone: studio.phone,
+        email: studio.email,
+        instagramHandle: studio.instagram_handle,
       },
     });
   } catch (error) {

@@ -13,6 +13,11 @@ export interface TenantContext {
     apiKey: string;
     apiSecret: string;
   };
+  // Contact details for the portal landing page
+  whatsapp:        string | null;
+  phone:           string | null;
+  email:           string | null;
+  instagramHandle: string | null;
 }
 
 const tenantContext = new AsyncLocalStorage<TenantContext>();

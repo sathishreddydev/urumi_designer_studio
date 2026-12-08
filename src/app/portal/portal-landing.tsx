@@ -1,6 +1,6 @@
 "use client";
 
-import { Scissors, Shirt, Ruler, Star, Mail, Phone, MessageCircle } from "lucide-react";
+import { Scissors, Shirt, Ruler, Star, Mail, Phone, MessageCircle, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,10 @@ import { Badge } from "@/components/ui/badge";
 interface Studio {
   name: string;
   logoUrl: string;
-  active: boolean;
+  whatsapp: string | null;
+  phone: string | null;
+  email: string | null;
+  instagramHandle: string | null;
 }
 
 const features = [
@@ -52,6 +55,7 @@ const steps = [
 
 export function PortalLandingPage({ studio }: { studio: Studio | null }) {
   const studioName = studio?.name ?? "the studio";
+  const hasAnyContact = studio && (studio.whatsapp || studio.phone || studio.email || studio.instagramHandle);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-50 to-white font-sans text-foreground dark:from-purple-950/40 dark:to-background">
@@ -178,44 +182,73 @@ export function PortalLandingPage({ studio }: { studio: Studio | null }) {
                 Ready to place an order or have a question? Reach out to{" "}
                 <span className="font-medium text-foreground">{studioName}</span> directly.
               </p>
-              <div className="flex flex-wrap gap-3">
-              <Button
-                asChild
-                size="sm"
-                className="gap-2 rounded-full bg-green-600 px-5 text-white hover:bg-green-700"
-              >
-                <a
-                  href={`https://wa.me/?text=Hi ${encodeURIComponent(studioName)}, I'd like to place an order`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  WhatsApp
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="gap-2 rounded-full border-purple-200 text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:text-purple-300 dark:hover:bg-purple-900/30"
-              >
-                <a href="tel:">
-                  <Phone className="h-4 w-4" />
-                  Call us
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="gap-2 rounded-full border-purple-200 text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:text-purple-300 dark:hover:bg-purple-900/30"
-              >
-                <a href="mailto:">
-                  <Mail className="h-4 w-4" />
-                  Email us
-                </a>
-              </Button>
-            </div>
+              {hasAnyContact ? (
+                <div className="flex flex-wrap gap-3">
+                  {studio?.whatsapp && (
+                    <Button
+                      asChild
+                      size="sm"
+                      className="gap-2 rounded-full bg-green-600 px-5 text-white hover:bg-green-700"
+                    >
+                      <a
+                        href={`https://wa.me/${studio.whatsapp}?text=Hi%20${encodeURIComponent(studioName)}%2C%20I'd%20like%20to%20place%20an%20order`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        WhatsApp
+                      </a>
+                    </Button>
+                  )}
+                  {studio?.phone && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 rounded-full border-purple-200 text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:text-purple-300 dark:hover:bg-purple-900/30"
+                    >
+                      <a href={`tel:${studio.phone}`}>
+                        <Phone className="h-4 w-4" />
+                        Call us
+                      </a>
+                    </Button>
+                  )}
+                  {studio?.email && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 rounded-full border-purple-200 text-purple-700 hover:bg-purple-50 dark:border-purple-800 dark:text-purple-300 dark:hover:bg-purple-900/30"
+                    >
+                      <a href={`mailto:${studio.email}`}>
+                        <Mail className="h-4 w-4" />
+                        Email us
+                      </a>
+                    </Button>
+                  )}
+                  {studio?.instagramHandle && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 rounded-full border-pink-200 text-pink-700 hover:bg-pink-50 dark:border-pink-800 dark:text-pink-300 dark:hover:bg-pink-900/30"
+                    >
+                      <a
+                        href={`https://instagram.com/${studio.instagramHandle}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Instagram className="h-4 w-4" />
+                        Instagram
+                      </a>
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <p className="text-sm text-muted">
+                  Visit the studio in person or ask them to share their contact details with you.
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>

@@ -16,6 +16,10 @@ interface TenantRow {
   deactivate_at: Date | null;
   database_url_encrypted: string;
   cloudinary_url_encrypted: string;
+  whatsapp: string | null;
+  phone: string | null;
+  email: string | null;
+  instagram_handle: string | null;
 }
 
 export class TenantResolutionError extends Error {
@@ -66,6 +70,10 @@ function resolveLocalTenantContext(): TenantContext | null {
     deactivateAt: null,
     db: getTenantDatabase("local", tenantDbUrl),
     cloudinary,
+    whatsapp:        process.env.LOCAL_WHATSAPP?.trim()         || null,
+    phone:           process.env.LOCAL_PHONE?.trim()            || null,
+    email:           process.env.LOCAL_EMAIL?.trim()            || null,
+    instagramHandle: process.env.LOCAL_INSTAGRAM_HANDLE?.trim() || null,
   };
 }
 
@@ -87,7 +95,8 @@ async function resolveTenantContext(host: string | null): Promise<TenantContext>
   }
 
   const { rows } = await queryMaster<TenantRow>(
-    `SELECT id, name, domain, logo_url, logo_data, active, deactivate_at, database_url_encrypted, cloudinary_url_encrypted
+    `SELECT id, name, domain, logo_url, logo_data, active, deactivate_at, database_url_encrypted, cloudinary_url_encrypted,
+            whatsapp, phone, email, instagram_handle
      FROM tenant_registry_studios
      WHERE domain = $1
      LIMIT 1`,
@@ -123,6 +132,10 @@ async function resolveTenantContext(host: string | null): Promise<TenantContext>
       apiKey: decodeURIComponent(cloudinaryUrl.username),
       apiSecret: decodeURIComponent(cloudinaryUrl.password),
     },
+    whatsapp:        studio.whatsapp        ?? null,
+    phone:           studio.phone           ?? null,
+    email:           studio.email           ?? null,
+    instagramHandle: studio.instagram_handle ?? null,
   };
 }
 

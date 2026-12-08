@@ -21,6 +21,10 @@ interface StudioRow {
   deactivate_at: Date | null;
   notes: string;
   created_at: Date;
+  whatsapp: string | null;
+  phone: string | null;
+  email: string | null;
+  instagram_handle: string | null;
 }
 
 type StudioHealthRow = StudioRow & { database_url_encrypted: string };
@@ -170,13 +174,21 @@ export async function POST(request: Request) {
     const cloudinaryUrlValue = formData.get("cloudinaryUrl");
     const deactivateAtValue = formData.get("deactivateAt");
     const notesValue = formData.get("notes");
+    const whatsappValue = formData.get("whatsapp");
+    const phoneValue = formData.get("phone");
+    const emailValue = formData.get("email");
+    const instagramHandleValue = formData.get("instagramHandle");
     if (
       typeof nameValue !== "string" ||
       typeof domainValue !== "string" ||
       typeof databaseUrlValue !== "string" ||
       typeof cloudinaryUrlValue !== "string" ||
       (deactivateAtValue !== null && typeof deactivateAtValue !== "string") ||
-      (notesValue !== null && typeof notesValue !== "string")
+      (notesValue !== null && typeof notesValue !== "string") ||
+      (whatsappValue !== null && typeof whatsappValue !== "string") ||
+      (phoneValue !== null && typeof phoneValue !== "string") ||
+      (emailValue !== null && typeof emailValue !== "string") ||
+      (instagramHandleValue !== null && typeof instagramHandleValue !== "string")
     ) {
       return NextResponse.json({ error: "All studio fields are required" }, { status: 400 });
     }
@@ -189,6 +201,13 @@ export async function POST(request: Request) {
     if (notes.length > 5000) {
       return NextResponse.json({ error: "Studio notes must be 5000 characters or fewer" }, { status: 400 });
     }
+
+    const whatsapp = typeof whatsappValue === "string" ? whatsappValue.trim() || null : null;
+    const phone    = typeof phoneValue    === "string" ? phoneValue.trim()    || null : null;
+    const email    = typeof emailValue    === "string" ? emailValue.trim()    || null : null;
+    const instagramHandle = typeof instagramHandleValue === "string"
+      ? instagramHandleValue.trim().replace(/^@/, "") || null
+      : null;
 
     // Parse deactivateAt if provided
     let deactivateAt: Date | null = null;
@@ -231,10 +250,13 @@ export async function POST(request: Request) {
     const cloudinaryUrlEncrypted = encryptTenantSecret(cloudinaryUrl);
     const { rows } = await queryMaster<StudioRow>(
       `INSERT INTO tenant_registry_studios
-         (id, name, domain, logo_url, logo_data, favicon_data, database_url_encrypted, cloudinary_url_encrypted, deactivate_at, notes)
-       VALUES ($1, $2, $3, '', $4, $5, $6, $7, $8, $9)
-       RETURNING id, name, domain, logo_url, logo_data, favicon_data, active, deactivate_at, notes, created_at`,
-      [randomUUID(), name, domain, logoData, faviconData, databaseUrlEncrypted, cloudinaryUrlEncrypted, deactivateAt, notes]
+         (id, name, domain, logo_url, logo_data, favicon_data, database_url_encrypted, cloudinary_url_encrypted,
+          deactivate_at, notes, whatsapp, phone, email, instagram_handle)
+       VALUES ($1, $2, $3, '', $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+       RETURNING id, name, domain, logo_url, logo_data, favicon_data, active, deactivate_at, notes, created_at,
+                 whatsapp, phone, email, instagram_handle`,
+      [randomUUID(), name, domain, logoData, faviconData, databaseUrlEncrypted, cloudinaryUrlEncrypted,
+       deactivateAt, notes, whatsapp, phone, email, instagramHandle]
     );
 
     const studio = rows[0];
@@ -249,6 +271,10 @@ export async function POST(request: Request) {
         deactivateAt: studio.deactivate_at?.toISOString() ?? null,
         notes: studio.notes,
         createdAt: studio.created_at,
+        whatsapp: studio.whatsapp,
+        phone: studio.phone,
+        email: studio.email,
+        instagramHandle: studio.instagram_handle,
       },
     }, { status: 201 });
   } catch (error) {
