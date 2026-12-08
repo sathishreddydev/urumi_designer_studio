@@ -9,6 +9,7 @@ import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { usePortalData } from "@/components/portal/hooks/use-portal-data";
 import { PortalSidebar } from "@/components/portal/layout/portal-sidebar";
 import { PortalContextProvider } from "@/components/portal/portal-context";
+import { usePortalTheme } from "@/components/portal/portal-theme-provider";
 import { fmtPrice, outfitTotals } from "@/components/portal/shared/portal-utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -18,6 +19,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const { token } = useParams<{ token: string }>();
   const pathname = usePathname();
   const { data, loading, error } = usePortalData(token);
+  const { theme } = usePortalTheme();
   const [searchQuery, setSearchQuery] = useState("");
   const isMeasurements = pathname.endsWith("/measurements");
   const isOutfitDetail = /\/orders\/[^/]+\/?$/.test(pathname);
@@ -74,7 +76,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
         />
         <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden pt-14 font-sans text-sm leading-5 scrollbar-hide lg:pt-0">
           <div className="max-w-full space-y-3 px-3 pb-3 pt-4 sm:px-4 sm:pb-4 lg:px-6 lg:pb-6 xl:px-8 xl:pb-8">
-            <DashboardHeader>
+            <DashboardHeader theme={theme}>
               {isOutfitDetail ? (
                 <div className="flex w-full items-center gap-3">
                   <Button

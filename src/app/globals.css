@@ -79,6 +79,19 @@
     background-image: linear-gradient(to bottom, #1e1030, #0f0720);
   }
 
+  .theme-scope-root {
+    min-height: 100vh;
+    background-image: linear-gradient(to bottom, #ffffff, #ede9fe);
+    background-attachment: fixed;
+    color: var(--foreground);
+    --skeleton-shimmer-highlight: rgb(255 255 255 / 55%);
+  }
+
+  .theme-scope-root.dark {
+    background-image: linear-gradient(to bottom, #1e1030, #0f0720);
+    --skeleton-shimmer-highlight: rgb(255 255 255 / 12%);
+  }
+
   button, a, p, span, h1, h2, h3, h4, h5, h6 {
     word-break: break-word;
     overflow-wrap: break-word;

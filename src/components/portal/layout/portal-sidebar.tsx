@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button } from "@heroui/react";
 import { Menu, Moon, Ruler, Scissors, ShoppingBag, Sun, X } from "lucide-react";
 import Link from "next/link";
-import { useTheme } from "next-themes";
+import { usePortalTheme } from "@/components/portal/portal-theme-provider";
 
 export type PortalView = "orders" | "measurements";
 
@@ -24,13 +24,8 @@ export function PortalSidebar({
   activeView,
 }: PortalSidebarProps) {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
+  const { theme, toggleTheme } = usePortalTheme();
   const displayName = customerName.trim() || "Customer";
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const navItems = [
     { view: "orders" as const, label: "Orders", icon: ShoppingBag },
@@ -147,24 +142,22 @@ export function PortalSidebar({
               </p>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label="Toggle theme"
-            onPress={() =>
-              setTheme(resolvedTheme === "dark" ? "light" : "dark")
-            }
-            className="mt-1 w-full justify-start gap-2 text-purple-200 hover:bg-white/10"
-          >
-            {mounted && resolvedTheme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-            <span>
-              {mounted && resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
-            </span>
-          </Button>
+          <div className="mt-1 flex justify-end">
+            <Button
+              isIconOnly
+              variant="ghost"
+              size="sm"
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              onPress={toggleTheme}
+              className="text-purple-200 hover:bg-white/10"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
         </div>
       </aside>
     </>

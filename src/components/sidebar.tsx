@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTheme } from "next-themes";
 import { Button } from "@heroui/react";
 import { cn } from "@/lib/utils";
+import { useThemeScope } from "@/components/theme-scope-provider";
 import {
   LayoutDashboard,
   Users,
@@ -106,9 +106,7 @@ import * as React from "react";
 export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: SidebarProps) {
   const pathname = usePathname();
   const navItems = roleNavItems[role] || [];
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => { setMounted(true); }, []);
+  const { theme, toggleTheme } = useThemeScope();
   const navSections = navSectionOrder
     .map((label) => ({
       label,
@@ -116,10 +114,6 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
     }))
     .filter((section) => section.items.length > 0);
   const [open, setOpen] = useState(false);
-
-  const toggleTheme = () => {
-    setTheme(resolvedTheme === "dark" ? "light" : "dark");
-  };
 
   return (
     <>
@@ -218,8 +212,15 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
             </div>
           </div>
           <div className="mt-1 flex items-center justify-between">
-            <Button isIconOnly variant="ghost" size="sm" onPress={toggleTheme} className="text-purple-200 hover:bg-white/10">
-              {mounted && resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            <Button
+              isIconOnly
+              variant="ghost"
+              size="sm"
+              onPress={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              className="text-purple-200 hover:bg-white/10"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
             <Button
               variant="ghost"
