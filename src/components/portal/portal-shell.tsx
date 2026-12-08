@@ -122,23 +122,26 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
                   </div>
                 </div>
               ) : (
-                <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
+                <div className="flex w-full items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
                     <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">
                       {isMeasurements ? "Measurements" : "Orders"}
                     </h1>
-                    <p className="mt-1 truncate text-xs text-muted">
-                      Customer Portal
-                      {data.customer?.name ? ` · ${data.customer.name}` : ""}
-                    </p>
+                    {data.customer?.name && (
+                      <p className="mt-1 truncate text-xs text-muted">
+                        {data.customer.name}
+                      </p>
+                    )}
                   </div>
                   {activeView === "orders" && (
-                    <SearchInput
-                      placeholder="Search outfits..."
-                      value={searchQuery}
-                      onChange={setSearchQuery}
-                      className="h-9"
-                    />
+                    <div className="shrink-0 sm:w-full sm:max-w-md">
+                      <SearchInput
+                        placeholder="Search outfits..."
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                        className="h-9"
+                      />
+                    </div>
                   )}
                 </div>
               )}

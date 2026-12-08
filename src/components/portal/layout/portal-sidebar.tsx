@@ -138,7 +138,7 @@ export function PortalSidebar({
                 {displayName}
               </p>
               <p className="text-xs text-purple-300">
-                Your orders and updates are here.
+                Your custom style journey, all in one place.
               </p>
             </div>
           </div>

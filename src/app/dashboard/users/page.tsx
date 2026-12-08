@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { LogOut, MonitorSmartphone, Plus, UserCircle } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { toast } from "@/hooks/use-toast";
 
 const ROLE_COLORS: Record<string, string> = {
@@ -113,6 +114,7 @@ function UserCard({
   toggleMutation: { mutate: (variables: { id: string; active: boolean }) => void };
 }) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const [pendingSessionId, setPendingSessionId] = React.useState<string | null | undefined>(undefined);
   const { data: sessions = [], isLoading: sessionsLoading, isError: sessionsError } = useQuery({
     queryKey: ["user-sessions", user.id],
@@ -132,7 +134,7 @@ function UserCard({
         body: JSON.stringify(sessionId ? { sessionId } : {}),
       });
       if (response.status === 401) {
-        window.location.href = "/login";
+        router.replace("/login");
         return;
       }
       if (!response.ok) {
@@ -140,7 +142,7 @@ function UserCard({
       }
       const result = await response.json() as { currentSessionRevoked?: boolean };
       if (result.currentSessionRevoked) {
-        window.location.href = "/login";
+        router.replace("/login");
         return;
       }
       queryClient.invalidateQueries({ queryKey: ["user-sessions", user.id] });

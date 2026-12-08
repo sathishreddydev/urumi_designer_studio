@@ -19,8 +19,8 @@ export function StaffTab() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
-    return () => window.clearTimeout(timeout);
+    const timeout = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timeout);
   }, [search]);
 
   const { data, isLoading, isError, error, refetch } = useQuery<StaffResponse>({

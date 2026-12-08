@@ -59,7 +59,7 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
             )}
           </div>
           <PaymentHistoryDialog order={order} />
-          <Button
+          {/* <Button
             variant="outline"
             size="sm"
             className="text-xs h-8 rounded-lg"
@@ -70,7 +70,7 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
             <ChevronRight
               className={`h-3.5 w-3.5 ml-1 transition-transform ${expanded ? "rotate-90" : ""}`}
             />
-          </Button>
+          </Button> */}
         </div>
       </div>
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@heroui/react";
 import { cn } from "@/lib/utils";
 import { useThemeScope } from "@/components/theme-scope-provider";
@@ -105,6 +105,7 @@ import * as React from "react";
 
 export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const navItems = roleNavItems[role] || [];
   const { theme, toggleTheme } = useThemeScope();
   const navSections = navSectionOrder
@@ -228,7 +229,7 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
               className="flex-none justify-center gap-2 text-purple-200 hover:bg-white/10"
               onPress={async () => {
                 try { await fetch("/api/auth/logout", { method: "POST" }); } finally {
-                  window.location.replace("/login");
+                  router.replace("/login");
                 }
               }}
             >

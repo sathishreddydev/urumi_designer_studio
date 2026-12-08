@@ -106,7 +106,7 @@ export function StudiosList() {
   const queryClient = useQueryClient();
   const [updatingIds, setUpdatingIds] = useState<Set<string>>(new Set());
   const [statusError, setStatusError] = useState("");
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(0);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -140,8 +140,8 @@ export function StudiosList() {
   };
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setDebouncedSearch(search), search ? 300 : 0);
-    return () => window.clearTimeout(timer);
+    const timer = setTimeout(() => setDebouncedSearch(search), search ? 300 : 0);
+    return () => clearTimeout(timer);
   }, [search]);
 
   const studiosQueryKey = useMemo(
@@ -193,8 +193,9 @@ export function StudiosList() {
   const error = loadError?.message ?? "";
 
   useEffect(() => {
-    const interval = window.setInterval(() => setNow(Date.now()), 1_000);
-    return () => window.clearInterval(interval);
+    setNow(Date.now());
+    const interval = setInterval(() => setNow(Date.now()), 1_000);
+    return () => clearInterval(interval);
   }, []);
 
   const filteredStudios = useMemo(() => {

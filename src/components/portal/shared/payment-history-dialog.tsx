@@ -117,7 +117,7 @@ export function PaymentHistoryDialog({ order }: { order: any }) {
                     event.preventDefault();
                     if (!isDownloading) void handleDownloadInvoice();
                 }}
-                className={`inline-flex items-center justify-end gap-1 whitespace-nowrap text-xs font-medium text-accent underline-offset-4 hover:underline ${isDownloading ? "pointer-events-none opacity-60" : ""}`}
+                className={`inline-flex lg:flex-col items-center justify-end gap-1 whitespace-nowrap text-xs font-medium text-accent underline-offset-4 hover:underline ${isDownloading ? "pointer-events-none opacity-60" : ""}`}
             >
                 {isDownloading ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

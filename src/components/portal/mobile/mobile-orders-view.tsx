@@ -45,18 +45,18 @@ export function MobileOrdersView({
                   <Calendar className="h-3.5 w-3.5 text-accent" />
                 </div>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <p className="text-sm font-bold">Order #{order.orderNumber}</p>
-                    <Badge className="bg-accent/10 text-accent border-accent/20 text-[9px] font-semibold px-1.5">
-                      {order.outfits.length} Outfit{order.outfits.length !== 1 ? "s" : ""}
-                    </Badge>
-                  </div>
+                  <p className="text-sm font-bold">Order #{order.orderNumber}</p>
                   <p className="text-[11px] text-muted">
                     Placed on {formatDate(order.orderDate ?? order.createdAt)}
                   </p>
                 </div>
               </div>
-              <PaymentHistoryDialog order={order} />
+              <div className="flex shrink-0 flex-col items-end justify-between gap-2 self-stretch">
+                <Badge className="shrink-0 bg-accent/10 text-accent border-accent/20 text-[9px] font-semibold px-1.5">
+                  {order.outfits.length} Outfit{order.outfits.length !== 1 ? "s" : ""}
+                </Badge>
+                <PaymentHistoryDialog order={order} />
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-surface-secondary/30 px-4 py-2.5 text-xs">
