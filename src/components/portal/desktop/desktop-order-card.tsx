@@ -59,8 +59,13 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
               </div>
             )}
           </div>
-          <PaymentHistoryDialog order={order} />
-          <PortalOrderHelpLink orderNumber={order.orderNumber} />
+          <div className="flex items-center gap-3">
+            <PaymentHistoryDialog order={order} />
+            <PortalOrderHelpLink
+              orderNumber={order.orderNumber}
+              showLabel
+            />
+          </div>
           {/* <Button
             variant="outline"
             size="sm"

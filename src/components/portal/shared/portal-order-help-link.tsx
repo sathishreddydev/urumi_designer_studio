@@ -1,14 +1,16 @@
 "use client";
 
-import { CircleHelp } from "lucide-react";
+import { Headset } from "lucide-react";
 import { usePortalContext } from "@/components/portal/portal-context";
 
 export function PortalOrderHelpLink({
   orderNumber,
   outfitName,
+  showLabel = false,
 }: {
   orderNumber: string | number;
   outfitName?: string;
+  showLabel?: boolean;
 }) {
   const { data } = usePortalContext();
   const studio = data?.studio;
@@ -17,15 +19,19 @@ export function PortalOrderHelpLink({
     "",
   );
   const orderLabel = `#${orderNumber}`;
+  const actionSize = showLabel
+    ? "h-10 w-12 flex-col gap-0.5 px-1"
+    : "h-9 w-9";
 
   if (!phoneNumber) {
     return (
       <span
         title="Studio WhatsApp contact is unavailable"
         aria-label={`WhatsApp help is unavailable for order ${orderLabel}`}
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted/50"
+        className={`inline-flex shrink-0 items-center justify-center rounded-full text-muted/50 ${actionSize}`}
       >
-        <CircleHelp className="h-5 w-5" />
+        <Headset className="h-4 w-4" />
+        {showLabel && <span className="text-xs font-medium">Help</span>}
       </span>
     );
   }
@@ -47,9 +53,10 @@ export function PortalOrderHelpLink({
       rel="noopener noreferrer"
       title={helpLabel}
       aria-label={helpLabel}
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className={`inline-flex shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${actionSize}`}
     >
-      <CircleHelp className="h-5 w-5" />
+      <Headset className="h-5 w-5" />
+      {showLabel && <span className="text-xs font-medium">Help</span>}
     </a>
   );
 }

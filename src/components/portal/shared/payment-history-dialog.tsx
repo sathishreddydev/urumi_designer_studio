@@ -109,7 +109,7 @@ export function PaymentHistoryDialog({ order }: { order: any }) {
     if (displayTotal <= 0) return null;
 
     return (
-        <div className="min-w-0 space-y-2 self-end text-right">
+        <div className="min-w-0 space-y-2 text-right">
             <a
                 href="#download-invoice"
                 aria-disabled={isDownloading}
