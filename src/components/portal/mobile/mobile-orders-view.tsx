@@ -1,48 +1,45 @@
 "use client";
 
+import Link from "next/link";
 import { Calendar, ChevronRight, Shirt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { fmtPrice, orderTotals } from "@/components/portal/shared/portal-utils";
-import type { MobileScreen } from "@/components/portal/shared/portal-utils";
+import { Card } from "@/components/ui/card";
+import { OutfitStatusBadge } from "@/components/outfit-status-badge";
+import { PaymentHistoryDialog } from "@/components/portal/shared/payment-history-dialog";
+import {
+  fmtPrice,
+  orderTotals,
+  outfitTotals,
+  outfitThumbnail,
+} from "@/components/portal/shared/portal-utils";
 import { formatDate } from "@/lib/utils";
 
 interface MobileOrdersViewProps {
   filteredOrders: any[];
-  onOrderSelect: (screen: MobileScreen) => void;
+  token: string;
 }
 
 export function MobileOrdersView({
   filteredOrders,
-  onOrderSelect,
+  token,
 }: MobileOrdersViewProps) {
   return (
-    <div className="px-4 pt-4 space-y-4">
+    <div className="space-y-3 px-1 pt-2">
       {filteredOrders.length === 0 && (
-        <div className="rounded-2xl border border-dashed bg-surface px-4 py-10 text-center text-sm text-muted">
-          <Shirt className="h-7 w-7 mx-auto mb-2 text-muted/40" />
+        <Card className="border-dashed px-4 py-10 text-center text-sm text-muted">
+          <Shirt className="mx-auto h-7 w-7 text-muted/40" />
           <p className="font-medium">No matching outfits</p>
-        </div>
+        </Card>
       )}
 
       {filteredOrders.map((order: any) => {
         const { displayTotal, paid, balance } = orderTotals(order);
         return (
-          <div
+          <Card
             key={order.id}
-            className="rounded-2xl border bg-surface shadow-sm overflow-hidden cursor-pointer active:bg-surface-secondary/50"
-            onClick={() =>
-              onOrderSelect(
-                order.outfits.length > 0
-                  ? {
-                      view: "outfit-detail",
-                      orderId: order.id,
-                      outfitId: order.outfits[0].id,
-                    }
-                  : { view: "order-detail", orderId: order.id },
-              )
-            }
+            className="overflow-hidden p-0 gap-0 shadow-sm"
           >
-            <div className="flex items-center justify-between px-4 py-3">
+            <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent/10">
                   <Calendar className="h-3.5 w-3.5 text-accent" />
@@ -59,32 +56,81 @@ export function MobileOrdersView({
                   </p>
                 </div>
               </div>
-              <ChevronRight className="h-4 w-4 text-muted shrink-0" />
+              <PaymentHistoryDialog order={order} />
             </div>
 
-            {displayTotal > 0 && (
-              <div className="px-4 pb-3 flex items-center justify-end gap-5 text-xs">
-                <div className="text-right">
-                  <p className="text-[10px] text-muted">Total Amount</p>
-                  <p className="font-semibold tabular-nums">{fmtPrice(displayTotal)}</p>
-                </div>
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b bg-surface-secondary/30 px-4 py-2.5 text-xs">
+              <span className="text-muted">Order total</span>
+              <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+                <span className="font-semibold tabular-nums">
+                  {displayTotal > 0 ? fmtPrice(displayTotal) : "Pending"}
+                </span>
                 {paid > 0 && (
-                  <div className="text-right">
-                    <p className="text-[10px] text-muted">Paid Amount</p>
-                    <p className="font-semibold tabular-nums text-green-600">{fmtPrice(paid)}</p>
-                  </div>
+                  <span className="font-medium tabular-nums text-green-600">
+                    Paid {fmtPrice(paid)}
+                  </span>
                 )}
                 {balance > 0 && (
-                  <div className="text-right">
-                    <p className="text-[10px] text-muted">Balance</p>
-                    <p className="font-semibold tabular-nums text-danger">
-                      {fmtPrice(balance)}
-                    </p>
-                  </div>
+                  <span className="font-medium tabular-nums text-danger">
+                    Due {fmtPrice(balance)}
+                  </span>
                 )}
               </div>
+            </div>
+
+            {order.outfits.length > 0 ? (
+              <div className="divide-y">
+                {order.outfits.map((outfit: any) => {
+                  const coverRef = outfitThumbnail(outfit);
+                  const { total } = outfitTotals(outfit);
+                  return (
+                    <Link
+                      key={outfit.id}
+                      href={`/portal/${token}/orders/${outfit.id}`}
+                      className="group flex items-center gap-3 px-3 py-3 transition-colors hover:bg-surface-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                    >
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-secondary">
+                        {coverRef ? (
+                          <img
+                            src={coverRef.url}
+                            alt={outfit.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <Shirt className="h-6 w-6 text-muted/30" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1 space-y-1">
+                        <p className="truncate text-sm font-semibold group-hover:text-accent">
+                          {outfit.name}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs text-muted">{outfit.type}</span>
+                          {outfit.maggamRequired && (
+                            <span className="text-xs text-muted">
+                              Maggam Work
+                            </span>
+                          )}
+                          <OutfitStatusBadge
+                            status={outfit.status}
+                            className="text-[10px]"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <span className="text-xs font-semibold tabular-nums">
+                          {total > 0 ? fmtPrice(total) : "Quote pending"}
+                        </span>
+                        <ChevronRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="px-4 py-4 text-xs text-muted">No outfits in this order yet.</p>
             )}
-          </div>
+          </Card>
         );
       })}
     </div>

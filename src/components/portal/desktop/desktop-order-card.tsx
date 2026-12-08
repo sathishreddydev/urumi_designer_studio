@@ -1,41 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
-import { Calendar, Shirt, Upload, Check, Lock, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { Calendar, ChevronRight, Shirt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { OutfitStatusBadge, APPROVAL_ALLOWED_STATUSES } from "@/components/outfit-status-badge";
-import { InlinePhotoStrip } from "@/components/portal/shared/portal-reference-card";
-import { DesktopUploadZone } from "@/components/portal/shared/portal-upload";
+import { Card } from "@/components/ui/card";
+import { OutfitStatusBadge } from "@/components/outfit-status-badge";
 import { PaymentHistoryDialog } from "@/components/portal/shared/payment-history-dialog";
-import { fmtPrice, outfitTotals, orderTotals, isCompletionVisible, outfitThumbnail } from "@/components/portal/shared/portal-utils";
+import { fmtPrice, outfitTotals, orderTotals, outfitThumbnail } from "@/components/portal/shared/portal-utils";
 import { formatDate } from "@/lib/utils";
-
-/* ── Stat Card ──────────────────────────────────────────── */
-export function StatCard({
-  icon,
-  value,
-  label,
-  sub,
-  color,
-}: {
-  icon: React.ReactNode;
-  value: number;
-  label: string;
-  sub: string;
-  color: string;
-}) {
-  return (
-    <div className={`rounded-xl ${color} px-4 py-3 flex items-center gap-3`}>
-      <div className="shrink-0">{icon}</div>
-      <div>
-        <p className="text-xl font-bold tabular-nums leading-none">{value}</p>
-        <p className="text-xs font-semibold mt-0.5">{label}</p>
-        <p className="text-[10px] text-muted">{sub}</p>
-      </div>
-    </div>
-  );
-}
 
 /* ── Desktop Order Card ─────────────────────────────────── */
 export function DesktopOrderCard({ order, token }: { order: any; token: string }) {
@@ -43,9 +17,9 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
   const { displayTotal, paid, balance } = orderTotals(order);
 
   return (
-    <div className="rounded-2xl border bg-surface shadow-sm overflow-hidden">
+    <Card className="overflow-hidden p-0 gap-0 shadow-sm">
       {/* Order header */}
-      <div className="flex items-center justify-between gap-4 px-5 py-4 border-b">
+      <div className="flex flex-col gap-3 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/10">
             <Calendar className="h-4 w-4 text-accent" />
@@ -56,7 +30,6 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
               <Badge className="bg-accent/10 text-accent border-accent/20 text-[10px] font-semibold">
                 {order.outfits.length} Outfit{order.outfits.length !== 1 ? "s" : ""}
               </Badge>
-              <PaymentHistoryDialog order={order} />
             </div>
             <p className="text-[11px] text-muted mt-0.5">
               Placed on {formatDate(order.orderDate ?? order.createdAt)}
@@ -64,9 +37,8 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
           </div>
         </div>
 
-        {/* Financial summary */}
-        <div className="flex items-center gap-6 shrink-0">
-          <div className="grid grid-cols-4 items-end gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:shrink-0 sm:justify-end sm:gap-4">
+          <div className="flex items-end gap-3 sm:gap-4">
             {displayTotal > 0 && (
               <div className="text-right">
                 <p className="text-[10px] text-muted">Total Amount</p>
@@ -86,10 +58,12 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
               </div>
             )}
           </div>
+          <PaymentHistoryDialog order={order} />
           <Button
             variant="outline"
             size="sm"
             className="text-xs h-8 rounded-lg"
+            aria-expanded={expanded}
             onClick={() => setExpanded((v) => !v)}
           >
             {expanded ? "Hide Details" : "View Details"}
@@ -102,18 +76,17 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
 
       {/* Outfit rows */}
       {expanded && (
-        <div>
-          {order.outfits.map((outfit: any, idx: number) => (
+        <div className="divide-y">
+          {order.outfits.map((outfit: any) => (
             <DesktopOutfitRow
               key={outfit.id}
               outfit={outfit}
               token={token}
-              isLast={idx === order.outfits.length - 1}
             />
           ))}
         </div>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -121,153 +94,58 @@ export function DesktopOrderCard({ order, token }: { order: any; token: string }
 export function DesktopOutfitRow({
   outfit,
   token,
-  isLast,
 }: {
   outfit: any;
   token: string;
-  isLast: boolean;
 }) {
-  const canApprove = APPROVAL_ALLOWED_STATUSES.includes(outfit.status as any);
-  const designRefs = (outfit.references || []).filter(
-    (r: any) => r.type !== "FABRIC" && r.type !== "COMPLETION"
-  );
-  const fabricRefs = (outfit.references || []).filter((r: any) => r.type === "FABRIC");
-  const completionRefs = (outfit.references || []).filter((r: any) => r.type === "COMPLETION");
-  const showCompletion =
-    completionRefs.length > 0 && isCompletionVisible(outfit.status);
-
-  const { price, total } = outfitTotals(outfit);
-  const hasPrice = price > 0 || (outfit.addOns || []).length > 0;
+  const { total } = outfitTotals(outfit);
   const coverRef = outfitThumbnail(outfit);
 
   return (
-    <div className={`grid grid-cols-[90px_1fr_1fr_1fr] gap-0 ${!isLast ? "border-b" : ""}`}>
-      {/* Cover image */}
-      <div className="bg-surface-secondary flex items-center justify-center overflow-hidden">
+    <Link
+      href={`/portal/${token}/orders/${outfit.id}`}
+      className="group grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 p-3 transition-colors hover:bg-surface-secondary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent sm:grid-cols-[80px_minmax(0,1fr)_auto] sm:gap-4 sm:px-5 sm:py-4"
+    >
+      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-lg bg-surface-secondary">
         {coverRef ? (
           <img
             src={coverRef.url}
             alt={outfit.name}
-            className="w-full h-full object-cover"
-            style={{ minHeight: 80 }}
+            className="h-full w-full object-cover"
           />
         ) : (
-          <Shirt className="h-8 w-8 text-muted/30" />
+          <Shirt className="h-7 w-7 text-muted/30" />
         )}
       </div>
 
-      {/* Name + status */}
-      <div className="px-4 py-4 flex flex-col justify-center gap-2 border-r">
-        <div>
-          <p className="text-sm font-bold leading-tight">{outfit.name}</p>
-          <div className="flex flex-wrap items-center gap-1.5 mt-1">
-            <span className="text-xs text-muted">{outfit.type}</span>
-            {outfit.maggamRequired && (
-              <Badge
-                variant="secondary"
-                className="text-[9px] px-1.5 py-0 bg-pink-100 text-pink-700 border-0"
-              >
-                Maggam Work
-              </Badge>
-            )}
-          </div>
+      <div className="min-w-0 space-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <p className="truncate text-sm font-semibold group-hover:text-accent">
+            {outfit.name}
+          </p>
         </div>
-        <OutfitStatusBadge status={outfit.status} responsive={false} />
-      </div>
-
-      {/* Price */}
-      <div className="px-4 py-4 border-r flex flex-col justify-center">
-        {!hasPrice ? (
-          <p className="text-xs text-muted italic">Quotation pending</p>
-        ) : (
-          <div className="space-y-1.5 text-xs">
-            {price > 0 && (
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-muted">Outfit / Design</span>
-                <span className="font-medium tabular-nums">{fmtPrice(price)}</span>
-              </div>
-            )}
-            {(outfit.addOns || []).map((a: any) => (
-              <div key={a.id} className="flex items-center justify-between gap-2">
-                <span className="text-muted truncate">{a.name}</span>
-                <span className="font-medium tabular-nums shrink-0">
-                  {fmtPrice(Number(a.price) || 0)}
-                </span>
-              </div>
-            ))}
-            <div className="border-t pt-1.5 flex items-center justify-between gap-2">
-              <div>
-                <p className="font-semibold">Total Amount</p>
-                <p className="text-[10px] text-muted">Including add-ons</p>
-              </div>
-              <span className="font-bold tabular-nums text-sm">{fmtPrice(total)}</span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* References */}
-      <div className="px-4 py-4 flex flex-col gap-3">
-        {designRefs.length > 0 && (
-          <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold text-muted flex items-center gap-1">
-              Design Reference Photos
-              {canApprove && <span className="text-amber-600">(Approval Required)</span>}
-              {!canApprove && <Lock className="h-2.5 w-2.5 text-muted" />}
-            </p>
-            <InlinePhotoStrip
-              references={designRefs}
-              token={token}
-              outfitId={outfit.id}
-              canApprove={canApprove}
-            />
-          </div>
-        )}
-
-        <div className="space-y-1.5">
-          <p className="text-[10px] font-semibold text-muted">Customer-Provided Fabric</p>
-          {fabricRefs.length > 0 ? (
-            <InlinePhotoStrip
-              references={fabricRefs}
-              token={token}
-              outfitId={outfit.id}
-              canApprove={false}
-            />
-          ) : (
-            <p className="text-[10px] text-muted">No customer-provided fabric photos available.</p>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-muted">{outfit.type}</span>
+          {outfit.maggamRequired && (
+            <span className="text-xs text-muted">Maggam Work</span>
           )}
+          <OutfitStatusBadge
+            status={outfit.status}
+            responsive={false}
+            className="text-[10px]"
+          />
         </div>
-
-        {canApprove && (
-          <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold text-muted flex items-center gap-1">
-              <Upload className="h-3 w-3" /> Share Additional References
-            </p>
-            <DesktopUploadZone
-              outfitId={outfit.id}
-              token={token}
-              maggamRequired={outfit.maggamRequired}
-            />
-          </div>
-        )}
-
-        {showCompletion && (
-          <div className="space-y-1.5">
-            <p className="text-[10px] font-semibold text-muted flex items-center gap-1.5">
-              Completed Outfit
-              <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700">
-                <Check className="h-2.5 w-2.5" /> READY
-              </span>
-            </p>
-            <InlinePhotoStrip
-              references={completionRefs}
-              token={token}
-              outfitId={outfit.id}
-              canApprove={false}
-            />
-          </div>
-        )}
       </div>
-    </div>
+
+      <div className="flex items-center gap-2">
+        <div className="text-right">
+          <p className="text-[10px] text-muted">Total</p>
+          <p className="text-sm font-bold tabular-nums">
+            {total > 0 ? fmtPrice(total) : "Quote pending"}
+          </p>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" />
+      </div>
+    </Link>
   );
 }

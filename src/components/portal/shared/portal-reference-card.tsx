@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ThumbsUp, ThumbsDown } from "lucide-react";
+import { ThumbsUp, ThumbsDown, Trash2 } from "lucide-react";
 import { ImageViewer } from "@/components/image-viewer";
+import { Card } from "@/components/ui/card";
 
 /* ══════════════════════════════════════════════════════════
    PORTAL REFERENCE CARD
@@ -12,6 +13,7 @@ export function PortalReferenceCard({
   token,
   outfitId,
   canApprove,
+  canDelete,
   onImageClick,
   onDelete,
 }: {
@@ -19,6 +21,7 @@ export function PortalReferenceCard({
   token: string;
   outfitId: string;
   canApprove: boolean;
+  canDelete: boolean;
   onImageClick: () => void;
   onDelete: (id: string) => void;
 }) {
@@ -26,6 +29,7 @@ export function PortalReferenceCard({
     reference.customerFeedback || null
   );
   const [loading, setLoading] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
   // Sync when parent re-fetches (live polling updates customerFeedback)
   useEffect(() => {
@@ -34,13 +38,21 @@ export function PortalReferenceCard({
 
   async function handleFeedback(action: "approved" | "rejected") {
     setLoading(true);
+    setFeedbackError(null);
     try {
       const res = await fetch(`/api/portal/${token}/feedback`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ referenceId: reference.id, outfitId, feedback: action }),
       });
-      if (res.ok) setFeedback(action);
+      if (!res.ok) {
+        const result = await res.json().catch(() => null);
+        setFeedbackError(result?.error || "Could not save your response. Please try again.");
+        return;
+      }
+      setFeedback(action);
+    } catch {
+      setFeedbackError("Could not save your response. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -64,7 +76,7 @@ export function PortalReferenceCard({
   }
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-xl border bg-surface shadow-sm transition-shadow hover:shadow-md">
+    <Card className="group relative flex flex-col overflow-hidden rounded-xl p-0 gap-0 shadow-sm transition-shadow hover:shadow-md">
       <div
         className="relative aspect-[4/5] cursor-pointer overflow-hidden bg-surface-secondary"
         onClick={onImageClick}
@@ -74,6 +86,20 @@ export function PortalReferenceCard({
           alt="Outfit Reference"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
+        {reference.isCustomerUpload && canDelete && feedback !== "approved" && (
+          <button
+            type="button"
+            aria-label="Delete uploaded image"
+            title="Delete uploaded image"
+            onClick={(event) => {
+              event.stopPropagation();
+              void handleDelete();
+            }}
+            className="absolute bottom-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white transition-colors hover:bg-danger"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        )}
         {reference.type !== "COMPLETION" && (
           <span
             className={`absolute top-1.5 left-1.5 text-[9px] font-semibold px-1.5 py-0.5 rounded shadow-sm ${
@@ -107,22 +133,29 @@ export function PortalReferenceCard({
       </div>
 
       {reference.type !== "FABRIC" && canApprove && !feedback && (
-        <div className="grid grid-cols-2 gap-px bg-border text-[11px]">
-          <button
-            className="bg-surface hover:bg-green-50 text-green-700 py-1.5 font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
-            onClick={() => handleFeedback("approved")}
-            disabled={loading}
-          >
-            Approve
-          </button>
-          <button
-            className="bg-surface hover:bg-red-50 text-danger py-1.5 font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
-            onClick={() => handleFeedback("rejected")}
-            disabled={loading}
-          >
-            Reject
-          </button>
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-px bg-border text-[11px]">
+            <button
+              className="bg-surface hover:bg-green-50 text-green-700 py-1.5 font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
+              onClick={() => handleFeedback("approved")}
+              disabled={loading}
+            >
+              Approve
+            </button>
+            <button
+              className="bg-surface hover:bg-red-50 text-danger py-1.5 font-medium flex items-center justify-center gap-1 transition-colors disabled:opacity-50"
+              onClick={() => handleFeedback("rejected")}
+              disabled={loading}
+            >
+              Reject
+            </button>
+          </div>
+          {feedbackError && (
+            <p role="alert" className="px-2 py-1 text-center text-[10px] text-danger">
+              {feedbackError}
+            </p>
+          )}
+        </>
       )}
       {reference.type === "FABRIC" && (
         <div className="py-1 text-center text-[10px] font-semibold text-indigo-700 bg-indigo-50">
@@ -138,23 +171,26 @@ export function PortalReferenceCard({
           {feedback === "approved" ? "Approved" : "Rejected"}
         </div>
       )}
-    </div>
+    </Card>
   );
 }
-
 /* ══════════════════════════════════════════════════════════
-   PORTAL REFERENCES — full grid (desktop + mobile references tab)
+   PORTAL REFERENCES — full grid for each reference type
 ══════════════════════════════════════════════════════════ */
 export function PortalReferences({
   references,
   token,
   outfitId,
   canApprove,
+  canDelete = canApprove,
+  onReferenceDeleted,
 }: {
   references: any[];
   token: string;
   outfitId: string;
   canApprove: boolean;
+  canDelete?: boolean;
+  onReferenceDeleted?: (id: string) => void;
 }) {
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerIndex, setViewerIndex] = useState(0);
@@ -164,8 +200,10 @@ export function PortalReferences({
     setLocalRefs(references);
   }, [references]);
 
-  const handleDelete = (id: string) =>
+  const handleDelete = (id: string) => {
     setLocalRefs((prev: any[]) => prev.filter((r) => r.id !== id));
+    onReferenceDeleted?.(id);
+  };
 
   return (
     <>
@@ -177,6 +215,7 @@ export function PortalReferences({
             token={token}
             outfitId={outfitId}
             canApprove={canApprove}
+            canDelete={canDelete}
             onImageClick={() => {
               setViewerIndex(i);
               setViewerOpen(true);
@@ -187,207 +226,6 @@ export function PortalReferences({
       </div>
       <ImageViewer
         images={localRefs.map((r: any) => ({ id: r.id, url: r.url, filename: r.filename }))}
-        initialIndex={viewerIndex}
-        open={viewerOpen}
-        onClose={() => setViewerOpen(false)}
-      />
-    </>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   INLINE PHOTO STRIP — horizontal thumbnail row (desktop outfit row)
-══════════════════════════════════════════════════════════ */
-export function InlinePhotoStrip({
-  references,
-  token,
-  outfitId,
-  canApprove,
-}: {
-  references: any[];
-  token: string;
-  outfitId: string;
-  canApprove: boolean;
-}) {
-  const [viewerOpen, setViewerOpen] = useState(false);
-  const [viewerIndex, setViewerIndex] = useState(0);
-  const [localRefs, setLocalRefs] = useState(references);
-  const MAX_VISIBLE = 4;
-
-  useEffect(() => {
-    setLocalRefs(references);
-  }, [references]);
-
-  const visible = localRefs.slice(0, MAX_VISIBLE);
-  const overflow = localRefs.length - MAX_VISIBLE;
-
-  return (
-    <>
-      <div className="flex items-center gap-1.5 flex-wrap">
-        {visible.map((ref: any, i: number) => (
-          <DesktopRefThumb
-            key={ref.id}
-            reference={ref}
-            token={token}
-            outfitId={outfitId}
-            canApprove={canApprove}
-            onClick={() => {
-              setViewerIndex(i);
-              setViewerOpen(true);
-            }}
-          />
-        ))}
-        {overflow > 0 && (
-          <button
-            onClick={() => {
-              setViewerIndex(MAX_VISIBLE);
-              setViewerOpen(true);
-            }}
-            className="h-14 w-14 rounded-lg border bg-surface-secondary flex items-center justify-center text-xs font-semibold text-muted hover:bg-surface-secondary/80 transition-colors shrink-0"
-          >
-            +{overflow}
-          </button>
-        )}
-      </div>
-      <ImageViewer
-        images={localRefs.map((r: any) => ({ id: r.id, url: r.url, filename: r.filename }))}
-        initialIndex={viewerIndex}
-        open={viewerOpen}
-        onClose={() => setViewerOpen(false)}
-      />
-    </>
-  );
-}
-
-function DesktopRefThumb({
-  reference,
-  token,
-  outfitId,
-  canApprove,
-  onClick,
-}: {
-  reference: any;
-  token: string;
-  outfitId: string;
-  canApprove: boolean;
-  onClick: () => void;
-}) {
-  const [feedback, setFeedback] = useState<"approved" | "rejected" | null>(
-    reference.customerFeedback || null
-  );
-  const [loading, setLoading] = useState(false);
-
-  // Sync when parent re-fetches
-  useEffect(() => {
-    setFeedback(reference.customerFeedback || null);
-  }, [reference.customerFeedback]);
-
-  async function handleFeedback(action: "approved" | "rejected") {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/portal/${token}/feedback`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ referenceId: reference.id, outfitId, feedback: action }),
-      });
-      if (res.ok) setFeedback(action);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="group relative shrink-0">
-      <div
-        className="h-14 w-14 rounded-lg overflow-hidden border cursor-pointer bg-surface-secondary relative"
-        onClick={onClick}
-      >
-        <img
-          src={reference.url}
-          alt=""
-          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-        />
-        {feedback && canApprove && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
-            {feedback === "approved" ? (
-              <ThumbsUp className="h-4 w-4 text-white" />
-            ) : (
-              <ThumbsDown className="h-4 w-4 text-white" />
-            )}
-          </div>
-        )}
-      </div>
-      {canApprove && reference.type !== "FABRIC" && !feedback && (
-        <div className="absolute -bottom-4 left-0 right-0 hidden group-hover:flex gap-px z-10">
-          <button
-            onClick={() => handleFeedback("approved")}
-            disabled={loading}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white text-[9px] py-0.5 rounded-bl-lg font-medium transition-colors disabled:opacity-50"
-          >
-            ✓
-          </button>
-          <button
-            onClick={() => handleFeedback("rejected")}
-            disabled={loading}
-            className="flex-1 bg-red-500 hover:bg-red-600 text-white text-[9px] py-0.5 rounded-br-lg font-medium transition-colors disabled:opacity-50"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════
-   MOBILE PHOTO STRIP — compact horizontal strip
-══════════════════════════════════════════════════════════ */
-export function MobilePhotoStrip({
-  references,
-  token,
-  outfitId,
-  canApprove,
-}: {
-  references: any[];
-  token: string;
-  outfitId: string;
-  canApprove: boolean;
-}) {
-  const [viewerOpen, setViewerOpen] = useState(false);
-  const [viewerIndex, setViewerIndex] = useState(0);
-  const MAX_VISIBLE = 4;
-  const visible = references.slice(0, MAX_VISIBLE);
-  const overflow = references.length - MAX_VISIBLE;
-
-  return (
-    <>
-      <div className="flex items-center gap-2">
-        {visible.map((ref: any, i: number) => (
-          <button
-            key={ref.id}
-            onClick={() => {
-              setViewerIndex(i);
-              setViewerOpen(true);
-            }}
-            className="h-14 w-14 rounded-lg overflow-hidden border bg-surface-secondary shrink-0"
-          >
-            <img src={ref.url} alt="" className="h-full w-full object-cover" />
-          </button>
-        ))}
-        {overflow > 0 && (
-          <button
-            onClick={() => {
-              setViewerIndex(MAX_VISIBLE);
-              setViewerOpen(true);
-            }}
-            className="h-14 w-14 rounded-lg border bg-surface-secondary flex items-center justify-center text-xs font-semibold text-muted shrink-0"
-          >
-            +{overflow}
-          </button>
-        )}
-      </div>
-      <ImageViewer
-        images={references.map((r: any) => ({ id: r.id, url: r.url, filename: r.filename }))}
         initialIndex={viewerIndex}
         open={viewerOpen}
         onClose={() => setViewerOpen(false)}

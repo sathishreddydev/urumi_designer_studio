@@ -86,6 +86,7 @@ export const GET = withTenant(async (
                 type: r.type,
                 url: r.url,
                 filename: r.filename,
+                isCustomerUpload: r.isCustomerUpload,
                 // Any LOCKED ref shows as "approved" in the portal — whether locked by
                 // admin, designer, or the customer themselves. The customer doesn't need
                 // to know who locked it, just that it's confirmed for production.

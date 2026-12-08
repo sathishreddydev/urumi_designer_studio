@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@heroui/react";
-import { Menu, Ruler, Scissors, ShoppingBag, X } from "lucide-react";
+import { Menu, Moon, Ruler, Scissors, ShoppingBag, Sun, X } from "lucide-react";
 import Link from "next/link";
+import { useTheme } from "next-themes";
 
 export type PortalView = "orders" | "measurements";
 
 interface PortalSidebarProps {
   studioName: string;
+  customerName: string;
   logoUrl?: string | null;
   token: string;
   activeView: PortalView;
@@ -16,11 +18,20 @@ interface PortalSidebarProps {
 
 export function PortalSidebar({
   studioName,
+  customerName,
   logoUrl,
   token,
   activeView,
 }: PortalSidebarProps) {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const { resolvedTheme, setTheme } = useTheme();
+  const displayName = customerName.trim() || "Customer";
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const navItems = [
     { view: "orders" as const, label: "Orders", icon: ShoppingBag },
     { view: "measurements" as const, label: "Measurements", icon: Ruler },
@@ -121,6 +132,40 @@ export function PortalSidebar({
             ))}
           </div>
         </nav>
+
+        <div className="border-t border-purple-600 p-3">
+          <div className="flex items-center gap-2 rounded-lg px-3 py-2">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-bold text-white">
+              {displayName.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-white">
+                {displayName}
+              </p>
+              <p className="text-xs text-purple-300">
+                Your orders and updates are here.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="Toggle theme"
+            onPress={() =>
+              setTheme(resolvedTheme === "dark" ? "light" : "dark")
+            }
+            className="mt-1 w-full justify-start gap-2 text-purple-200 hover:bg-white/10"
+          >
+            {mounted && resolvedTheme === "dark" ? (
+              <Sun className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+            <span>
+              {mounted && resolvedTheme === "dark" ? "Light theme" : "Dark theme"}
+            </span>
+          </Button>
+        </div>
       </aside>
     </>
   );

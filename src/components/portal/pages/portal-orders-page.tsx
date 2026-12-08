@@ -1,14 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { DesktopOrdersView } from "@/components/portal/desktop/desktop-orders-view";
 import { MobilePortal } from "@/components/portal/mobile/mobile-portal";
 import { usePortalContext } from "@/components/portal/portal-context";
-import type { MobileScreen } from "@/components/portal/shared/portal-utils";
 
 export function PortalOrdersPage() {
   const { data, token, searchQuery, setSearchQuery } = usePortalContext();
-  const [screen, setScreen] = useState<MobileScreen>({ view: "orders" });
 
   const filteredOrders = useMemo(() => {
     if (!data?.orders) return [];
@@ -23,7 +21,7 @@ export function PortalOrdersPage() {
               outfit.type?.toLowerCase().includes(query),
           );
         }
-        return { ...order, outfits };
+        return { ...order, outfits, totalOutfits: order.outfits || [] };
       })
       .filter((order: any) => order.outfits.length > 0)
       .sort(
@@ -47,8 +45,6 @@ export function PortalOrdersPage() {
         <MobilePortal
           data={data}
           filteredOrders={filteredOrders}
-          screen={screen}
-          setScreen={setScreen}
           token={token}
         />
       </div>

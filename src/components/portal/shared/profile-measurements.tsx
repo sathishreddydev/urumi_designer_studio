@@ -1,6 +1,7 @@
 "use client";
 
 import { Ruler } from "lucide-react";
+import { Card } from "@/components/ui/card";
 
 export function ProfileMeasurements({
   measurements,
@@ -27,9 +28,9 @@ export function ProfileMeasurements({
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
       {entries.map(([key, value]) => (
-        <div
+        <Card
           key={key}
-          className="rounded-lg border bg-surface px-3 py-2.5 space-y-0.5"
+          className="gap-1 rounded-lg p-3"
         >
           <p className="text-[11px] text-muted capitalize leading-none">
             {key.replace(/([A-Z])/g, " $1").trim()}
@@ -37,7 +38,7 @@ export function ProfileMeasurements({
           <p className="text-sm font-semibold font-mono text-foreground">
             {value}"
           </p>
-        </div>
+        </Card>
       ))}
     </div>
   );

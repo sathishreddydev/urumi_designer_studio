@@ -1,6 +1,7 @@
 "use client";
 
 import { Shirt } from "lucide-react";
+import { Card } from "@/components/ui/card";
 import { DesktopOrderCard } from "@/components/portal/desktop/desktop-order-card";
 
 export function DesktopOrdersView({
@@ -25,11 +26,11 @@ export function DesktopOrdersView({
         </p>
 
         {filteredOrders.length === 0 && (
-          <div className="rounded-2xl border border-dashed bg-surface px-5 py-14 text-center text-sm text-muted">
+          <Card className="border-dashed px-5 py-14 text-center text-sm text-muted">
             <Shirt className="mx-auto mb-3 h-8 w-8 text-muted/40" />
             <p className="font-medium">No matching outfits found</p>
             <p className="mt-1 text-xs">Try clearing the search term.</p>
-          </div>
+          </Card>
         )}
 
         {filteredOrders.map((order: any) => (
