@@ -75,8 +75,7 @@ export function PortalContactPage() {
   const whatsappHref = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
   const instagramHandle = studio?.instagramHandle?.replace(/^@/, "");
   const hasWhatsapp = Boolean(whatsappNumber);
-  const hasContact =
-    hasWhatsapp || studio?.phone || studio?.email || instagramHandle;
+  const hasContact = studio?.phone || studio?.email || instagramHandle;
   const phoneCopied = copiedContact === "phone";
   const emailCopied = copiedContact === "email";
   const instagramCopied = copiedContact === "instagram";
@@ -97,195 +96,195 @@ export function PortalContactPage() {
   };
 
   return (
-    <div className="space-y-4">
-      <Card className="rounded-2xl shadow-sm">
-        <CardHeader>
-          <CardTitle>Reach out directly</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          {hasWhatsapp && (
-            <>
-              <section
-                aria-labelledby="order-context-heading"
-                className="space-y-3"
+    <div className="grid gap-4 lg:grid-cols-2">
+      {hasWhatsapp && (
+        <>
+          <Card className="rounded-2xl shadow-sm">
+            <CardHeader className="flex flex-row items-start justify-between gap-3">
+              <div>
+                <CardTitle>
+                  Attach order context{" "}
+                  <span className="font-normal text-muted">(Optional)</span>
+                </CardTitle>
+                <p className="mt-1 text-sm text-muted">
+                  Tap an order to include it in your WhatsApp message.
+                </p>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={!selectedOrder}
+                onClick={() =>
+                  selectedOrder &&
+                  copyContact(
+                    "order-id",
+                    "Order ID",
+                    `#${selectedOrder.orderNumber}`,
+                  )
+                }
               >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 id="order-context-heading" className="font-semibold">
-                      1. Attach order context{" "}
-                      <span className="font-normal text-muted">
-                        (Optional)
-                      </span>
-                    </h3>
-                    <p className="mt-1 text-sm text-muted">
-                      Tap an order to include it in your WhatsApp message, or
-                      copy its ID.
-                    </p>
-                  </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={!selectedOrder}
-                    onClick={() =>
-                      selectedOrder &&
-                      copyContact(
-                        "order-id",
-                        "Order ID",
-                        `#${selectedOrder.orderNumber}`,
-                      )
-                    }
-                  >
-                    {copiedContact === "order-id" ? (
-                      <Check className="mr-1.5 h-4 w-4 text-emerald-600" />
-                    ) : (
-                      <Copy className="mr-1.5 h-4 w-4" />
-                    )}
-                    {copiedContact === "order-id" ? "Copied" : "Copy ID"}
-                  </Button>
-                </div>
-                {orders.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {orders.map(
-                      (order: {
-                        id: string;
-                        orderNumber: string;
-                        outfits?: { name?: string }[];
-                      }) => {
-                        const isSelected = order.id === selectedOrderId;
-                        const outfitName = order.outfits?.[0]?.name;
-
-                        return (
-                          <button
-                            key={order.id}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() =>
-                              setSelectedOrderId(isSelected ? null : order.id)
-                            }
-                            className={`inline-flex max-w-full items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors ${
-                              isSelected
-                                ? "border-purple-700 bg-purple-700 text-white"
-                                : "border-border bg-surface hover:bg-surface-secondary/50"
-                            }`}
-                          >
-                            <span className="font-semibold">
-                              #{order.orderNumber}
-                            </span>
-                            {outfitName && (
-                              <span
-                                className={`max-w-40 truncate rounded-lg px-2 py-1 text-xs ${
-                                  isSelected
-                                    ? "bg-white/15 text-white"
-                                    : "bg-surface-secondary text-muted"
-                                }`}
-                              >
-                                {outfitName}
-                              </span>
-                            )}
-                          </button>
-                        );
-                      },
-                    )}
-                  </div>
+                {copiedContact === "order-id" ? (
+                  <Check className="mr-1.5 h-4 w-4 text-emerald-600" />
                 ) : (
-                  <p className="rounded-xl border bg-surface-secondary/20 px-3 py-2 text-sm text-muted">
-                    No orders are available to attach.
-                  </p>
+                  <Copy className="mr-1.5 h-4 w-4" />
                 )}
-              </section>
+                {copiedContact === "order-id" ? "Copied" : "Copy ID"}
+              </Button>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {orders.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {orders.map(
+                    (order: {
+                      id: string;
+                      orderNumber: string;
+                      outfits?: { name?: string }[];
+                    }) => {
+                      const isSelected = order.id === selectedOrderId;
+                      const outfitName = order.outfits?.[0]?.name;
 
-              <section
-                aria-labelledby="contact-topic-heading"
-                className="space-y-3 border-t pt-4"
-              >
-                <h3 id="contact-topic-heading" className="text-sm font-semibold">
-                  What can we help you with?
-                </h3>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {CONTACT_TOPICS.map((topic) => {
-                    const Icon = topic.icon;
-                    const isSelected = topic.id === selectedTopicId;
-
-                    return (
-                      <button
-                        key={topic.id}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => setSelectedTopicId(topic.id)}
-                        className={`flex min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition-colors sm:p-4 ${
-                          isSelected
-                            ? "border-purple-500 bg-purple-50 ring-1 ring-purple-300"
-                            : "border-border bg-surface hover:bg-surface-secondary/40"
-                        }`}
-                      >
-                        <span
-                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                      return (
+                        <button
+                          key={order.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() =>
+                            setSelectedOrderId(isSelected ? null : order.id)
+                          }
+                          className={`inline-flex max-w-full items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors ${
                             isSelected
-                              ? "bg-purple-700 text-white"
-                              : "bg-surface-secondary text-muted"
+                              ? "border-purple-700 bg-purple-700 text-white"
+                              : "border-border bg-surface hover:bg-surface-secondary/50"
                           }`}
                         >
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold">
-                            {topic.title}
+                          <span className="font-semibold">
+                            #{order.orderNumber}
                           </span>
-                          <span className="mt-1 block truncate text-sm text-muted">
-                            {topic.description}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
+                          {outfitName && (
+                            <span
+                              className={`max-w-40 truncate rounded-lg px-2 py-1 text-xs ${
+                                isSelected
+                                  ? "bg-white/15 text-white"
+                                  : "bg-surface-secondary text-muted"
+                              }`}
+                            >
+                              {outfitName}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    },
+                  )}
                 </div>
-              </section>
-            </>
-          )}
+              ) : (
+                <p className="rounded-xl border bg-surface-secondary/20 px-3 py-2 text-sm text-muted">
+                  No orders are available to attach.
+                </p>
+              )}
+            </CardContent>
+          </Card>
 
-          {hasWhatsapp && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
-                    <MessageCircle className="h-6 w-6" />
-                  </span>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-semibold text-foreground">
-                        Message on WhatsApp
-                      </h3>
-                      <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                        Fastest
-                      </span>
-                    </div>
-                    <p className="mt-1 text-sm text-muted">
-                      {studio.whatsapp} · Instant order and photo sharing
-                    </p>
-                  </div>
-                </div>
-                <Button
-                  asChild
-                  className="h-11 shrink-0 bg-emerald-500 px-5 font-semibold text-white hover:bg-emerald-600"
-                >
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
+          <Card className="rounded-2xl shadow-sm">
+            <CardHeader>
+              <CardTitle>What can we help you with?</CardTitle>
+            </CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-2">
+              {CONTACT_TOPICS.map((topic) => {
+                const Icon = topic.icon;
+                const isSelected = topic.id === selectedTopicId;
+
+                return (
+                  <button
+                    key={topic.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedTopicId(topic.id)}
+                    className={`flex min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition-colors sm:p-4 ${
+                      isSelected
+                        ? "border-purple-500 bg-purple-50 ring-1 ring-purple-300"
+                        : "border-border bg-surface hover:bg-surface-secondary/40"
+                    }`}
                   >
-                    Start Chat <ArrowUpRight className="ml-1 h-4 w-4" />
-                  </a>
-                </Button>
-              </div>
-              <div className="mt-4 rounded-xl border border-emerald-200 bg-white/80 px-4 py-3 text-sm">
-                <span className="font-semibold text-emerald-700">Pre-filled: </span>
-                <span className="italic text-muted">{whatsappMessage}</span>
-              </div>
-            </div>
-          )}
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
+                        isSelected
+                          ? "bg-purple-700 text-white"
+                          : "bg-surface-secondary text-muted"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold">
+                        {topic.title}
+                      </span>
+                      <span className="mt-1 block truncate text-sm text-muted">
+                        {topic.description}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </CardContent>
+          </Card>
 
+          <Card className="rounded-2xl shadow-sm">
+            <CardHeader>
+              <CardTitle>Reach out directly</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
+                      <MessageCircle className="h-6 w-6" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-semibold text-foreground">
+                          Message on WhatsApp
+                        </h3>
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                          Fastest
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm text-muted">
+                        {studio.whatsapp} · Instant order and photo sharing
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    asChild
+                    className="h-11 shrink-0 bg-emerald-500 px-5 font-semibold text-white hover:bg-emerald-600"
+                  >
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Start Chat <ArrowUpRight className="ml-1 h-4 w-4" />
+                    </a>
+                  </Button>
+                </div>
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-white/80 px-4 py-3 text-sm">
+                  <span className="font-semibold text-emerald-700">
+                    Pre-filled:{" "}
+                  </span>
+                  <span className="italic text-muted">{whatsappMessage}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      <Card className="rounded-2xl shadow-sm">
+        <CardHeader>
+          <CardTitle>Other ways to reach us</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-5">
           {hasContact ? (
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2">
               {studio?.phone && (
                 <div className="flex min-w-0 items-start gap-2 rounded-2xl border bg-surface-secondary/10 p-4">
                   <a href={`tel:${studio.phone}`} className="min-w-0 flex-1">
@@ -393,7 +392,7 @@ export function PortalContactPage() {
                 <MapPin className="h-4 w-4 text-muted" />
                 Studio locations
               </h3>
-              <ul className="grid gap-4 sm:grid-cols-2">
+              <ul className="grid gap-4">
                 {studioAddresses.map((address: string, index: number) => {
                   const addressLines = address
                     .split(/\r?\n|,\s*/)
@@ -508,7 +507,6 @@ export function PortalContactPage() {
           )}
         </CardContent>
       </Card>
-
     </div>
   );
 }
