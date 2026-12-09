@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { referenceImages, outfits, orders } from "@/lib/db/schema";
 import { withPermission } from "@/lib/api-guard";
-import { getTenantContext } from "@/lib/tenant-registry/context";
 import { getOutfitMutationBlock } from "@/lib/outfit-mutation-guard";
+import { deleteCloudinaryAsset } from "@/lib/cloudinary";
 
 export const DELETE = withPermission(
   { resource: "reference", action: "update" },
@@ -31,9 +31,7 @@ export const DELETE = withPermission(
     }
 
     // Delete from Cloudinary if it's a Cloudinary URL
-    if (ref.url.includes("cloudinary.com")) {
-      await deleteFromCloudinary(ref.url);
-    }
+    await deleteCloudinaryAsset(ref.url);
 
     // Delete from DB
     await db.delete(referenceImages).where(eq(referenceImages.id, id));
@@ -53,40 +51,3 @@ export const DELETE = withPermission(
   }
 );
 
-async function deleteFromCloudinary(url: string) {
-  try {
-    const { cloudName, apiKey, apiSecret } = getTenantContext().cloudinary;
-
-    // Extract public ID from URL
-    // URL format: https://res.cloudinary.com/{cloud}/image/upload/v123/folder/filename.jpg
-    const parts = url.split("/upload/");
-    if (parts.length < 2) return;
-
-    const pathAfterUpload = parts[1];
-    // Remove version prefix (v123/) and extension
-    const publicId = pathAfterUpload
-      .replace(/^v\d+\//, "")
-      .replace(/\.[^.]+$/, "");
-
-    const timestamp = Math.round(Date.now() / 1000);
-    const crypto = await import("crypto");
-    const signature = crypto
-      .createHash("sha1")
-      .update(`public_id=${publicId}&timestamp=${timestamp}${apiSecret}`)
-      .digest("hex");
-
-    const formData = new FormData();
-    formData.append("public_id", publicId);
-    formData.append("api_key", apiKey);
-    formData.append("timestamp", String(timestamp));
-    formData.append("signature", signature);
-
-    await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/destroy`, {
-      method: "POST",
-      body: formData,
-    });
-  } catch (error) {
-    console.error("Cloudinary delete error:", error);
-    // Don't fail the request if Cloudinary delete fails
-  }
-}

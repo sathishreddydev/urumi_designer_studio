@@ -4,6 +4,7 @@ import { outfits, referenceImages, dependencies, productionLogs, orders, custome
 import { eq, desc } from "drizzle-orm";
 import { withPermission } from "@/lib/api-guard";
 import { getOutfitMutationBlock } from "@/lib/outfit-mutation-guard";
+import { deleteCloudinaryAsset } from "@/lib/cloudinary";
 
 export const GET = withPermission(
   { resource: "outfit", action: "read" },
@@ -98,6 +99,16 @@ export const PATCH = withPermission(
     if (mutationBlock) return mutationBlock;
 
     const body = await request.json();
+    let previousVoiceNotes: { url: string }[] = [];
+
+    if (body.voiceNotes !== undefined && session.role !== "MASTER") {
+      const [existingOutfit] = await db
+        .select({ voiceNotes: outfits.voiceNotes })
+        .from(outfits)
+        .where(eq(outfits.id, id))
+        .limit(1);
+      previousVoiceNotes = existingOutfit?.voiceNotes || [];
+    }
 
     // Master can only update assigned outfits
     if (session.role === "MASTER") {
@@ -154,6 +165,16 @@ export const PATCH = withPermission(
       .set(updateData)
       .where(eq(outfits.id, id))
       .returning();
+
+    if (body.voiceNotes !== undefined && session.role !== "MASTER") {
+      const remainingUrls = new Set(
+        (body.voiceNotes as { url: string }[]).map((note) => note.url),
+      );
+      const removedNotes = previousVoiceNotes.filter(
+        (note) => !remainingUrls.has(note.url),
+      );
+      await Promise.all(removedNotes.map((note) => deleteCloudinaryAsset(note.url)));
+    }
 
     // Auto-triggers based on assignments
     const { onDesignerAssigned, onMasterAssigned, onTrialDateSet } = await import("@/lib/auto-triggers");
@@ -217,7 +238,7 @@ export const DELETE = withPermission(
 
     // Get orderId + customerId before deleting for event emission
     const [outfit] = await db
-      .select({ orderId: outfits.orderId, status: outfits.status })
+      .select({ orderId: outfits.orderId, status: outfits.status, voiceNotes: outfits.voiceNotes })
       .from(outfits)
       .where(eq(outfits.id, id));
 
@@ -230,6 +251,11 @@ export const DELETE = withPermission(
         { status: 409 }
       );
     }
+
+    const outfitReferences = await db
+      .select({ url: referenceImages.url })
+      .from(referenceImages)
+      .where(eq(referenceImages.outfitId, id));
 
     let deletedOutfitCustomerId: string | undefined;
     if (outfit?.orderId) {
@@ -248,6 +274,11 @@ export const DELETE = withPermission(
 
     // Delete outfit
     await db.delete(outfits).where(eq(outfits.id, id));
+
+    await Promise.all([
+      ...outfitReferences.map((reference) => deleteCloudinaryAsset(reference.url)),
+      ...(outfit.voiceNotes || []).map((note) => deleteCloudinaryAsset(note.url)),
+    ]);
 
     // Emit deletion event
     const { eventBus } = await import("@/lib/events");

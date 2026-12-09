@@ -106,13 +106,13 @@ export function PortalContactPage() {
                   Attach order context{" "}
                   <span className="font-normal text-muted">(Optional)</span>
                 </CardTitle>
-                <p className="mt-1 text-sm text-muted">
+                <p className="mt-1 text-xs text-muted">
                   Tap an order to include it in your WhatsApp message.
                 </p>
               </div>
               <Button
                 variant="secondary"
-                size="sm"
+                size="xs"
                 disabled={!selectedOrder}
                 onClick={() =>
                   selectedOrder &&
@@ -151,7 +151,7 @@ export function PortalContactPage() {
                           onClick={() =>
                             setSelectedOrderId(isSelected ? null : order.id)
                           }
-                          className={`inline-flex max-w-full items-center gap-2 rounded-xl border px-3 py-2 text-sm transition-colors ${
+                          className={`inline-flex max-w-full items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-colors ${
                             isSelected
                               ? "border-purple-700 bg-purple-700 text-white"
                               : "border-border bg-surface hover:bg-surface-secondary/50"
@@ -177,7 +177,7 @@ export function PortalContactPage() {
                   )}
                 </div>
               ) : (
-                <p className="rounded-xl border bg-surface-secondary/20 px-3 py-2 text-sm text-muted">
+                <p className="rounded-xl border bg-surface-secondary/20 px-3 py-2 text-xs text-muted">
                   No orders are available to attach.
                 </p>
               )}
@@ -215,10 +215,10 @@ export function PortalContactPage() {
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold">
+                      <span className="block truncate text-xs font-semibold">
                         {topic.title}
                       </span>
-                      <span className="mt-1 block truncate text-sm text-muted">
+                      <span className="mt-1 block truncate text-xs text-muted">
                         {topic.description}
                       </span>
                     </span>
@@ -248,7 +248,7 @@ export function PortalContactPage() {
                           Fastest
                         </span>
                       </div>
-                      <p className="mt-1 text-sm text-muted">
+                      <p className="mt-1 text-xs text-muted">
                         {studio.whatsapp} · Instant order and photo sharing
                       </p>
                     </div>
@@ -266,11 +266,11 @@ export function PortalContactPage() {
                     </a>
                   </Button>
                 </div>
-                <div className="mt-4 rounded-xl border border-emerald-200 bg-white/80 px-4 py-3 text-sm">
-                  <span className="font-semibold text-emerald-700">
+                <div className="mt-4 rounded-xl border border-emerald-200 bg-white/80 px-4 py-3 text-xs">
+                  <span className="font-semibold text-xs text-emerald-700">
                     Pre-filled:{" "}
                   </span>
-                  <span className="italic text-muted">{whatsappMessage}</span>
+                  <span className="italic text-xs text-muted">{whatsappMessage}</span>
                 </div>
               </div>
             </CardContent>
@@ -291,8 +291,8 @@ export function PortalContactPage() {
                     <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
                       <Phone className="h-5 w-5" />
                     </span>
-                    <span className="block text-sm text-muted">Call Studio</span>
-                    <span className="mt-1 block truncate text-sm font-semibold text-foreground">
+                    <span className="block text-xs text-muted">Call Studio</span>
+                    <span className="mt-1 block truncate text-xs font-semibold text-foreground">
                       {studio.phone}
                     </span>
                   </a>
@@ -319,8 +319,8 @@ export function PortalContactPage() {
                     <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
                       <Mail className="h-5 w-5" />
                     </span>
-                    <span className="block text-sm text-muted">Email Support</span>
-                    <span className="mt-1 block truncate text-sm font-semibold text-foreground">
+                    <span className="block text-xs text-muted">Email Support</span>
+                    <span className="mt-1 block truncate text-xs font-semibold text-foreground">
                       {studio.email}
                     </span>
                   </a>
@@ -352,8 +352,8 @@ export function PortalContactPage() {
                     <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-pink-100 text-pink-600">
                       <Instagram className="h-5 w-5" />
                     </span>
-                    <span className="block text-sm text-muted">Instagram DM</span>
-                    <span className="mt-1 block truncate text-sm font-semibold text-foreground">
+                    <span className="block text-xs text-muted">Instagram DM</span>
+                    <span className="mt-1 block truncate text-xs font-semibold text-foreground">
                       @{instagramHandle}
                     </span>
                   </a>
@@ -380,7 +380,7 @@ export function PortalContactPage() {
               )}
             </div>
           ) : (
-            <p className="rounded-xl border bg-surface-secondary/30 p-4 text-sm text-muted">
+            <p className="rounded-xl border bg-surface-secondary/30 p-4 text-xs text-muted">
               Please contact the studio directly for assistance or visit one of
               its locations below.
             </p>
@@ -388,7 +388,7 @@ export function PortalContactPage() {
 
           {studioAddresses.length > 0 && (
             <div className="space-y-3 border-t pt-4">
-              <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <h3 className="flex items-center gap-2 text-xs font-semibold">
                 <MapPin className="h-4 w-4 text-muted" />
                 Studio locations
               </h3>
@@ -449,14 +449,14 @@ export function PortalContactPage() {
                         </div>
                         <CardContent className="space-y-4 p-4">
                           <div>
-                            <h4 className="text-sm font-semibold">
+                            <h4 className="text-xs font-semibold">
                               Location {index + 1}
                             </h4>
                             <address className="mt-2 space-y-1 not-italic">
                               {addressLines.map((line, lineIndex) => (
                                 <p
                                   key={`${line}-${lineIndex}`}
-                                  className={`text-sm ${lineIndex === 0 ? "font-medium text-foreground" : "text-muted"}`}
+                                  className={`text-xs ${lineIndex === 0 ? "font-medium text-foreground" : "text-muted"}`}
                                 >
                                   <LinkifiedAddress address={line} />
                                 </p>
