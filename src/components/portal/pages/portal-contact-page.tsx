@@ -295,7 +295,7 @@ export function PortalContactPage() {
                     <div className="flex min-w-0 items-center justify-between gap-1">
                       <a
                         href={`tel:${studio.phone}`}
-                        className="min-w-0 break-words text-xs font-semibold text-foreground"
+                        className="min-w-0 break-words text-xs text-foreground"
                       >
                         {studio.phone}
                       </a>
@@ -330,7 +330,7 @@ export function PortalContactPage() {
                     <div className="flex min-w-0 items-center justify-between gap-1">
                       <a
                         href={`mailto:${studio.email}`}
-                        className="min-w-0 break-all text-xs font-semibold text-foreground"
+                        className="min-w-0 break-all text-xs text-foreground"
                       >
                         {studio.email}
                       </a>
@@ -355,7 +355,7 @@ export function PortalContactPage() {
               )}
               {instagramHandle && (
                 <div className="flex min-w-0 items-center gap-3 rounded-2xl border bg-surface-secondary/10 p-4">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-pink-600">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-pink-600">
                     <Instagram className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -367,7 +367,7 @@ export function PortalContactPage() {
                         href={`https://instagram.com/${instagramHandle}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-w-0 break-words text-xs font-semibold text-foreground"
+                        className="min-w-0 break-words text-xs text-foreground"
                       >
                         @{instagramHandle}
                       </a>
