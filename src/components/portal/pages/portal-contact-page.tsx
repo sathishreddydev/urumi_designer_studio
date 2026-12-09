@@ -110,8 +110,7 @@ export function PortalContactPage() {
                 </p>
               </div>
               <Button
-                variant="secondary"
-                size="xs"
+                variant="outline"
                 disabled={!selectedOrder}
                 onClick={() =>
                   selectedOrder &&
@@ -123,9 +122,9 @@ export function PortalContactPage() {
                 }
               >
                 {copiedContact === "order-id" ? (
-                  <Check className="mr-1.5 h-4 w-4 text-emerald-600" />
+                  <Check className="text-emerald-600" />
                 ) : (
-                  <Copy className="mr-1.5 h-4 w-4" />
+                  <Copy />
                 )}
                 {copiedContact === "order-id" ? "Copied" : "Copy ID"}
               </Button>
@@ -198,7 +197,7 @@ export function PortalContactPage() {
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => setSelectedTopicId(topic.id)}
-                    className={`flex min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition-colors sm:p-4 ${
+                    className={`flex flex-col min-w-0 items-center gap-3 rounded-2xl border p-3 text-left transition-colors sm:p-4 ${
                       isSelected
                         ? "border-purple-500 bg-purple-50 ring-1 ring-purple-300"
                         : "border-border bg-surface hover:bg-surface-secondary/40"

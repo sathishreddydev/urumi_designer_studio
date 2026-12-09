@@ -1,8 +1,7 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
-import { Sidebar } from "@/components/sidebar";
-import { RealtimeProvider } from "@/components/realtime-provider";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { ThemeScopeProvider } from "@/components/theme-scope-provider";
 import { InactiveStudioError, runWithTenantHost, TenantResolutionError } from "@/lib/tenant-registry/runtime";
 import { getTenantContext } from "@/lib/tenant-registry/context";
@@ -30,23 +29,16 @@ export default async function DashboardLayout({
           scopeClassName="dashboard-theme-root"
           applyToDocument
         >
-          <div className="flex h-dvh overflow-hidden">
-            <Sidebar
-              role={session.role}
-              userName={session.name}
-              studioName={tenant.name}
-              logoUrl={tenant.logoUrl}
-              deactivateAt={tenant.deactivateAt}
-            />
-            <main className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide font-sans text-sm leading-5 pt-14 lg:pt-0 min-w-0">
-              <RealtimeProvider>
-                <div className="max-w-full space-y-3 px-3 pb-3 pt-4 sm:px-4 sm:pb-4 lg:px-6 lg:pb-6 xl:px-8 xl:pb-8">
-                  {/* <BlockersBanner /> */}
-                  {children}
-                </div>
-              </RealtimeProvider>
-            </main>
-          </div>
+          <DashboardShell
+            role={session.role}
+            userName={session.name}
+            studioName={tenant.name}
+            logoUrl={tenant.logoUrl}
+            deactivateAt={tenant.deactivateAt}
+          >
+            {/* <BlockersBanner /> */}
+            {children}
+          </DashboardShell>
         </ThemeScopeProvider>
       );
     });

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OwnerPageHeader } from "../owner-page-header";
 
 export function OwnerAccountForm() {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -58,10 +59,10 @@ export function OwnerAccountForm() {
 
   return (
     <div className="space-y-6">
-      <header>
+      <OwnerPageHeader>
         <h1 className="text-2xl font-bold">Account</h1>
         <p className="text-sm text-muted">Manage your owner account credentials.</p>
-      </header>
+      </OwnerPageHeader>
 
       <Card className="max-w-xl">
         <CardHeader>

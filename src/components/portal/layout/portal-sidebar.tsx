@@ -14,6 +14,7 @@ interface PortalSidebarProps {
   logoUrl?: string | null;
   token: string;
   activeView: PortalView;
+  mobileHeaderVisible: boolean;
 }
 
 export function PortalSidebar({
@@ -22,6 +23,7 @@ export function PortalSidebar({
   logoUrl,
   token,
   activeView,
+  mobileHeaderVisible,
 }: PortalSidebarProps) {
   const [open, setOpen] = useState(false);
   const { theme, toggleTheme } = usePortalTheme();
@@ -35,7 +37,13 @@ export function PortalSidebar({
 
   return (
     <>
-      <div className="fixed left-0 right-0 top-0 z-50 flex h-14 items-center border-b border-purple-700 bg-purple-800 px-3 lg:hidden">
+      <div
+        className={`fixed left-0 right-0 top-0 z-50 flex h-14 items-center border-b border-purple-700 bg-purple-800 px-3 transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
+          mobileHeaderVisible
+            ? "translate-y-0"
+            : "-translate-y-full pointer-events-none"
+        }`}
+      >
         <Button
           isIconOnly
           variant="ghost"

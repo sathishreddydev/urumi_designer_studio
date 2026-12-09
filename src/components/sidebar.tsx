@@ -31,6 +31,7 @@ interface SidebarProps {
   studioName: string;
   logoUrl: string;
   deactivateAt: string | null;
+  mobileHeaderVisible: boolean;
 }
 
 const roleNavItems: Record<string, { label: string; href: string; icon: React.ReactNode }[]> = {
@@ -103,7 +104,14 @@ const navSectionOrder = [
 
 import * as React from "react";
 
-export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: SidebarProps) {
+export function Sidebar({
+  role,
+  userName,
+  studioName,
+  logoUrl,
+  deactivateAt,
+  mobileHeaderVisible,
+}: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const navItems = roleNavItems[role] || [];
@@ -119,7 +127,14 @@ export function Sidebar({ role, userName, studioName, logoUrl, deactivateAt }: S
   return (
     <>
       {/* Mobile top bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b border-purple-700 bg-purple-800 px-3 lg:hidden">
+      <div
+        className={cn(
+          "fixed top-0 left-0 right-0 z-50 flex h-14 items-center border-b border-purple-700 bg-purple-800 px-3 transition-transform duration-200 motion-reduce:transition-none lg:hidden",
+          mobileHeaderVisible
+            ? "translate-y-0"
+            : "-translate-y-full pointer-events-none",
+        )}
+      >
         <Button isIconOnly variant="ghost" size="sm" onPress={() => setOpen(true)} className="shrink-0 text-white hover:bg-white/10">
           <Menu className="h-5 w-5" />
         </Button>

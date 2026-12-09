@@ -32,6 +32,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Pagination } from "@/components/pagination";
+import { OwnerPageHeader } from "../owner-page-header";
 import { StudioFilters } from "./studio-filters";
 import { StudioAdminDialog } from "./studio-admin-dialog";
 
@@ -348,7 +349,7 @@ export function StudiosList() {
 
   return (
     <main className="w-full space-y-6">
-      <header className="flex items-center justify-between gap-2 sm:gap-3">
+      <OwnerPageHeader className="flex items-center justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-bold leading-tight sm:text-2xl">Studios</h1>
           <p className="text-xs text-muted">{total} total</p>
@@ -374,7 +375,7 @@ export function StudiosList() {
             </Link>
           </Button>
         </div>
-      </header>
+      </OwnerPageHeader>
 
       {statusError && (
         <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-4 py-2 text-sm text-danger">

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { OwnerPageHeader } from "./owner-page-header";
 import { OwnerSessionExpiryWarning } from "./session-expiry-warning";
 import {
   Building2,
@@ -330,11 +331,11 @@ export function StudioForm({ studioId }: StudioFormProps) {
         aria-label="Loading studio"
       >
         {/* Back link + title */}
-        <header className="space-y-1">
+        <OwnerPageHeader className="space-y-1">
           <div aria-hidden="true" className={`${bone} h-3 w-24`} />
           <div aria-hidden="true" className={`${bone} h-8 w-48`} />
           <div aria-hidden="true" className={`${bone} h-4 w-72 max-w-full`} />
-        </header>
+        </OwnerPageHeader>
 
         {/* Studio identity card */}
         <div className="rounded-xl border bg-surface p-5 space-y-4">
@@ -405,7 +406,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
   return (
     <main className="mx-auto w-full max-w-2xl space-y-6">
       {/* Header */}
-      <header className="space-y-1">
+      <OwnerPageHeader className="space-y-1">
         <Link href="/owner" className="text-xs text-muted hover:underline">
           ← Back to studios
         </Link>
@@ -417,7 +418,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
             ? "Update the studio's details, branding, and credentials."
             : "Fill in the details to register a new studio."}
         </p>
-      </header>
+      </OwnerPageHeader>
 
       {/* <OwnerSessionExpiryWarning /> */}
 

@@ -12,6 +12,10 @@ import { PortalContextProvider } from "@/components/portal/portal-context";
 import { usePortalTheme } from "@/components/portal/portal-theme-provider";
 import { fmtPrice, outfitTotals } from "@/components/portal/shared/portal-utils";
 import { PortalOrderHelpLink } from "@/components/portal/shared/portal-order-help-link";
+import {
+  MobileHeaderVisibilityContext,
+  useMobileHeaderVisibility,
+} from "@/components/mobile-header-visibility";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SearchInput } from "@/components/ui/searchInput";
@@ -61,7 +65,8 @@ function PortalLoadingSkeleton({ route }: { route: PortalRoute }) {
       </div>
 
       {/* ── Main content area ─────────────────────────── */}
-      <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden pt-14 lg:pt-0">
+      <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden">
+        <div aria-hidden="true" className="h-14 lg:hidden" />
         <div className="max-w-full space-y-3 px-3 pb-3 pt-4 sm:px-4 sm:pb-4 lg:px-6 lg:pb-6 xl:px-8 xl:pb-8">
 
           {/* DashboardHeader skeleton */}
@@ -250,6 +255,8 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   const { data, loading, error } = usePortalData(token);
   const { theme } = usePortalTheme();
   const [searchQuery, setSearchQuery] = useState("");
+  const { mobileHeaderVisible, scrollContainerRef } =
+    useMobileHeaderVisibility(!loading);
   const isMeasurements = pathname.endsWith("/measurements");
   const isContact = pathname.endsWith("/contactUS");
   const isOutfitDetail = /\/orders\/[^/]+\/?$/.test(pathname);
@@ -298,19 +305,25 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <PortalContextProvider
-      value={{ data, token, searchQuery, setSearchQuery }}
-    >
-      <div className="flex h-dvh overflow-hidden text-foreground">
-        <PortalSidebar
-          studioName={data.studio?.name ?? "Studio"}
-          customerName={data.customer?.name ?? "Customer"}
-          logoUrl={data.studio?.logoUrl}
-          token={token}
-          activeView={activeView}
-        />
-        <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden pt-14 font-sans text-sm leading-5 scrollbar-hide lg:pt-0">
-          <div className="max-w-full space-y-3 px-3 pb-3 pt-4 sm:px-4 sm:pb-4 lg:px-6 lg:pb-6 xl:px-8 xl:pb-8">
+    <MobileHeaderVisibilityContext.Provider value={mobileHeaderVisible}>
+      <PortalContextProvider
+        value={{ data, token, searchQuery, setSearchQuery }}
+      >
+        <div className="flex h-dvh overflow-hidden text-foreground">
+          <PortalSidebar
+            studioName={data.studio?.name ?? "Studio"}
+            customerName={data.customer?.name ?? "Customer"}
+            logoUrl={data.studio?.logoUrl}
+            token={token}
+            activeView={activeView}
+            mobileHeaderVisible={mobileHeaderVisible}
+          />
+          <main
+            ref={scrollContainerRef}
+            className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden font-sans text-sm leading-5 scrollbar-hide"
+          >
+            <div aria-hidden="true" className="h-14 shrink-0 lg:hidden" />
+            <div className="max-w-full space-y-3 px-3 pb-3 pt-4 sm:px-4 sm:pb-4 lg:px-6 lg:pb-6 xl:px-8 xl:pb-8">
             <DashboardHeader theme={theme}>
               {isOutfitDetail ? (
                 <div className="flex w-full items-center gap-3">
@@ -392,9 +405,10 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
               )}
             </DashboardHeader>
             {children}
-          </div>
-        </main>
-      </div>
-    </PortalContextProvider>
+            </div>
+          </main>
+        </div>
+      </PortalContextProvider>
+    </MobileHeaderVisibilityContext.Provider>
   );
 }
