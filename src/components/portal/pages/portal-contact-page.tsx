@@ -18,7 +18,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { usePortalContext } from "@/components/portal/portal-context";
-import { LinkifiedAddress } from "@/components/portal/shared/linkified-address";
 import { toast } from "@/hooks/use-toast";
 
 const CONTACT_TOPICS = [
@@ -212,7 +211,7 @@ export function PortalContactPage() {
                           : "bg-surface-secondary text-muted"
                       }`}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4 w-4" />
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-xs font-semibold">
@@ -286,96 +285,108 @@ export function PortalContactPage() {
           {hasContact ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {studio?.phone && (
-                <div className="flex min-w-0 items-start gap-2 rounded-2xl border bg-surface-secondary/10 p-4">
-                  <a href={`tel:${studio.phone}`} className="min-w-0 flex-1">
-                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+                <div className="space-y-3 rounded-2xl border bg-surface-secondary/10 p-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
                       <Phone className="h-5 w-5" />
                     </span>
-                    <span className="block text-xs text-muted">Call Studio</span>
-                    <span className="mt-1 block truncate text-xs font-semibold text-foreground">
+                    <span className="text-xs text-muted">Call Studio</span>
+                  </div>
+                  <div className="flex min-w-0 items-center justify-between gap-2">
+                    <a
+                      href={`tel:${studio.phone}`}
+                      className="min-w-0 truncate text-xs font-semibold text-foreground"
+                    >
                       {studio.phone}
-                    </span>
-                  </a>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Copy studio phone number"
-                    title="Copy phone number"
-                    onClick={() =>
-                      copyContact("phone", "Phone number", studio.phone)
-                    }
-                  >
-                    {phoneCopied ? (
-                      <Check className="h-4 w-4 text-emerald-600" />
-                    ) : (
-                      <Copy className="h-4 w-4 text-muted" />
-                    )}
-                  </Button>
+                    </a>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Copy studio phone number"
+                      title="Copy phone number"
+                      onClick={() =>
+                        copyContact("phone", "Phone number", studio.phone)
+                      }
+                    >
+                      {phoneCopied ? (
+                        <Check className="h-4 w-4 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-4 w-4 text-muted" />
+                      )}
+                    </Button>
+                  </div>
                 </div>
               )}
               {studio?.email && (
-                <div className="flex min-w-0 items-start gap-2 rounded-2xl border bg-surface-secondary/10 p-4">
-                  <a href={`mailto:${studio.email}`} className="min-w-0 flex-1">
-                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
+                <div className="space-y-3 rounded-2xl border bg-surface-secondary/10 p-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
                       <Mail className="h-5 w-5" />
                     </span>
-                    <span className="block text-xs text-muted">Email Support</span>
-                    <span className="mt-1 block truncate text-xs font-semibold text-foreground">
+                    <span className="text-xs text-muted">Email Support</span>
+                  </div>
+                  <div className="flex min-w-0 items-center justify-between gap-2">
+                    <a
+                      href={`mailto:${studio.email}`}
+                      className="min-w-0 truncate text-xs font-semibold text-foreground"
+                    >
                       {studio.email}
-                    </span>
-                  </a>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Copy studio email"
-                    title="Copy email"
-                    onClick={() =>
-                      copyContact("email", "Email address", studio.email)
-                    }
-                  >
-                    {emailCopied ? (
-                      <Check className="h-4 w-4 text-emerald-600" />
-                    ) : (
-                      <Copy className="h-4 w-4 text-muted" />
-                    )}
-                  </Button>
+                    </a>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Copy studio email"
+                      title="Copy email"
+                      onClick={() =>
+                        copyContact("email", "Email address", studio.email)
+                      }
+                    >
+                      {emailCopied ? (
+                        <Check className="h-4 w-4 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-4 w-4 text-muted" />
+                      )}
+                    </Button>
+                  </div>
                 </div>
               )}
               {instagramHandle && (
-                <div className="flex min-w-0 items-start gap-2 rounded-2xl border bg-surface-secondary/10 p-4">
-                  <a
-                    href={`https://instagram.com/${instagramHandle}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-w-0 flex-1"
-                  >
-                    <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-pink-100 text-pink-600">
+                <div className="space-y-3 rounded-2xl border bg-surface-secondary/10 p-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-pink-100 text-pink-600">
                       <Instagram className="h-5 w-5" />
                     </span>
-                    <span className="block text-xs text-muted">Instagram DM</span>
-                    <span className="mt-1 block truncate text-xs font-semibold text-foreground">
+                    <span className="text-xs text-muted">Instagram DM</span>
+                  </div>
+                  <div className="flex min-w-0 items-center justify-between gap-2">
+                    <a
+                      href={`https://instagram.com/${instagramHandle}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-w-0 truncate text-xs font-semibold text-foreground"
+                    >
                       @{instagramHandle}
-                    </span>
-                  </a>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Copy Instagram handle"
-                    title="Copy Instagram handle"
-                    onClick={() =>
-                      copyContact(
-                        "instagram",
-                        "Instagram handle",
-                        `@${instagramHandle}`,
-                      )
-                    }
-                  >
-                    {instagramCopied ? (
-                      <Check className="h-4 w-4 text-emerald-600" />
-                    ) : (
-                      <Copy className="h-4 w-4 text-muted" />
-                    )}
-                  </Button>
+                    </a>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Copy Instagram handle"
+                      title="Copy Instagram handle"
+                      onClick={() =>
+                        copyContact(
+                          "instagram",
+                          "Instagram handle",
+                          `@${instagramHandle}`,
+                        )
+                      }
+                    >
+                      {instagramCopied ? (
+                        <Check className="h-4 w-4 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-4 w-4 text-muted" />
+                      )}
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
@@ -394,12 +405,24 @@ export function PortalContactPage() {
               </h3>
               <ul className="grid gap-4">
                 {studioAddresses.map((address: string, index: number) => {
-                  const addressLines = address
-                    .split(/\r?\n|,\s*/)
+                  const addressParts = address
+                    .replace(/https?:\/\/\S+/gi, "")
+                    .split(/[\r\n,]+/)
                     .map((line) => line.trim())
                     .filter(Boolean);
+                  const displayAddress = addressParts.join(", ");
+                  const mapLink = address
+                    .match(/https?:\/\/[^\s]+/i)?.[0]
+                    .replace(/[.,;!?)]+$/, "");
+                  const isGoogleMapsLink = mapLink
+                    ? /^https?:\/\/(share\.google|maps\.app\.goo\.gl|maps\.google\.com|goo\.gl\/maps|(?:www\.)?google\.com\/maps)(\/|$)/i.test(
+                        mapLink,
+                      )
+                    : false;
                   const copyKey = `address-${index}`;
-                  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+                  const mapsUrl =
+                    (isGoogleMapsLink && mapLink) ||
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(displayAddress)}`;
 
                   return (
                     <li key={`${address}-${index}`}>
@@ -452,15 +475,21 @@ export function PortalContactPage() {
                             <h4 className="text-xs font-semibold">
                               Location {index + 1}
                             </h4>
-                            <address className="mt-2 space-y-1 not-italic">
-                              {addressLines.map((line, lineIndex) => (
-                                <p
-                                  key={`${line}-${lineIndex}`}
-                                  className={`text-xs ${lineIndex === 0 ? "font-medium text-foreground" : "text-muted"}`}
-                                >
-                                  <LinkifiedAddress address={line} />
+                            <address className="mt-2 not-italic">
+                              {addressParts.length > 1 ? (
+                                <>
+                                  <p className="text-xs font-medium text-foreground">
+                                    {addressParts[0]}
+                                  </p>
+                                  <p className="mt-1 break-words text-xs text-muted">
+                                    {addressParts.slice(1).join(", ")}
+                                  </p>
+                                </>
+                              ) : (
+                                <p className="break-words text-xs text-foreground">
+                                  {displayAddress}
                                 </p>
-                              ))}
+                              )}
                             </address>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -471,7 +500,7 @@ export function PortalContactPage() {
                                 copyContact(
                                   copyKey,
                                   `Location ${index + 1} address`,
-                                  address,
+                                  displayAddress,
                                 )
                               }
                             >
