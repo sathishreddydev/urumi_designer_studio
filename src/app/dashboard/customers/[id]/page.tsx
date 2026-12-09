@@ -506,7 +506,6 @@ export default function CustomerDetailPage({
               placeholder="Search orders or outfits..."
               value={orderSearch}
               onChange={(value) => setOrderSearch(value)}
-              className="pl-9"
             />
           )}
           <Link href={`/dashboard/orders/new?customerId=${customer.id}`} className="shrink-0">
@@ -714,7 +713,7 @@ export default function CustomerDetailPage({
                     }}
                   >
                     <Share2 className="h-3.5 w-3.5 sm:mr-1" />
-                    <span className="hidden sm:inline">Share Portal</span>
+                    <span className="hidden sm:inline">Share</span>
                   </Button>
                 )}
                 <Link href={`/dashboard/customers/${customer.id}/edit`}>
