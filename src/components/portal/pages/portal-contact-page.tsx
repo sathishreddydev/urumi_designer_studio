@@ -289,13 +289,13 @@ export function PortalContactPage() {
                     <Phone className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground">
+                    <span className="block text-xs font-medium text-foreground">
                       Call Studio
                     </span>
                     <div className="flex min-w-0 items-center justify-between gap-1">
                       <a
                         href={`tel:${studio.phone}`}
-                        className="min-w-0 break-words text-sm font-semibold text-foreground"
+                        className="min-w-0 break-words text-xs font-semibold text-foreground"
                       >
                         {studio.phone}
                       </a>
@@ -309,9 +309,9 @@ export function PortalContactPage() {
                         }
                       >
                         {phoneCopied ? (
-                          <Check className="h-4 w-4 text-emerald-600" />
+                          <Check className="text-emerald-600" />
                         ) : (
-                          <Copy className="h-4 w-4 text-muted" />
+                          <Copy className="text-muted" />
                         )}
                       </Button>
                     </div>
@@ -324,13 +324,13 @@ export function PortalContactPage() {
                     <Mail className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground">
+                    <span className="block text-xs font-medium text-foreground">
                       Email Support
                     </span>
                     <div className="flex min-w-0 items-center justify-between gap-1">
                       <a
                         href={`mailto:${studio.email}`}
-                        className="min-w-0 break-all text-sm font-semibold text-foreground"
+                        className="min-w-0 break-all text-xs font-semibold text-foreground"
                       >
                         {studio.email}
                       </a>
@@ -344,9 +344,9 @@ export function PortalContactPage() {
                         }
                       >
                         {emailCopied ? (
-                          <Check className="h-4 w-4 text-emerald-600" />
+                          <Check className="text-emerald-600" />
                         ) : (
-                          <Copy className="h-4 w-4 text-muted" />
+                          <Copy className="text-muted" />
                         )}
                       </Button>
                     </div>
@@ -359,7 +359,7 @@ export function PortalContactPage() {
                     <Instagram className="h-5 w-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground">
+                    <span className="block text-xs font-medium text-foreground">
                       Instagram DM
                     </span>
                     <div className="flex min-w-0 items-center justify-between gap-1">
@@ -367,7 +367,7 @@ export function PortalContactPage() {
                         href={`https://instagram.com/${instagramHandle}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-w-0 break-words text-sm font-semibold text-foreground"
+                        className="min-w-0 break-words text-xs font-semibold text-foreground"
                       >
                         @{instagramHandle}
                       </a>
@@ -385,9 +385,9 @@ export function PortalContactPage() {
                         }
                       >
                         {instagramCopied ? (
-                          <Check className="h-4 w-4 text-emerald-600" />
+                          <Check className="text-emerald-600" />
                         ) : (
-                          <Copy className="h-4 w-4 text-muted" />
+                          <Copy className="text-muted" />
                         )}
                       </Button>
                     </div>

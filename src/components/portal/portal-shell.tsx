@@ -231,7 +231,7 @@ function DetailContentSkeleton({ lightBone }: { lightBone: string }) {
             </div>
           </div>
 
-          {/* Garment measurements card */}
+          {/* Outfit measurements card */}
           <div className="rounded-xl border bg-surface p-4 shadow-sm space-y-3">
             <div aria-hidden="true" className={`${lightBone} h-4 w-40`} />
             <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">

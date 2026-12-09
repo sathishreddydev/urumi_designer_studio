@@ -263,7 +263,7 @@ export function PortalOutfitDetail({
               <CardContent className="space-y-4 p-4">
                 <h2 className="flex items-center gap-2 border-b pb-2 text-sm font-semibold">
                   <Ruler className="h-4 w-4 text-accent" />
-                  Garment measurements
+                  Outfit measurements
                 </h2>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-3">
                   {garmentMeasurements.map(([field, value]) => (
