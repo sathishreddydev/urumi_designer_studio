@@ -65,6 +65,7 @@ import {
   IndianRupee,
 } from "lucide-react";
 import { formatDate, formatStatus, getStatusColor } from "@/lib/utils";
+import { MAX_OUTFIT_PHOTOS } from "@/lib/outfit-photo-limit";
 import { usePermissions } from "@/hooks/use-permissions";
 import { toast } from "@/hooks/use-toast";
 import { VoiceNoteRecorder } from "@/components/voice-note-recorder";
@@ -1476,6 +1477,7 @@ function ReferenceSection({
   const [deleteRefId, setDeleteRefId] = useState<string | null>(null);
   const [loadingRefId, setLoadingRefId] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const photoUploadDisabled = references.length > MAX_OUTFIT_PHOTOS;
 
   function openViewer(index: number) {
     setViewerIndex(index);
@@ -1519,8 +1521,20 @@ function ReferenceSection({
               />
             ) : (
               <>
-                <label title="Upload image">
-                  <Button size="sm" variant="outline" asChild>
+                <label
+                  title={
+                    photoUploadDisabled
+                      ? `Photo uploads are disabled after ${MAX_OUTFIT_PHOTOS} images`
+                      : "Upload image"
+                  }
+                >
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    asChild
+                    disabled={photoUploadDisabled}
+                    className={photoUploadDisabled ? "cursor-not-allowed opacity-50" : ""}
+                  >
                     <span>
                       <Plus className="h-3 w-3 sm:mr-1" />
                       <span className="hidden sm:inline">Upload</span>
@@ -1531,6 +1545,7 @@ function ReferenceSection({
                     className="hidden"
                     accept="image/*"
                     multiple
+                    disabled={photoUploadDisabled}
                     onChange={(e) => {
                       const files = e.target.files;
                       if (files) {
@@ -1543,6 +1558,7 @@ function ReferenceSection({
                   size="sm"
                   variant="outline"
                   title="Take photo"
+                  disabled={photoUploadDisabled}
                   onClick={() => setCameraOpen(true)}
                 >
                   <Camera className="h-3.5 w-3.5 sm:mr-1" />
@@ -1556,6 +1572,12 @@ function ReferenceSection({
               </>
             )}
           </div>
+        )}
+        {canUpload && photoUploadDisabled && (
+          <p className="text-[11px] text-muted">
+            Upload and Take Photo are disabled because this section has more than{" "}
+            {MAX_OUTFIT_PHOTOS} images.
+          </p>
         )}
       </div>
 
@@ -1757,6 +1779,7 @@ function CustomerMaterialSection({
   const [deleteRefId, setDeleteRefId] = useState<string | null>(null);
   const [loadingRefId, setLoadingRefId] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const photoUploadDisabled = references.length > MAX_OUTFIT_PHOTOS;
 
   async function handleDelete(refId: string) {
     setLoadingRefId(refId);
@@ -1783,8 +1806,20 @@ function CustomerMaterialSection({
               />
             ) : (
               <>
-                <label title="Upload image">
-                  <Button size="sm" variant="outline" asChild>
+                <label
+                  title={
+                    photoUploadDisabled
+                      ? `Photo uploads are disabled after ${MAX_OUTFIT_PHOTOS} images`
+                      : "Upload image"
+                  }
+                >
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    asChild
+                    disabled={photoUploadDisabled}
+                    className={photoUploadDisabled ? "cursor-not-allowed opacity-50" : ""}
+                  >
                     <span>
                       <Plus className="h-3 w-3 sm:mr-1" />
                       <span className="hidden sm:inline">Upload</span>
@@ -1795,6 +1830,7 @@ function CustomerMaterialSection({
                     className="hidden"
                     accept="image/*"
                     multiple
+                    disabled={photoUploadDisabled}
                     onChange={(e) => {
                       const files = e.target.files;
                       if (files) {
@@ -1807,6 +1843,7 @@ function CustomerMaterialSection({
                   size="sm"
                   variant="outline"
                   title="Take photo"
+                  disabled={photoUploadDisabled}
                   onClick={() => setCameraOpen(true)}
                 >
                   <Camera className="h-3.5 w-3.5 sm:mr-1" />
@@ -1820,6 +1857,12 @@ function CustomerMaterialSection({
               </>
             )}
           </div>
+        )}
+        {canUpload && photoUploadDisabled && (
+          <p className="text-[11px] text-muted">
+            Upload and Take Photo are disabled because this section has more than{" "}
+            {MAX_OUTFIT_PHOTOS} images.
+          </p>
         )}
       </div>
 
@@ -1929,6 +1972,7 @@ function CompletionPhotosSection({
   const [deleteRefId, setDeleteRefId] = useState<string | null>(null);
   const [loadingRefId, setLoadingRefId] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
+  const photoUploadDisabled = references.length > MAX_OUTFIT_PHOTOS;
 
   async function handleDelete(refId: string) {
     setLoadingRefId(refId);
@@ -1960,8 +2004,20 @@ function CompletionPhotosSection({
               />
             ) : (
               <>
-                <label title="Upload image">
-                  <Button size="sm" variant="outline" asChild>
+                <label
+                  title={
+                    photoUploadDisabled
+                      ? `Photo uploads are disabled after ${MAX_OUTFIT_PHOTOS} images`
+                      : "Upload image"
+                  }
+                >
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    asChild
+                    disabled={photoUploadDisabled}
+                    className={photoUploadDisabled ? "cursor-not-allowed opacity-50" : ""}
+                  >
                     <span>
                       <Plus className="h-3 w-3 sm:mr-1" />
                       <span className="hidden sm:inline">Upload</span>
@@ -1972,6 +2028,7 @@ function CompletionPhotosSection({
                     className="hidden"
                     accept="image/*"
                     multiple
+                    disabled={photoUploadDisabled}
                     onChange={(e) => {
                       const files = e.target.files;
                       if (files) {
@@ -1984,6 +2041,7 @@ function CompletionPhotosSection({
                   size="sm"
                   variant="outline"
                   title="Take photo"
+                  disabled={photoUploadDisabled}
                   onClick={() => setCameraOpen(true)}
                 >
                   <Camera className="h-3.5 w-3.5 sm:mr-1" />
@@ -1997,6 +2055,12 @@ function CompletionPhotosSection({
               </>
             )}
           </div>
+        )}
+        {canUpload && photoUploadDisabled && (
+          <p className="text-[11px] text-muted">
+            Upload and Take Photo are disabled because this section has more than{" "}
+            {MAX_OUTFIT_PHOTOS} images.
+          </p>
         )}
       </div>
 

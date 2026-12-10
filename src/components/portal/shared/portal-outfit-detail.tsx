@@ -121,6 +121,7 @@ export function PortalOutfitDetail({
                   outfitId={outfit.id}
                   token={token}
                   uploadType="PATTERN"
+                  imageCount={patternRefs.length}
                   onUploaded={handleUploadedReference}
                 />
               )}
@@ -156,6 +157,7 @@ export function PortalOutfitDetail({
                     outfitId={outfit.id}
                     token={token}
                     uploadType="MAGGAM"
+                    imageCount={maggamRefs.length}
                     onUploaded={handleUploadedReference}
                   />
                 )}
@@ -304,6 +306,7 @@ export function PortalOutfitDetail({
                     outfitId={outfit.id}
                     token={token}
                     uploadType="FABRIC"
+                    imageCount={fabricRefs.length}
                     onUploaded={handleUploadedReference}
                   />
                 )}

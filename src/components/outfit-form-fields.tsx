@@ -11,6 +11,7 @@ import { SelectField } from "@/components/ui/select-field";
 import { OutfitTypeSelect } from "@/components/outfit-type-select";
 import { CameraCaptureModal } from "@/components/camera-capture-modal";
 import { formatStatus } from "@/lib/utils";
+import { MAX_OUTFIT_PHOTOS } from "@/lib/outfit-photo-limit";
 
 // ─── Shared types ─────────────────────────────────────────────────────────────
 
@@ -112,6 +113,9 @@ export function OutfitFormFields({
   const [cameraOpen, setCameraOpen] = useState(false);
   const fabricUploadRef = useRef<HTMLInputElement>(null);
   const isDelivered = status === "DELIVERED";
+  const photoCount =
+    (value.existingFabricRefs || []).length + value.fabricImages.length;
+  const photoUploadDisabled = photoCount > MAX_OUTFIT_PHOTOS;
 
   // Stable blob URL management
   const blobUrlsRef = useRef<string[]>([]);
@@ -470,6 +474,7 @@ export function OutfitFormFields({
               type="button"
               size="sm"
               variant="outline"
+              disabled={photoUploadDisabled}
               onClick={() => fabricUploadRef.current?.click()}
             >
               <ImagePlus className="h-3.5 w-3.5" />
@@ -484,6 +489,7 @@ export function OutfitFormFields({
               accept="image/jpeg,image/png,image/webp"
               multiple
               className="hidden"
+              disabled={photoUploadDisabled}
               onChange={(e) => {
                 addImages(e.target.files);
                 e.currentTarget.value = "";
@@ -493,12 +499,19 @@ export function OutfitFormFields({
               type="button"
               size="sm"
               variant="outline"
+              disabled={photoUploadDisabled}
               onClick={() => setCameraOpen(true)}
             >
               <Camera className="h-3.5 w-3.5 mr-1.5" />
               Take Photo
             </Button>
           </div>
+        )}
+        {!isDelivered && photoUploadDisabled && (
+          <p className="text-[11px] text-muted">
+            Upload and Take Photo are disabled because this section has more than{" "}
+            {MAX_OUTFIT_PHOTOS} images.
+          </p>
         )}
       </div>
 

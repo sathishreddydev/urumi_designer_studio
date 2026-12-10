@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Upload, Camera, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { compressImage } from "@/lib/compress-image";
+import { MAX_OUTFIT_PHOTOS } from "@/lib/outfit-photo-limit";
 
 type UploadType = "PATTERN" | "MAGGAM" | "FABRIC";
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
@@ -141,11 +142,13 @@ export function PortalUpload({
   outfitId,
   token,
   uploadType,
+  imageCount,
   onUploaded,
 }: {
   outfitId: string;
   token: string;
   uploadType: UploadType;
+  imageCount: number;
   onUploaded?: (reference: any) => void;
 }) {
   const [uploading, setUploading] = useState(false);
@@ -153,9 +156,10 @@ export function PortalUpload({
   const [cameraOpen, setCameraOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photoUploadDisabled = imageCount > MAX_OUTFIT_PHOTOS;
 
   async function handleUpload(files: FileList | File | null) {
-    if (!files) return;
+    if (!files || photoUploadDisabled) return;
     setUploading(true);
     setUploadError(null);
     const arr = files instanceof File ? [files] : Array.from(files);
@@ -206,7 +210,9 @@ export function PortalUpload({
         onDrop={(e) => {
           e.preventDefault();
           setDragging(false);
-          handleUpload(e.dataTransfer.files);
+          if (!photoUploadDisabled) {
+            void handleUpload(e.dataTransfer.files);
+          }
         }}
       >
         <input
@@ -219,17 +225,23 @@ export function PortalUpload({
             void handleUpload(e.currentTarget.files);
             e.currentTarget.value = "";
           }}
-          disabled={uploading}
+          disabled={uploading || photoUploadDisabled}
         />
         <div className="flex flex-col gap-3 @md:flex-row @md:items-center @md:justify-between">
           <div className="flex min-w-0 items-center gap-3">
             <Upload className="h-5 w-5 shrink-0 text-muted" />
             <div>
               <p className="text-xs font-medium">
-                {uploading ? "Uploading..." : "Add reference photos"}
+                {uploading
+                  ? "Uploading..."
+                  : photoUploadDisabled
+                    ? "Photo uploads disabled"
+                    : "Add reference photos"}
               </p>
               <p className="mt-0.5 text-[10px] text-muted">
-                Drag and drop here · Images up to 20MB
+                {photoUploadDisabled
+                  ? `This section has more than ${MAX_OUTFIT_PHOTOS} images.`
+                  : "Drag and drop here · Images up to 20MB"}
               </p>
             </div>
           </div>
@@ -238,7 +250,7 @@ export function PortalUpload({
               size="sm"
               variant="outline"
               className="w-full min-w-0 px-2 text-xs"
-              disabled={uploading}
+              disabled={uploading || photoUploadDisabled}
               onClick={() => fileInputRef.current?.click()}
             >
               <Upload className="mr-1.5 h-3.5 w-3.5" /> Upload
@@ -247,7 +259,7 @@ export function PortalUpload({
               size="sm"
               variant="outline"
               className="w-full min-w-0 px-2 text-xs"
-              disabled={uploading}
+              disabled={uploading || photoUploadDisabled}
               onClick={() => setCameraOpen(true)}
             >
               <Camera className="mr-1.5 h-3.5 w-3.5" /> Take Photo
