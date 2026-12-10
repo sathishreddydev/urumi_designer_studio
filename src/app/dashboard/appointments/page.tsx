@@ -3,6 +3,7 @@
 import { DashboardHeader } from "@/app/dashboard/dashboard-header";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { format, isToday, isTomorrow, isPast } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,7 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs } from "@/components/ui/tabs";
-import { Calendar, Shirt, ExternalLink, CalendarCheck, Package, Clock, AlertTriangle } from "lucide-react";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { Calendar, Shirt, CalendarCheck, Package, Clock, AlertTriangle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 function dateLabel(date: string | Date | null | undefined): string {
@@ -130,7 +132,7 @@ function AppointmentCard({
   const date = outfit[dateField];
 
   return (
-    <Card className="hover:shadow-md transition-shadow">
+    <Card className="relative transition-shadow hover:shadow-md">
       <CardContent className="pt-4 pb-3">
         <div className="flex items-start justify-between gap-2 mb-2">
           <div className="min-w-0 flex-1">
@@ -159,21 +161,21 @@ function AppointmentCard({
               <AlertTriangle className="h-3 w-3 text-red-500" />
             )}
           </div>
-          <div className="flex items-center gap-1.5 self-end sm:self-auto">
+          <div className="relative z-10 flex items-center gap-1.5 self-end sm:self-auto">
             <SetDateButton
               outfitId={outfit.id}
               currentDate={date}
               field={dateField}
               label={dateLabelText}
             />
-            <Link href={`/dashboard/outfits/${outfit.id}?from=appointments`}>
-              <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
-                <ExternalLink className="h-3 w-3" />
-              </Button>
-            </Link>
           </div>
         </div>
       </CardContent>
+      <Link
+        href={`/dashboard/outfits/${outfit.id}?from=appointments`}
+        aria-label={`View outfit details for ${outfit.name}`}
+        className="absolute inset-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+      />
     </Card>
   );
 }
@@ -200,8 +202,112 @@ function AppointmentCardSkeleton() {
   );
 }
 
+function appointmentDateText(date: string | Date): string {
+  const value = new Date(date);
+  if (isToday(value)) return "Today";
+  if (isTomorrow(value)) return "Tomorrow";
+  if (isPast(value)) return `${Math.ceil((Date.now() - value.getTime()) / 86400000)}d overdue`;
+  return format(value, "dd MMM yyyy");
+}
+
+function AppointmentDesktopTable({
+  outfits,
+  dateField,
+  dateLabel,
+  onOpenOutfit,
+}: {
+  outfits: any[];
+  dateField: "trialDate" | "deliveryDate";
+  dateLabel: string;
+  onOpenOutfit: (outfitId: string) => void;
+}) {
+  const undatedCount = outfits.filter((outfit) => !outfit[dateField]).length;
+  const columns: DataTableColumn<any>[] = [
+    {
+      id: "outfit",
+      header: "Outfit",
+      isRowHeader: true,
+      cellClassName: "max-w-[220px]",
+      renderCell: (outfit) => <span className="block truncate font-medium">{outfit.name}</span>,
+    },
+    {
+      id: "customer",
+      header: "Customer",
+      cellClassName: "max-w-[220px]",
+      renderCell: (outfit) => (
+        <div className="min-w-0">
+          <span className="block truncate">{outfit.customerName || "—"}</span>
+          {outfit.orderNumber && (
+            <span className="mt-0.5 block truncate text-xs text-muted">{outfit.orderNumber}</span>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: "date",
+      header: dateLabel,
+      cellClassName: "whitespace-nowrap",
+      renderCell: (outfit) => {
+        const date = outfit[dateField];
+        return (
+          <span className={`text-xs ${dateColor(date)}`}>
+            {date ? appointmentDateText(date) : "Not scheduled"}
+            {date && isPast(new Date(date)) && !isToday(new Date(date)) && (
+              <AlertTriangle className="ml-1 inline h-3 w-3" />
+            )}
+          </span>
+        );
+      },
+    },
+    {
+      id: "status",
+      header: "Status",
+      renderCell: (outfit) => <OutfitStatusBadge status={outfit.status} className="text-[10px]" />,
+    },
+    {
+      id: "schedule",
+      header: "Schedule",
+      headerClassName: "text-right",
+      cellClassName: "text-right",
+      stopRowAction: true,
+      renderCell: (outfit) => (
+        <SetDateButton
+          outfitId={outfit.id}
+          currentDate={outfit[dateField]}
+          field={dateField}
+          label={dateLabel}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <div className="hidden md:block">
+      {undatedCount > 0 && (
+        <div className="mb-2 flex items-start gap-1 text-xs text-amber-600">
+          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+          {undatedCount} {dateField === "trialDate" ? "trial(s) have no date set." : "outfit(s) have no delivery date."}
+        </div>
+      )}
+      <DataTable
+        ariaLabel={`${dateLabel} appointments`}
+        rows={outfits}
+        columns={columns}
+        getRowKey={(outfit) => outfit.id}
+        tableClassName="min-w-[700px] text-xs"
+        rowClassName="cursor-pointer transition-colors hover:bg-surface-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+        onRowAction={(outfit) => onOpenOutfit(outfit.id)}
+        pagination="client"
+        defaultPageSize={25}
+      />
+    </div>
+  );
+}
+
 // ─── Page ────────────────────────────────────────────────────────────────────
 export default function AppointmentsPage() {
+  const router = useRouter();
+
   const { data: trials, isLoading: trialsLoading } = useQuery({
     queryKey: ["appointments-trials"],
     queryFn: async () => {
@@ -271,22 +377,30 @@ export default function AppointmentsPage() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="space-y-2">
-                {trials.filter((o: any) => !o.trialDate).length > 0 && (
-                  <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
-                    <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                    {trials.filter((o: any) => !o.trialDate).length} trial(s) have no date set — tap "Set Trial Date" to schedule.
-                  </div>
-                )}
-                {sortByDate(trials, "trialDate").map((outfit: any) => (
-                  <AppointmentCard
-                    key={outfit.id}
-                    outfit={outfit}
-                    dateField="trialDate"
-                    dateLabel="Trial Date"
-                  />
-                ))}
-              </div>
+              <>
+                <AppointmentDesktopTable
+                  outfits={sortByDate(trials, "trialDate")}
+                  dateField="trialDate"
+                  dateLabel="Trial Date"
+                  onOpenOutfit={(outfitId) => router.push(`/dashboard/outfits/${outfitId}?from=appointments`)}
+                />
+                <div className="space-y-2 md:hidden">
+                  {trials.filter((o: any) => !o.trialDate).length > 0 && (
+                    <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
+                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                      {trials.filter((o: any) => !o.trialDate).length} trial(s) have no date set — tap "Set Trial Date" to schedule.
+                    </div>
+                  )}
+                  {sortByDate(trials, "trialDate").map((outfit: any) => (
+                    <AppointmentCard
+                      key={outfit.id}
+                      outfit={outfit}
+                      dateField="trialDate"
+                      dateLabel="Trial Date"
+                    />
+                  ))}
+                </div>
+              </>
             ),
           },
           {
@@ -311,22 +425,30 @@ export default function AppointmentsPage() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="space-y-2">
-                {deliveries && deliveries.filter((o: any) => !o.deliveryDate).length > 0 && (
-                  <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
-                    <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                    {deliveries.filter((o: any) => !o.deliveryDate).length} outfit(s) have no delivery date.
-                  </div>
-                )}
-                {sortByDate(deliveries, "deliveryDate").map((outfit: any) => (
-                  <AppointmentCard
-                    key={outfit.id}
-                    outfit={outfit}
-                    dateField="deliveryDate"
-                    dateLabel="Delivery Date"
-                  />
-                ))}
-              </div>
+              <>
+                <AppointmentDesktopTable
+                  outfits={sortByDate(deliveries, "deliveryDate")}
+                  dateField="deliveryDate"
+                  dateLabel="Delivery Date"
+                  onOpenOutfit={(outfitId) => router.push(`/dashboard/outfits/${outfitId}?from=appointments`)}
+                />
+                <div className="space-y-2 md:hidden">
+                  {deliveries.filter((o: any) => !o.deliveryDate).length > 0 && (
+                    <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
+                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                      {deliveries.filter((o: any) => !o.deliveryDate).length} outfit(s) have no delivery date.
+                    </div>
+                  )}
+                  {sortByDate(deliveries, "deliveryDate").map((outfit: any) => (
+                    <AppointmentCard
+                      key={outfit.id}
+                      outfit={outfit}
+                      dateField="deliveryDate"
+                      dateLabel="Delivery Date"
+                    />
+                  ))}
+                </div>
+              </>
             ),
           },
         ]}
