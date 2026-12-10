@@ -486,7 +486,7 @@ export default function CustomerDetailPage({
 
   return (
     <div className="space-y-4">
-      <DashboardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <DashboardHeader className="flex items-center justify-between gap-5">
         <div className="flex items-start gap-2">
           <Link href="/dashboard/customers" aria-label="Back to customers" title="Back to customers">
             <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -500,7 +500,7 @@ export default function CustomerDetailPage({
             </p>
           </div>
         </div>
-        <div className="flex w-full min-w-0 items-center gap-2 sm:flex-1">
+        <div className="flex flex-1 items-center justify-end gap-2">
           {totalOrders > 0 && (
             <SearchInput
               placeholder="Search orders or outfits..."
@@ -748,7 +748,7 @@ export default function CustomerDetailPage({
                         }}
                       >
                         <Share2 className="h-3.5 w-3.5 sm:mr-1" />
-                        <span className="hidden sm:inline">Share</span>
+                        <span >Share</span>
                       </Button>
                     )}
                     {cleanDisplayPhone && (
