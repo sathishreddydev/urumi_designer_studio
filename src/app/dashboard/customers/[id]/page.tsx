@@ -506,7 +506,6 @@ export default function CustomerDetailPage({
               placeholder="Search orders or outfits..."
               value={orderSearch}
               onChange={(value) => setOrderSearch(value)}
-              containerClassName="min-w-0 flex-1 sm:max-w-none"
             />
           )}
           <Link href={`/dashboard/orders/new?customerId=${customer.id}`} className="shrink-0">
