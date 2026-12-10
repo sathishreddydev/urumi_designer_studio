@@ -494,7 +494,9 @@ export default function CustomerDetailPage({
             </Button>
           </Link>
           <div>
-            <h1 className="text-lg font-semibold">Customer</h1>
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">
+              Customer
+            </h1>
             <p className="text-xs text-muted">
               {totalOrders} {totalOrders === 1 ? "order" : "orders"}
             </p>
