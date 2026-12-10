@@ -500,12 +500,13 @@ export default function CustomerDetailPage({
             </p>
           </div>
         </div>
-        <div className="flex w-full items-center gap-2 sm:w-auto">
+        <div className="flex w-full min-w-0 items-center gap-2 sm:flex-1">
           {totalOrders > 0 && (
             <SearchInput
               placeholder="Search orders or outfits..."
               value={orderSearch}
               onChange={(value) => setOrderSearch(value)}
+              containerClassName="min-w-0 flex-1 sm:max-w-none"
             />
           )}
           <Link href={`/dashboard/orders/new?customerId=${customer.id}`} className="shrink-0">
@@ -696,26 +697,6 @@ export default function CustomerDetailPage({
                 </p>
               </div>
               <div className="flex items-center gap-1 shrink-0">
-                {customer.portalToken && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-xs px-2 h-8"
-                    onClick={() => {
-                      const url = `${window.location.origin}/portal/${customer.portalToken}`;
-                      const message = `Hi ${customer.name}! Track your outfit progress here: ${url}`;
-                      window.open(
-                        `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
-                          message,
-                        )}`,
-                        "_blank",
-                      );
-                    }}
-                  >
-                    <Share2 className="h-3.5 w-3.5 sm:mr-1" />
-                    <span className="hidden sm:inline">Share</span>
-                  </Button>
-                )}
                 <Link href={`/dashboard/customers/${customer.id}/edit`}>
                   <Button variant="ghost" size="icon" className="h-8 w-8">
                     <Pencil className="h-4 w-4" />
@@ -751,13 +732,34 @@ export default function CustomerDetailPage({
                       <span className="italic">No phone</span>
                     )}
                   </span>
-                  {cleanDisplayPhone && (
-                    <a href={`tel:${cleanDisplayPhone}`} className="shrink-0">
-                      <Button variant="outline" size="xs" className="h-7 text-xs">
-                        Call
+                  <div className="flex shrink-0 items-center gap-1">
+                    {customer.portalToken && (
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        className="h-7 px-2 text-xs"
+                        aria-label="Share customer portal link"
+                        onClick={() => {
+                          const url = `${window.location.origin}/portal/${customer.portalToken}`;
+                          const message = `Hi ${customer.name}! Track your outfit progress here: ${url}`;
+                          window.open(
+                            `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(message)}`,
+                            "_blank",
+                          );
+                        }}
+                      >
+                        <Share2 className="h-3.5 w-3.5 sm:mr-1" />
+                        <span className="hidden sm:inline">Share</span>
                       </Button>
-                    </a>
-                  )}
+                    )}
+                    {cleanDisplayPhone && (
+                      <a href={`tel:${cleanDisplayPhone}`}>
+                        <Button variant="outline" size="xs" className="h-7 text-xs">
+                          Call
+                        </Button>
+                      </a>
+                    )}
+                  </div>
                 </div>
 
                 {customer.whatsapp && (

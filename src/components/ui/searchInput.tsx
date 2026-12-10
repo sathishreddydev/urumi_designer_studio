@@ -9,6 +9,7 @@ interface SearchInputProps {
   value?: string;
   onChange?: (value: string) => void;
   className?: string;
+  containerClassName?: string;
 }
 
 export function SearchInput({
@@ -16,9 +17,10 @@ export function SearchInput({
   value,
   onChange,
   className,
+  containerClassName,
 }: SearchInputProps) {
   return (
-    <div className="relative w-full max-w-md">
+    <div className={cn("relative w-full max-w-md", containerClassName)}>
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-default-400"
