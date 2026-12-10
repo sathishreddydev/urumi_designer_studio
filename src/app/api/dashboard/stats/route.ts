@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { customers, orders, outfits } from "@/lib/db/schema";
-import { eq, count, ne, gte, lte, and } from "drizzle-orm";
+import { eq, count, gte, lte, and, inArray } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
 import { withTenant } from "@/lib/tenant-registry/runtime";
+import { IN_PROGRESS_ORDER_STATUSES } from "@/lib/order-statuses";
 
 export const GET = withTenant(async (request: Request) => {
   const session = await getSession();
@@ -22,11 +23,11 @@ export const GET = withTenant(async (request: Request) => {
       since ? gte(customers.createdAt, since) : undefined,
       until ? lte(customers.createdAt, until) : undefined
     ));
-    const [{ total: activeOrders }] = await db
+    const [{ total: inProgressOrders }] = await db
       .select({ total: count() })
       .from(orders)
       .where(and(
-        ne(orders.status, "Completed"),
+        inArray(orders.status, [...IN_PROGRESS_ORDER_STATUSES]),
         since ? gte(orders.createdAt, since) : undefined,
         until ? lte(orders.createdAt, until) : undefined
       ));
@@ -47,7 +48,7 @@ export const GET = withTenant(async (request: Request) => {
       role: session.role,
       name: session.name,
       customers: totalCustomers,
-      activeOrders,
+      inProgressOrders,
       totalOutfits: statusCounts.reduce((sum, s) => sum + s.count, 0),
       productionReady: counts["PRODUCTION_READY"] || 0,
       inProduction:

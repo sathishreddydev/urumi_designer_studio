@@ -81,9 +81,9 @@ export default function DashboardPage() {
           </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             <StatCard title="Total Customers" value={stats.customers} icon={<Users className="h-4 w-4" />} href="/dashboard/customers" />
-            <StatCard title="Active Orders" value={stats.activeOrders} icon={<ShoppingBag className="h-4 w-4" />} href="/dashboard/orders" />
+            <StatCard title="In Progress Orders" value={stats.inProgressOrders} icon={<ShoppingBag className="h-4 w-4" />} href="/dashboard/orders?status=In%20Progress" />
             <StatCard title="Total Outfits" value={stats.totalOutfits} icon={<Shirt className="h-4 w-4" />} href="/dashboard/outfits" />
-            <StatCard title="Delivered" value={stats.delivered} icon={<CheckCircle className="h-4 w-4" />} href={outfitStatusHref("DELIVERED")} />
+            <StatCard title="Delivered Outfits" value={stats.delivered} icon={<CheckCircle className="h-4 w-4" />} href={outfitStatusHref("DELIVERED")} />
           </div>
         </div>
 
