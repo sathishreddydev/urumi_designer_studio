@@ -48,9 +48,8 @@ export default function BlockersPage() {
       queryClient.invalidateQueries({ queryKey: ["active-blockers"] });
       // Unblocking a dependency may enable new transitions — refresh the transitions cache
       queryClient.invalidateQueries({ queryKey: ["outfit-transitions", outfitId] });
-      // Also refresh bulk-transition caches used by production/stitching-maggam pages
+      // Refresh the production board's bulk-transition cache.
       queryClient.invalidateQueries({ queryKey: ["bulk-transitions-production"] });
-      queryClient.invalidateQueries({ queryKey: ["bulk-transitions-stitching"] });
     },
   });
 

@@ -11,7 +11,7 @@ import type { Role } from "@/lib/permissions";
  * Body: { outfitIds: string[] }
  * Returns: { [outfitId]: { status, label, blocked, reason? }[] }
  *
- * Used by list pages (production, stitching-maggam) to fetch transitions
+ * Used by the production list to fetch transitions
  * for all visible outfits in a single request instead of per-row calls.
  */
 export const POST = withAuth(async (request, { session }) => {

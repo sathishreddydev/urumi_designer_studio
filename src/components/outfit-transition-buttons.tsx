@@ -52,7 +52,7 @@ interface OutfitTransitionButtonsProps {
 /**
  * Shared outfit status transition buttons.
  * Used in the outfit detail header, order detail cards, production, outfits list,
- * and stitching-maggam pages.
+ * and production board.
  */
 export function OutfitTransitionButtons({
   transitions,

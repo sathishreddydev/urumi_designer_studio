@@ -31,6 +31,15 @@ export default function DashboardPage() {
   const rangeParams = getDashboardDateRangeParams(dateRange);
   const rangeKey = getDashboardDateRangeKey(dateRange);
   const outfitStatusHref = (status: string) => `/dashboard/outfits?status=${encodeURIComponent(status.toLowerCase())}`;
+  const productionStatusHref = (status: string) => `/dashboard/production?status=${encodeURIComponent(status)}`;
+  const activeProductionStatuses = [
+    "PATTERN_DRAFTING",
+    "MAGGAM_WORK",
+    "MAGGAM_REVIEW",
+    "MAGGAM_REVIEWED",
+    "FABRIC_CUTTING",
+    "STITCHING",
+  ];
 
   const { data: stats, isLoading } = useQuery({
     queryKey: ["dashboard-stats", ...rangeKey],
@@ -123,7 +132,7 @@ export default function DashboardPage() {
                 <StatCard title="Blocked (Dependencies)" value={stats.waitingDependencies} icon={<AlertTriangle className="h-4 w-4" />} href="/dashboard/blockers" highlight />
               )}
               {stats.maggamReview > 0 && (
-                <StatCard title="Maggam Review" value={stats.maggamReview} icon={<Scissors className="h-4 w-4" />} href="/dashboard/stitching-maggam" highlight />
+                <StatCard title="Maggam Review" value={stats.maggamReview} icon={<Scissors className="h-4 w-4" />} href={productionStatusHref("MAGGAM_REVIEW")} highlight />
               )}
               {stats.productionCompleted > 0 && (
                 <StatCard title="Schedule Trial" value={stats.productionCompleted} icon={<CheckCircle className="h-4 w-4" />} href={outfitStatusHref("PRODUCTION_COMPLETED")} highlight />
@@ -182,7 +191,7 @@ export default function DashboardPage() {
             title="In Progress"
             value={stats.totalActive}
             icon={<Clock className="h-4 w-4" />}
-            href="/dashboard/stitching-maggam"
+            href={productionStatusHref(activeProductionStatuses.join(","))}
           />
           <StatCard
             title="Done / Awaiting QC"
@@ -199,19 +208,19 @@ export default function DashboardPage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-muted mb-2">Stage Breakdown</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {stats.patternDrafting > 0 && (
-                <StatCard title="Pattern Drafting" value={stats.patternDrafting} icon={<Scissors className="h-4 w-4" />} href="/dashboard/stitching-maggam" />
+                <StatCard title="Pattern Drafting" value={stats.patternDrafting} icon={<Scissors className="h-4 w-4" />} href={productionStatusHref("PATTERN_DRAFTING")} />
               )}
               {stats.maggamWork > 0 && (
-                <StatCard title="Maggam Work" value={stats.maggamWork} icon={<Shirt className="h-4 w-4" />} href="/dashboard/stitching-maggam" />
+                <StatCard title="Maggam Work" value={stats.maggamWork} icon={<Shirt className="h-4 w-4" />} href={productionStatusHref("MAGGAM_WORK")} />
               )}
               {stats.maggamReview > 0 && (
-                <StatCard title="Maggam Review" value={stats.maggamReview} icon={<Clock className="h-4 w-4" />} href="/dashboard/stitching-maggam" highlight />
+                <StatCard title="Maggam Review" value={stats.maggamReview} icon={<Clock className="h-4 w-4" />} href={productionStatusHref("MAGGAM_REVIEW")} highlight />
               )}
               {stats.fabricCutting > 0 && (
-                <StatCard title="Fabric Cutting" value={stats.fabricCutting} icon={<Scissors className="h-4 w-4" />} href="/dashboard/stitching-maggam" />
+                <StatCard title="Fabric Cutting" value={stats.fabricCutting} icon={<Scissors className="h-4 w-4" />} href={productionStatusHref("FABRIC_CUTTING")} />
               )}
               {stats.stitching > 0 && (
-                <StatCard title="Stitching" value={stats.stitching} icon={<Shirt className="h-4 w-4" />} href="/dashboard/stitching-maggam" />
+                <StatCard title="Stitching" value={stats.stitching} icon={<Shirt className="h-4 w-4" />} href={productionStatusHref("STITCHING")} />
               )}
             </div>
           </div>

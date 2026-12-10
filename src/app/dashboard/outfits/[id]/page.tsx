@@ -113,7 +113,7 @@ function OutfitDetailPageContent() {
     from === "production"
       ? returnTo ?? "/dashboard/production"
       : from === "stitching-maggam"
-        ? returnTo ?? "/dashboard/stitching-maggam"
+        ? "/dashboard/production"
         : from === "order" && orderId
           ? `/dashboard/orders/${orderId}`
           : from === "blockers"
@@ -127,7 +127,7 @@ function OutfitDetailPageContent() {
     from === "production"
       ? "Production"
       : from === "stitching-maggam"
-        ? "Stitching & Maggam"
+        ? "Production"
         : from === "order" && orderId
           ? "Order"
           : from === "blockers"

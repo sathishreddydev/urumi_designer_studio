@@ -20,7 +20,6 @@ import {
   X,
   Moon,
   Sun,
-  Sparkles,
   Briefcase,
   Receipt,
 } from "lucide-react";
@@ -42,7 +41,6 @@ const roleNavItems: Record<string, { label: string; href: string; icon: React.Re
     { label: "Outfits", href: "/dashboard/outfits", icon: <Shirt className="h-5 w-5" /> },
     { label: "Appointments", href: "/dashboard/appointments", icon: <Calendar className="h-5 w-5" /> },
     { label: "Production", href: "/dashboard/production", icon: <Scissors className="h-5 w-5" /> },
-    { label: "Stitching & Maggam", href: "/dashboard/stitching-maggam", icon: <Sparkles className="h-5 w-5" /> },
     { label: "Blockers", href: "/dashboard/blockers", icon: <AlertTriangle className="h-5 w-5" /> },
     { label: "Employees", href: "/dashboard/employees", icon: <Briefcase className="h-5 w-5" /> },
     { label: "Expenditures", href: "/dashboard/expenditures", icon: <Receipt className="h-5 w-5" /> },
@@ -55,7 +53,6 @@ const roleNavItems: Record<string, { label: string; href: string; icon: React.Re
     { label: "Outfits", href: "/dashboard/outfits", icon: <Shirt className="h-5 w-5" /> },
     { label: "Appointments", href: "/dashboard/appointments", icon: <Calendar className="h-5 w-5" /> },
     { label: "Production", href: "/dashboard/production", icon: <Scissors className="h-5 w-5" /> },
-    { label: "Stitching & Maggam", href: "/dashboard/stitching-maggam", icon: <Sparkles className="h-5 w-5" /> },
     { label: "Blockers", href: "/dashboard/blockers", icon: <AlertTriangle className="h-5 w-5" /> },
   ],
   RECEPTION: [
@@ -68,14 +65,12 @@ const roleNavItems: Record<string, { label: string; href: string; icon: React.Re
   DESIGNER: [
     { label: "Dashboard", href: "/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
     { label: "Production", href: "/dashboard/production", icon: <Scissors className="h-5 w-5" /> },
-    { label: "Stitching & Maggam", href: "/dashboard/stitching-maggam", icon: <Sparkles className="h-5 w-5" /> },
     { label: "Outfits", href: "/dashboard/outfits", icon: <Shirt className="h-5 w-5" /> },
     { label: "Blockers", href: "/dashboard/blockers", icon: <AlertTriangle className="h-5 w-5" /> },
   ],
   MASTER: [
     { label: "Dashboard", href: "/dashboard", icon: <LayoutDashboard className="h-5 w-5" /> },
     { label: "Production", href: "/dashboard/production", icon: <Scissors className="h-5 w-5" /> },
-    { label: "Stitching & Maggam", href: "/dashboard/stitching-maggam", icon: <Sparkles className="h-5 w-5" /> },
     { label: "Outfits", href: "/dashboard/outfits", icon: <Shirt className="h-5 w-5" /> },
     { label: "Blockers", href: "/dashboard/blockers", icon: <AlertTriangle className="h-5 w-5" /> },
   ],
@@ -88,7 +83,6 @@ const navSectionByHref: Record<string, string> = {
   "/dashboard/orders": "Studio & Orders",
   "/dashboard/outfits": "Studio & Orders",
   "/dashboard/production": "Workshop & Production",
-  "/dashboard/stitching-maggam": "Workshop & Production",
   "/dashboard/blockers": "Workshop & Production",
   "/dashboard/employees": "Management",
   "/dashboard/expenditures": "Management",

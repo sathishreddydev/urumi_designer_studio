@@ -28,7 +28,7 @@ export const ALL_OUTFIT_STATUSES = [
 
 export type OutfitStatus = (typeof ALL_OUTFIT_STATUSES)[number];
 
-/** Production-phase statuses used to filter the production and stitching-maggam pages. */
+/** Production-phase statuses used by the production board filters. */
 export const PRODUCTION_STATUSES = [
   "WAITING_FOR_DEPENDENCIES",
   "PRODUCTION_READY",
