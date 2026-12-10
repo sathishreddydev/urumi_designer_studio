@@ -14,7 +14,7 @@ import { Calendar as CalendarPicker } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Tabs } from "@/components/ui/tabs";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
-import { Calendar, Shirt, CalendarCheck, Package, Clock, AlertTriangle } from "lucide-react";
+import { AlertCircle, Calendar, Shirt, CalendarCheck, Package, Clock, AlertTriangle, PackageSearch } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 
 function dateLabel(date: string | Date | null | undefined): string {
@@ -212,16 +212,56 @@ function appointmentDateText(date: string | Date): string {
 
 function AppointmentDesktopTable({
   outfits,
+  isLoading,
+  error,
   dateField,
   dateLabel,
   onOpenOutfit,
 }: {
   outfits: any[];
+  isLoading: boolean;
+  error: Error | null;
   dateField: "trialDate" | "deliveryDate";
   dateLabel: string;
   onOpenOutfit: (outfitId: string) => void;
 }) {
   const undatedCount = outfits.filter((outfit) => !outfit[dateField]).length;
+  function renderEmptyState() {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col divide-y divide-border" role="status" aria-label={`Loading ${dateLabel.toLowerCase()} appointments`}>
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div key={index} className="flex items-center gap-4 px-4 py-3" aria-hidden="true">
+              <div className="skeleton-shimmer h-3 w-36 rounded bg-surface-secondary" />
+              <div className="skeleton-shimmer h-3 w-28 rounded bg-surface-secondary" />
+              <div className="skeleton-shimmer h-3 w-24 rounded bg-surface-secondary" />
+              <div className="skeleton-shimmer ml-auto h-7 w-24 rounded bg-surface-secondary" />
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    if (error) {
+      return (
+        <div className="flex flex-col items-center gap-2 py-14 text-center">
+          <AlertCircle className="h-6 w-6 text-danger" />
+          <p className="text-sm font-medium text-danger">Failed to load {dateLabel.toLowerCase()} appointments</p>
+          <p className="text-xs text-muted">{error.message}</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex flex-col items-center gap-2 py-14 text-center">
+        <PackageSearch className="h-7 w-7 text-muted" />
+        <p className="text-sm font-medium">
+          {dateField === "trialDate" ? "No outfits in trial stage" : "No outfits ready for delivery"}
+        </p>
+      </div>
+    );
+  }
+
   const columns: DataTableColumn<any>[] = [
     {
       id: "outfit",
@@ -297,6 +337,7 @@ function AppointmentDesktopTable({
         tableClassName="min-w-[700px] text-xs"
         rowClassName="cursor-pointer transition-colors hover:bg-surface-secondary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
         onRowAction={(outfit) => onOpenOutfit(outfit.id)}
+        renderEmptyState={renderEmptyState}
         pagination="client"
         defaultPageSize={25}
       />
@@ -308,7 +349,7 @@ function AppointmentDesktopTable({
 export default function AppointmentsPage() {
   const router = useRouter();
 
-  const { data: trials, isLoading: trialsLoading } = useQuery({
+  const { data: trials, isLoading: trialsLoading, error: trialsError } = useQuery({
     queryKey: ["appointments-trials"],
     queryFn: async () => {
       const res = await fetch("/api/outfits?status=TRIAL&limit=100");
@@ -318,7 +359,7 @@ export default function AppointmentsPage() {
     },
   });
 
-  const { data: deliveries, isLoading: deliveriesLoading } = useQuery({
+  const { data: deliveries, isLoading: deliveriesLoading, error: deliveriesError } = useQuery({
     queryKey: ["appointments-deliveries"],
     queryFn: async () => {
       const res = await fetch("/api/outfits?status=READY_FOR_DELIVERY&limit=100");
@@ -366,40 +407,44 @@ export default function AppointmentsPage() {
                 )}
               </>
             ),
-            content: trialsLoading ? (
-              <div className="space-y-2" role="status" aria-label="Loading trials">
-                {[1, 2, 3].map((i) => <AppointmentCardSkeleton key={i} />)}
-              </div>
-            ) : trialsCount === 0 ? (
-              <Card>
-                <CardContent className="py-12 text-center text-sm text-muted">
-                  No outfits in trial stage
-                </CardContent>
-              </Card>
-            ) : (
+            content: (
               <>
                 <AppointmentDesktopTable
-                  outfits={sortByDate(trials, "trialDate")}
+                  outfits={sortByDate(trials ?? [], "trialDate")}
+                  isLoading={trialsLoading}
+                  error={trialsError}
                   dateField="trialDate"
                   dateLabel="Trial Date"
                   onOpenOutfit={(outfitId) => router.push(`/dashboard/outfits/${outfitId}?from=appointments`)}
                 />
-                <div className="space-y-2 md:hidden">
-                  {trials.filter((o: any) => !o.trialDate).length > 0 && (
-                    <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
-                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                      {trials.filter((o: any) => !o.trialDate).length} trial(s) have no date set — tap "Set Trial Date" to schedule.
-                    </div>
-                  )}
-                  {sortByDate(trials, "trialDate").map((outfit: any) => (
-                    <AppointmentCard
-                      key={outfit.id}
-                      outfit={outfit}
-                      dateField="trialDate"
-                      dateLabel="Trial Date"
-                    />
-                  ))}
-                </div>
+                {trialsLoading ? (
+                  <div className="space-y-2 md:hidden" role="status" aria-label="Loading trials">
+                    {[1, 2, 3].map((i) => <AppointmentCardSkeleton key={i} />)}
+                  </div>
+                ) : trialsCount === 0 ? (
+                  <Card className="md:hidden">
+                    <CardContent className="py-12 text-center text-sm text-muted">
+                      No outfits in trial stage
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div className="space-y-2 md:hidden">
+                    {(trials ?? []).filter((o: any) => !o.trialDate).length > 0 && (
+                      <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
+                        <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                        {(trials ?? []).filter((o: any) => !o.trialDate).length} trial(s) have no date set — tap "Set Trial Date" to schedule.
+                      </div>
+                    )}
+                    {sortByDate(trials ?? [], "trialDate").map((outfit: any) => (
+                      <AppointmentCard
+                        key={outfit.id}
+                        outfit={outfit}
+                        dateField="trialDate"
+                        dateLabel="Trial Date"
+                      />
+                    ))}
+                  </div>
+                )}
               </>
             ),
           },
@@ -414,40 +459,44 @@ export default function AppointmentsPage() {
                 )}
               </>
             ),
-            content: deliveriesLoading ? (
-              <div className="space-y-2" role="status" aria-label="Loading deliveries">
-                {[1, 2, 3].map((i) => <AppointmentCardSkeleton key={i} />)}
-              </div>
-            ) : deliveriesCount === 0 ? (
-              <Card>
-                <CardContent className="py-12 text-center text-sm text-muted">
-                  No outfits ready for delivery
-                </CardContent>
-              </Card>
-            ) : (
+            content: (
               <>
                 <AppointmentDesktopTable
-                  outfits={sortByDate(deliveries, "deliveryDate")}
+                  outfits={sortByDate(deliveries ?? [], "deliveryDate")}
+                  isLoading={deliveriesLoading}
+                  error={deliveriesError}
                   dateField="deliveryDate"
                   dateLabel="Delivery Date"
                   onOpenOutfit={(outfitId) => router.push(`/dashboard/outfits/${outfitId}?from=appointments`)}
                 />
-                <div className="space-y-2 md:hidden">
-                  {deliveries.filter((o: any) => !o.deliveryDate).length > 0 && (
-                    <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
-                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                      {deliveries.filter((o: any) => !o.deliveryDate).length} outfit(s) have no delivery date.
-                    </div>
-                  )}
-                  {sortByDate(deliveries, "deliveryDate").map((outfit: any) => (
-                    <AppointmentCard
-                      key={outfit.id}
-                      outfit={outfit}
-                      dateField="deliveryDate"
-                      dateLabel="Delivery Date"
-                    />
-                  ))}
-                </div>
+                {deliveriesLoading ? (
+                  <div className="space-y-2 md:hidden" role="status" aria-label="Loading deliveries">
+                    {[1, 2, 3].map((i) => <AppointmentCardSkeleton key={i} />)}
+                  </div>
+                ) : deliveriesCount === 0 ? (
+                  <Card className="md:hidden">
+                    <CardContent className="py-12 text-center text-sm text-muted">
+                      No outfits ready for delivery
+                    </CardContent>
+                  </Card>
+                ) : (
+                  <div className="space-y-2 md:hidden">
+                    {(deliveries ?? []).filter((o: any) => !o.deliveryDate).length > 0 && (
+                      <div className="mb-1 flex items-start gap-1 text-xs text-amber-600">
+                        <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                        {(deliveries ?? []).filter((o: any) => !o.deliveryDate).length} outfit(s) have no delivery date.
+                      </div>
+                    )}
+                    {sortByDate(deliveries ?? [], "deliveryDate").map((outfit: any) => (
+                      <AppointmentCard
+                        key={outfit.id}
+                        outfit={outfit}
+                        dateField="deliveryDate"
+                        dateLabel="Delivery Date"
+                      />
+                    ))}
+                  </div>
+                )}
               </>
             ),
           },
