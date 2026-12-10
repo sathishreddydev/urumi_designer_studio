@@ -246,9 +246,18 @@ export default function BlockersPage() {
                       {formatStatus(blocker.status)}
                     </Badge>
                   </div>
-                  <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted">
-                    <Clock className="h-3 w-3" /> {formatDate(blocker.createdAt)}
-                  </span>
+                  {can("update", "dependency") && blocker.status !== "AVAILABLE" && (
+                    <LoadingButton
+                      size="sm"
+                      variant="outline"
+                      className="shrink-0 text-green-700 border-green-300 hover:bg-green-50 hover:text-green-800"
+                      loading={resolveMutation.isPending}
+                      loadingText="Resolving..."
+                      onClick={() => resolveMutation.mutate({ outfitId: blocker.outfitId, depId: blocker.id })}
+                    >
+                      <CheckCircle className="h-3.5 w-3.5" /> Mark Resolved
+                    </LoadingButton>
+                  )}
                 </div>
 
                 <Link
@@ -264,10 +273,13 @@ export default function BlockersPage() {
                   </span>
                 </Link>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
                   <span className="flex min-w-0 items-center gap-1.5 text-muted">
                     <User className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{blocker.customerName || "Unknown customer"}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1 text-muted">
+                    <Clock className="h-3 w-3" /> {formatDate(blocker.createdAt)}
                   </span>
                   {blocker.outfit?.status && (
                     <OutfitStatusBadge status={blocker.outfit.status} className="text-[10px]" />
@@ -280,20 +292,6 @@ export default function BlockersPage() {
                   </p>
                 )}
 
-                {can("update", "dependency") && blocker.status !== "AVAILABLE" && (
-                  <div className="flex justify-end border-t pt-3">
-                    <LoadingButton
-                      size="sm"
-                      variant="outline"
-                      className="text-green-700 border-green-300 hover:bg-green-50 hover:text-green-800"
-                      loading={resolveMutation.isPending}
-                      loadingText="Resolving..."
-                      onClick={() => resolveMutation.mutate({ outfitId: blocker.outfitId, depId: blocker.id })}
-                    >
-                      <CheckCircle className="h-3.5 w-3.5" /> Mark Resolved
-                    </LoadingButton>
-                  </div>
-                )}
               </CardContent>
             </Card>
           ))
