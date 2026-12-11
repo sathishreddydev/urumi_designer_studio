@@ -1,16 +1,20 @@
 -- ─── expenditure_category enum ───────────────────────────────────────────────
 
-CREATE TYPE "expenditure_category" AS ENUM (
-  'RENT',
-  'MATERIAL',
-  'ELECTRICITY',
-  'WATER',
-  'EQUIPMENT',
-  'MAINTENANCE',
-  'TRANSPORT',
-  'MARKETING',
-  'MISCELLANEOUS'
-);
+DO $$ BEGIN
+  CREATE TYPE "expenditure_category" AS ENUM (
+    'RENT',
+    'MATERIAL',
+    'ELECTRICITY',
+    'WATER',
+    'EQUIPMENT',
+    'MAINTENANCE',
+    'TRANSPORT',
+    'MARKETING',
+    'MISCELLANEOUS'
+  );
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- ─── store_expenditures ───────────────────────────────────────────────────────
 

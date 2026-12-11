@@ -1,8 +1,22 @@
 -- ─── Employee enums ──────────────────────────────────────────────────────────
 
-CREATE TYPE "employee_pay_cycle" AS ENUM ('WEEKLY', 'MONTHLY');
-CREATE TYPE "attendance_status"  AS ENUM ('PRESENT', 'ABSENT', 'HALF_DAY', 'HOLIDAY');
-CREATE TYPE "advance_status"     AS ENUM ('OUTSTANDING', 'PARTIALLY_RECOVERED', 'RECOVERED');
+DO $$ BEGIN
+  CREATE TYPE "employee_pay_cycle" AS ENUM ('WEEKLY', 'MONTHLY');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$ BEGIN
+  CREATE TYPE "attendance_status" AS ENUM ('PRESENT', 'ABSENT', 'HALF_DAY', 'HOLIDAY');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$ BEGIN
+  CREATE TYPE "advance_status" AS ENUM ('OUTSTANDING', 'PARTIALLY_RECOVERED', 'RECOVERED');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- ─── employees ───────────────────────────────────────────────────────────────
 
