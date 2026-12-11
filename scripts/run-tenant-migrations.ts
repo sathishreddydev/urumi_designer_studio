@@ -97,22 +97,19 @@ async function runStudioMigrations(studio: StudioRow, files: string[]) {
       }
 
       const migrationSql = fs.readFileSync(path.join(MIGRATIONS_DIR, filename), "utf8");
-      const hasExplicitTransaction = /^\s*(?:--[^\r\n]*\r?\n|\s)*BEGIN\s*;/i.test(migrationSql);
+      const transactionalSql = migrationSql
+        .replace(/^\s*(?:--[^\r\n]*(?:\r?\n|$)\s*)*BEGIN\s*;/i, "")
+        .replace(/\s*COMMIT\s*;\s*$/i, "");
 
       console.log(`  Applying ${filename}`);
-      if (hasExplicitTransaction) {
-        await client.query(migrationSql);
+      await client.query("BEGIN");
+      try {
+        await client.query(transactionalSql);
         await client.query("INSERT INTO _migrations (filename) VALUES ($1)", [filename]);
-      } else {
-        await client.query("BEGIN");
-        try {
-          await client.query(migrationSql);
-          await client.query("INSERT INTO _migrations (filename) VALUES ($1)", [filename]);
-          await client.query("COMMIT");
-        } catch (error) {
-          await client.query("ROLLBACK");
-          throw error;
-        }
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
       }
       migrated++;
     }
