@@ -832,6 +832,13 @@ export function StudioForm({ studioId }: StudioFormProps) {
             <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/40 dark:text-amber-400">
               Credentials are encrypted before storage and are never shown after saving.
             </p>
+            {!editing && (
+              <p className="rounded-lg bg-surface-secondary px-3 py-2 text-xs text-muted">
+                Create an empty PostgreSQL database with your database provider first. Studio
+                registration creates the app schema automatically and will not use a database
+                that already contains tables or data.
+              </p>
+            )}
             <div className="space-y-1.5">
               <Label htmlFor="databaseUrl" className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted">
                 <Database className="h-3 w-3" /> PostgreSQL URL
@@ -883,7 +890,7 @@ export function StudioForm({ studioId }: StudioFormProps) {
             {saving ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Saving…
+                {editing ? "Saving…" : "Setting up…"}
               </>
             ) : editing ? (
               "Save changes"

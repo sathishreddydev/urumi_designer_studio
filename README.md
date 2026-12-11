@@ -37,16 +37,36 @@ A multi-tenant management application for designer studios and bridal boutiques.
    ```
    Set `NEXT_PUBLIC_ENABLE_WHATSAPP_NOTIFICATIONS="false"` to disable the WhatsApp prompt entirely. Omit it or set it to `true` to keep the prompt enabled.
 
-3. **Prepare each studio database**:
-   Set `DATABASE_URL` temporarily to that studio's PostgreSQL connection string, then run:
-   ```bash
-   npm run db:push
-   ```
-   Repeat for each studio database. The application reads each studio's database URL and
-   Cloudinary credentials from the encrypted master registry at runtime; it does not use
-   `DATABASE_URL` or `CLOUDINARY_*` environment values for requests.
+3. **Create and register a studio database**:
+   Create an empty PostgreSQL database with your database provider, then enter its connection
+   URL in the Owner console when adding a studio. Registration creates the current tenant
+   schema and migration baseline automatically before saving the studio. The database user
+   must be allowed to create tables, types, indexes, and constraints. The application does
+   not create the database itself or accept an existing non-empty database in this flow.
+   The application reads each studio's database URL and Cloudinary credentials from the
+   encrypted master registry at runtime; it does not use `DATABASE_URL` or `CLOUDINARY_*`
+   environment values for requests.
+
+   For subsequent tenant SQL migrations, run `npm run db:migrate:tenants` with
+   `MASTER_DATABASE_URL` and `ENCRYPTION_KEY` configured. It applies pending files from
+   `migrations/` to every registered studio database, including inactive studios, and exits
+   with an error if any studio fails. Run it as a deployment step before deploying app code
+   that depends on the schema change. Registering an existing non-empty database is not
+   supported by the automatic setup flow; its schema and migration history require a separate
+   reviewed process.
+
+   Before enabling the Vercel production build hook, make sure every existing studio has
+   accurate migration history. The deployment intentionally fails if a database has no
+   migration history instead of replaying old migrations against an unknown schema.
+
+   Vercel uses the `vercel-build` script: production deployments run tenant migrations before
+   `next build`, while Preview deployments skip migrations. Configure `MASTER_DATABASE_URL`
+   and `ENCRYPTION_KEY` in Vercel's Production environment. Keep the default Vercel build
+   command or set a custom Build Command to `npm run vercel-build`. Use backward-compatible
+   migrations because the database update happens before the new application build completes.
 
 4. **Seed default users**:
+   Set `DATABASE_URL` to the studio database connection string, then run:
    ```bash
    npm run db:seed
    ```

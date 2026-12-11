@@ -5,7 +5,10 @@ const nextConfig: NextConfig = {
   // bundled into the SSR/server chunks. It must only ever run in the browser.
   // Without this, Next.js pulls it into the outfit-page server bundle and the
   // duplicate React instance causes a ReactCurrentOwner crash at startup.
-  serverExternalPackages: ["@react-pdf/renderer"],
+  serverExternalPackages: ["@react-pdf/renderer", "drizzle-kit"],
+  outputFileTracingIncludes: {
+    "/api/owner/studios": ["./migrations/*.sql"],
+  },
 
   images: {
     remotePatterns: [

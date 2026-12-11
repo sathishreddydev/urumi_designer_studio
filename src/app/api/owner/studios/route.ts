@@ -1,15 +1,30 @@
 import { randomUUID } from "node:crypto";
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { NextResponse } from "next/server";
-import { encryptTenantSecret } from "@/lib/tenant-registry/crypto";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { pushSchema } from "drizzle-kit/api";
+import * as tenantSchema from "@/lib/db/schema";
+import { decryptTenantSecret, encryptTenantSecret } from "@/lib/tenant-registry/crypto";
 import { normalizeCloudinaryUrl, normalizeDomain, normalizePostgresUrl } from "@/lib/tenant-registry/domain";
 import { queryMaster } from "@/lib/tenant-registry/db";
 import { getStudioFaviconUrl, getStudioLogoUrl } from "@/lib/tenant-registry/logo-data";
 import { isOwnerAuthenticated } from "@/lib/tenant-registry/owner-auth";
-import { decryptTenantSecret } from "@/lib/tenant-registry/crypto";
 import { parseStudioAddresses } from "@/lib/tenant-registry/addresses";
-import { Pool } from "pg";
+import { Client, Pool } from "pg";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
+
+const TENANT_MIGRATIONS_DIR = path.join(process.cwd(), "migrations");
+const TENANT_MIGRATION_LOCK_ID = 72491832;
+
+class TenantDatabaseSetupError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+    this.name = "TenantDatabaseSetupError";
+  }
+}
 
 interface StudioRow {
   id: string;
@@ -36,6 +51,89 @@ type StudioHealthResult = {
   storageBytes: number | null;
 };
 
+async function initializeEmptyTenantDatabase(databaseUrl: string) {
+  const migrationFiles = fs
+    .readdirSync(TENANT_MIGRATIONS_DIR)
+    .filter((filename) => /^\d+_.+\.sql$/i.test(filename))
+    .sort();
+  if (migrationFiles.length === 0) {
+    throw new Error("No tenant migration files were found");
+  }
+
+  const client = new Client({
+    connectionString: databaseUrl,
+    connectionTimeoutMillis: 5_000,
+    ssl:
+      process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production"
+        ? { rejectUnauthorized: true }
+        : undefined,
+  });
+
+  await client.connect();
+  try {
+    await client.query("SELECT pg_advisory_lock($1::bigint)", [TENANT_MIGRATION_LOCK_ID]);
+
+    const { rows } = await client.query<{ hasObjects: boolean }>(`
+      SELECT
+        EXISTS (
+          SELECT 1
+          FROM pg_class c
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          WHERE n.nspname <> 'information_schema'
+            AND n.nspname NOT LIKE 'pg_%'
+            AND c.relkind IN ('r', 'p', 'v', 'm', 'S', 'f')
+        )
+        OR EXISTS (
+          SELECT 1
+          FROM pg_type t
+          JOIN pg_namespace n ON n.oid = t.typnamespace
+          WHERE n.nspname <> 'information_schema'
+            AND n.nspname NOT LIKE 'pg_%'
+            AND t.typtype IN ('e', 'd')
+        ) AS "hasObjects"
+    `);
+    if (rows[0]?.hasObjects) {
+      throw new TenantDatabaseSetupError(
+        "This database is not empty. Use a new empty PostgreSQL database to register a studio.",
+        409
+      );
+    }
+
+    await client.query("BEGIN");
+    try {
+      const database = drizzle(client);
+      const schemaChanges = await pushSchema(tenantSchema, database);
+      if (schemaChanges.hasDataLoss) {
+        throw new TenantDatabaseSetupError(
+          "The tenant schema setup would cause data loss, so registration was stopped.",
+          409
+        );
+      }
+      if (schemaChanges.statementsToExecute.length === 0) {
+        throw new Error("Schema setup produced no changes for an empty tenant database");
+      }
+
+      await schemaChanges.apply();
+      await client.query(`
+        CREATE TABLE _migrations (
+          id SERIAL PRIMARY KEY,
+          filename TEXT NOT NULL UNIQUE,
+          applied_at TIMESTAMP NOT NULL DEFAULT now()
+        )
+      `);
+      for (const filename of migrationFiles) {
+        await client.query("INSERT INTO _migrations (filename) VALUES ($1)", [filename]);
+      }
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    }
+  } finally {
+    await client.end();
+  }
+}
+
 async function checkStudioHealth(rows: StudioHealthRow[]): Promise<StudioHealthResult[]> {
   const results = new Array<StudioHealthResult>(rows.length);
   let nextIndex = 0;
@@ -51,7 +149,10 @@ async function checkStudioHealth(rows: StudioHealthRow[]): Promise<StudioHealthR
           max: 1,
           connectionTimeoutMillis: 5_000,
           idleTimeoutMillis: 1_000,
-          ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : undefined,
+          ssl:
+            process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production"
+              ? { rejectUnauthorized: true }
+              : undefined,
         });
         try {
           const { rows: storageRows } = await pool.query<{ storage_bytes: string }>(
@@ -253,8 +354,33 @@ export async function POST(request: Request) {
       );
     }
 
+    const { rows: existingDomains } = await queryMaster<{ exists: boolean }>(
+      "SELECT EXISTS (SELECT 1 FROM tenant_registry_studios WHERE domain = $1) AS exists",
+      [domain]
+    );
+    if (existingDomains[0]?.exists) {
+      return NextResponse.json({ error: "That domain is already registered" }, { status: 409 });
+    }
+
     const databaseUrlEncrypted = encryptTenantSecret(databaseUrl);
     const cloudinaryUrlEncrypted = encryptTenantSecret(cloudinaryUrl);
+
+    try {
+      await initializeEmptyTenantDatabase(databaseUrl);
+    } catch (error) {
+      if (error instanceof TenantDatabaseSetupError) {
+        return NextResponse.json({ error: error.message }, { status: error.status });
+      }
+      console.error("Could not initialize tenant database:", error);
+      return NextResponse.json(
+        {
+          error:
+            "Could not initialize the tenant database. Verify the connection and ensure its user can create tables, types, and indexes.",
+        },
+        { status: 400 }
+      );
+    }
+
     const { rows } = await queryMaster<StudioRow>(
       `INSERT INTO tenant_registry_studios
          (id, name, domain, logo_url, logo_data, favicon_data, database_url_encrypted, cloudinary_url_encrypted,
