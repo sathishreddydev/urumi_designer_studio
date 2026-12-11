@@ -65,6 +65,9 @@ A multi-tenant management application for designer studios and bridal boutiques.
    command or set a custom Build Command to `npm run vercel-build`. Use backward-compatible
    migrations because the database update happens before the new application build completes.
 
+   See the [Tenant Database Schema and Migration Guide](./docs/DATABASE_MIGRATION_GUIDE.md)
+   for the full workflow, migration example, deployment requirements, and recovery guidance.
+
 4. **Seed default users**:
    Set `DATABASE_URL` to the studio database connection string, then run:
    ```bash
@@ -105,6 +108,10 @@ flowchart TD
 - The customer portal uses shareable portal tokens. Owner authentication and studio management use the master registry.
 
 See [Application Overview](./docs/APPLICATION_OVERVIEW.md) for user roles and product areas, and the [Outfit Workflow](./docs/OUTFIT_WORKFLOW.md) for the status flowchart.
+See the [Application Runtime guide](./docs/APPLICATION_RUNTIME.md) for request routing,
+authentication, tenant database selection, portal requests, and media handling.
+See the [Complete Application Flow](./docs/COMPLETE_APPLICATION_FLOW.md) for the full
+setup, scripts, deployment, tenant, request, and business-data flowcharts.
 
 ### Studio registry (initial multi-studio setup)
 
